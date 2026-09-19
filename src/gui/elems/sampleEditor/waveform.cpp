@@ -25,7 +25,7 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/gui/elems/sampleEditor/waveform.h"
-#include "src/core/wave.h"
+#include "src/core/model/wave.h"
 #include "src/deps/mcl-audio-buffer/src/audioBuffer.hpp"
 #include "src/deps/mcl-utils/src/math.hpp"
 #include "src/glue/sampleEditor.h"
