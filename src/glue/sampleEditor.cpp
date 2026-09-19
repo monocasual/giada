@@ -57,7 +57,7 @@ void Data::update(const m::model::ModelView& view)
 	m_sampleChannelView.reset();
 	m_view.emplace(view);
 
-	scene = m_view->getParameters().sequencer.getCurrentScene();
+	scene               = m_view->getParameters().sequencer.getCurrentScene();
 	const auto& channel = m_view->getDocument().tracks.getChannel(channelId);
 	name                = channel.getName(scene);
 	volume              = channel.volume;
