@@ -25,6 +25,8 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/model/model.h"
+#include "src/core/plugins/pluginFactory.h"
+#include "src/core/waveFactory.h"
 #include <utility>
 
 namespace giada::m::model
@@ -76,6 +78,60 @@ void Model::load(const Conf& conf)
 void Model::store(Conf& conf) const
 {
 	m_realtimeModel.getSnapshot().getDocument().store(conf);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void Model::store(Patch& patch, const std::string& projectPath)
+{
+	{
+		const auto view = read();
+
+		view.getDocument().store(patch);
+
+		for (const auto& [_, plugin] : view.getAssets().plugins)
+			patch.plugins.push_back(pluginFactory::serializePlugin(*plugin));
+	}
+
+	/* Update all wave paths according to the current project path before
+	storing them into the Patch. */
+
+	write(SwapType::NONE, [&patch, projectPath](DocumentEdit& e)
+	{
+		e.get().tracks.forEachSample([&patch, projectPath](Sample& sample)
+		{
+			if (!sample.waveId.isValid())
+				return;
+
+			const ID          waveId      = sample.waveId;
+			const std::string oldWavePath = sample.wavePath;
+			const std::string newWavePath = waveFactory::getUniqueWavePath(oldWavePath, projectPath);
+
+			sample.wavePath = newWavePath;
+
+			patch.waves.push_back(waveFactory::serializeWave(waveId, newWavePath));
+		});
+	});
+
+	flush();
+}
+
+/* -------------------------------------------------------------------------- */
+
+void Model::saveAssets(const std::string& projectPath) const
+{
+	const auto view = read();
+
+	view.getDocument().tracks.forEachSample([&view, projectPath](const Sample& sample)
+	{
+		if (!sample.waveId.isValid())
+			return;
+
+		const auto&       wave     = view.getAssets().waves.get(sample.waveId);
+		const std::string wavePath = sample.wavePath;
+
+		waveFactory::save(*wave, wavePath, projectPath);
+	});
 }
 
 /* -------------------------------------------------------------------------- */

@@ -25,6 +25,8 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/model/document.h"
+#include "src/core/actions/actionFactory.h"
+#include "src/core/channels/channelFactory.h"
 #include "src/core/conf.h"
 
 namespace giada::m::model
@@ -82,6 +84,24 @@ void Document::load(const Conf& conf)
 
 void Document::store(Patch& patch) const
 {
+	patch.bars      = sequencer.getTimeSignature().bars;
+	patch.beats     = sequencer.getTimeSignature().beats;
+	patch.bpm       = sequencer.getBpm();
+	patch.quantize  = sequencer.quantize;
+	patch.metronome = sequencer.metronome;
+	patch.actions   = actionFactory::serializeActions(actions.getAll());
+
+	/* Store current sample rate in Patch. Needed for adjusting sample range points
+	in case project sample rate != current sample rate when loading a project. */
+
+	patch.samplerate = kernelAudio.samplerate;
+
+	for (const Track& track : tracks.getAll())
+	{
+		patch.tracks.push_back({track.width, track.isInternal(), track.getChannels().getAllIDs()});
+		for (const model::Channel& c : track.getChannels().getAll())
+			patch.channels.push_back(channelFactory::serializeChannel(c));
+	}
 }
 
 /* -------------------------------------------------------------------------- */

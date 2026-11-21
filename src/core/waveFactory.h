@@ -82,13 +82,18 @@ the algorithm to use for the conversion. */
 
 int resample(model::Wave&, Resampler::Quality, int samplerate);
 
+/* getUniqueWavePath
+Returns an unique wave full path (/path/to.sample.wav) given the project folder
+path it belongs to. Note: if the file already exists in the project, no path
+will be generated. */
+
+std::string getUniqueWavePath(const std::string& wavePath, const std::string& projectPath);
+
 /* save
-Writes Wave data to file 'path'. Only 'wav' format is supported for now. */
+Writes Wave data an unique path inside 'project'. Returns the new generated
+unique file path. */
 
-int save(const model::Wave& w, const std::string& path);
-
-std::string makeUniqueWavePath(const std::string& base, const model::Wave& w,
-    const std::vector<std::unique_ptr<Wave>>& waves);
+int save(const model::Wave&, const std::string& wavePath, const std::string& projectPath);
 } // namespace giada::m::waveFactory
 
 #endif

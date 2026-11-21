@@ -63,6 +63,17 @@ public:
 
 	void store(Conf&) const;
 
+	/* store
+	Stores current data into a Patch object. Non-const because it also updates
+	the wave paths inside document. */
+
+	void store(Patch&, const std::string& projectPath);
+
+	/* saveAssets
+	Saves all external assets (Waves, currently) into the project folder. */
+
+	void saveAssets(const std::string& projectPath) const;
+
 	/* Queues an edit on the writer thread. Use the edit and references obtained
 	from it only during the callback. Do not call from the audio thread. */
 

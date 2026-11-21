@@ -74,6 +74,20 @@ public:
 	Channel& getLastChannel(std::size_t index);
 	void     forEachChannel(std::function<bool(Channel&)>);
 
+	/* forEachSample (1, 2)
+	Applies a function on each sample in all sample channels. Uses C++23's
+	"deducing this" feature. */
+
+	template <typename Self, typename F>
+	void forEachSample(this Self&& self, F&& f)
+	{
+		for (auto& track : self.m_tracks)
+			for (auto& channel : track.getChannels().getAll())
+				if (channel.type == ChannelType::SAMPLE)
+					for (auto& sample : channel.sampleChannel->getSamples())
+						f(sample);
+	}
+
 private:
 	std::vector<Track> m_tracks;
 };

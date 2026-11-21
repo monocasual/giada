@@ -50,20 +50,28 @@ IdManager waveId_;
 
 /* -------------------------------------------------------------------------- */
 
-std::string makeWavePath_(const std::string& base, const model::Wave& w, int k)
+/* geFormattedWaveFileName_
+Returns the filename in input formatted as <stem>-<microseconds>-<random-suffix>.<ext>,
+for example:
+    /my/folder/sample.wav -> sample-1795624400123456-8f3a.wav */
+
+std::string geFormattedWaveFileName_(const std::string& waveFileName)
 {
-	return utils::fs::join(base, fmt::format("{}-{}{}", w.getBasename(/*ext=*/false), k, w.getExtension()));
+	const auto now    = std::chrono::system_clock::now().time_since_epoch();
+	const auto usec   = std::chrono::duration_cast<std::chrono::microseconds>(now).count();
+	const int  random = std::rand() & 0xffff;
+
+	const std::string stem = utils::fs::stripExt(utils::fs::basename(waveFileName));
+	const std::string ext  = utils::fs::getExt(waveFileName);
+
+	return fmt::format("{}-{}-{:04x}{}", stem, usec, random, ext);
 }
 
 /* -------------------------------------------------------------------------- */
 
-bool isWavePathUnique_(const model::Wave& skip, const std::string& path,
-    const std::vector<std::unique_ptr<Wave>>& waves)
+bool isWaveInProjectDir_(const std::string& wavePath, const std::string& projectPath)
 {
-	for (const auto& w : waves)
-		if (w->id != skip.id && w->getPath() == path)
-			return false;
-	return true;
+	return utils::fs::dirname(wavePath) == projectPath;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -85,19 +93,6 @@ int monoToStereo_(model::Wave& w)
 	return G_RES_OK;
 }
 } // namespace
-
-/* -------------------------------------------------------------------------- */
-/* -------------------------------------------------------------------------- */
-/* -------------------------------------------------------------------------- */
-
-std::string makeUniqueWavePath(const std::string& base, const model::Wave& w,
-    const std::vector<std::unique_ptr<Wave>>& waves)
-{
-	std::string path = utils::fs::join(base, w.getBasename(/*ext=*/true));
-	for (int k = 0; !isWavePathUnique_(w, path, waves); ++k)
-		path = makeWavePath_(base, w, k);
-	return path;
-}
 
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
@@ -221,8 +216,35 @@ int resample(model::Wave& w, Resampler::Quality quality, int samplerate)
 
 /* -------------------------------------------------------------------------- */
 
-int save(const model::Wave& w, const std::string& path)
+std::string getUniqueWavePath(const std::string& wavePath, const std::string& projectPath)
 {
-	return audioFileIO::write(path, w.getBuffer(), w.getRate());
+	/* If the audio file is in the project folder already, there is no need to
+	make it unique: the file already exists and you want to overwrite it when
+	saving the project. If it's not in the project folder, we need to make sure
+	the file name is unique to avoid name clashes and painful overwrites. */
+
+	if (isWaveInProjectDir_(wavePath, projectPath))
+		return wavePath;
+
+	std::string out;
+	do
+	{
+		out = utils::fs::join(projectPath, geFormattedWaveFileName_(wavePath));
+	} while (utils::fs::fileExists(out));
+
+	return out;
+}
+
+/* -------------------------------------------------------------------------- */
+
+int save(const model::Wave& wave, const std::string& wavePath, const std::string& projectPath)
+{
+	assert(!wavePath.empty() && !projectPath.empty());
+
+	const int res = audioFileIO::write(wavePath, wave.getBuffer(), wave.getRate());
+	if (res != G_RES_OK)
+		u::log::print("[waveFactory::save] Could not save to {}!\n", wavePath);
+
+	return res;
 }
 } // namespace giada::m::waveFactory

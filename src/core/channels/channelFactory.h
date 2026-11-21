@@ -75,7 +75,7 @@ Data create(const model::Channel& ch, int sampleRate, int bufferSize,
 Creates a new channel given the patch raw data and vice versa. */
 
 Channel              deserializeChannel(const Patch::Channel& c, ChannelShared&, float samplerateRatio, const SceneArray<Sample>&, std::vector<Plugin*>);
-const Patch::Channel serializeChannel(const Channel& c);
+const Patch::Channel serializeChannel(const model::Channel& c);
 
 /* deserializeShared
 Returns a new ChannelShared object to be passed to deserializeChannel() above. */

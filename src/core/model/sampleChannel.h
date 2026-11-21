@@ -75,6 +75,8 @@ public:
 	void setTime(float, Scene);
 	void setWavePath(const std::string&, Scene);
 
+	SceneArray<Sample>& getSamples();
+
 	bool             inputMonitor;
 	bool             overdubProtection;
 	SamplePlayerMode mode;

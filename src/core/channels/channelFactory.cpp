@@ -121,12 +121,12 @@ std::unique_ptr<ChannelShared> deserializeShared(const Patch::Channel& pch, int 
 
 /* -------------------------------------------------------------------------- */
 
-const Patch::Channel serializeChannel(const Channel& c)
+const Patch::Channel serializeChannel(const model::Channel& c)
 {
 	Patch::Channel pc;
 
-	for (const Plugin* p : c.plugins)
-		pc.pluginIds.push_back(p->id);
+	for (const ID id : c.plugins)
+		pc.pluginIds.push_back(id);
 
 	pc.id                = c.id;
 	pc.type              = c.type;
@@ -136,7 +136,7 @@ const Patch::Channel serializeChannel(const Channel& c)
 	pc.solo              = c.isSoloed();
 	pc.volume            = c.volume;
 	pc.pan               = c.pan.asFloat();
-	pc.readActions       = c.shared->readActions.load();
+	pc.readActions       = false; // TODO - c.shared->readActions.load();
 	pc.armed             = c.armed;
 	pc.sendToMaster      = c.sendToMaster;
 	pc.extraOutputs      = c.extraOutputs;

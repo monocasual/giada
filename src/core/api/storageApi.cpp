@@ -73,12 +73,8 @@ bool StorageApi::storeProject(const std::string& projectPath, const v::Model& ui
 
 	Patch patch;
 	uiModel.store(patch);
-	// m_model.store(patch, projectPath);
-
-	/* Store current sample rate in Patch. Needed for adjusting sample range points
-	in case project sample rate != current sample rate when loading a project. */
-
-	patch.samplerate = m_kernelAudio.getSampleRate();
+	m_model.store(patch, projectPath);
+	m_model.saveAssets(projectPath);
 
 	progress(0.6f);
 
