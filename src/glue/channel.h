@@ -58,7 +58,6 @@ namespace giada::c::channel
 class SampleChannel
 {
 public:
-	SampleChannel() = delete;
 	SampleChannel(
 	    const m::model::Channel&,
 	    std::shared_ptr<const m::model::Channel::Parameters>,
@@ -83,7 +82,6 @@ private:
 class MidiChannel
 {
 public:
-	MidiChannel() = delete;
 	MidiChannel(const m::model::Channel&);
 
 	void update(const m::model::Channel&);
