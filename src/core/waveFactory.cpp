@@ -94,15 +94,8 @@ std::string makeUniqueWavePath(const std::string& base, const model::Wave& w,
     const std::vector<std::unique_ptr<Wave>>& waves)
 {
 	std::string path = utils::fs::join(base, w.getBasename(/*ext=*/true));
-	if (isWavePathUnique_(w, path, waves))
-		return path;
-
-	// TODO - just use a timestamp. e.g. makeWavePath_(..., ..., getTimeStamp())
-	int k = 0;
-	path  = makeWavePath_(base, w, k);
-	while (!isWavePathUnique_(w, path, waves))
-		path = makeWavePath_(base, w, k++);
-
+	for (int k = 0; !isWavePathUnique_(w, path, waves); ++k)
+		path = makeWavePath_(base, w, k);
 	return path;
 }
 
