@@ -40,15 +40,16 @@ public:
 	SampleChannel();
 	SampleChannel(const Patch::Channel&, const SceneArray<Sample>&, float samplerateRatio);
 
-	bool       isAnyLoopMode() const;
-	bool       isAnyLoopOnceMode() const;
-	bool       isAnyNonLoopingSingleMode() const;
-	bool       hasWave(Scene) const;
-	bool       hasWaves() const;
-	ID         getWaveId(Scene) const;
-	FrameRange getRange(Scene) const;
-	Frame      getShift(Scene) const;
-	float      getPitch(Scene) const;
+	bool        isAnyLoopMode() const;
+	bool        isAnyLoopOnceMode() const;
+	bool        isAnyNonLoopingSingleMode() const;
+	bool        hasWave(Scene) const;
+	bool        hasWaves() const;
+	ID          getWaveId(Scene) const;
+	std::string getWavePath(Scene) const;
+	FrameRange  getRange(Scene) const;
+	Frame       getShift(Scene) const;
+	float       getPitch(Scene) const;
 
 	const SceneArray<Sample>& getSamples() const;
 	const Sample&             getSample(Scene) const;
@@ -72,6 +73,7 @@ public:
 	void setPlaybackMode(PlaybackMode, Scene);
 	void setPitch(float, Scene);
 	void setTime(float, Scene);
+	void setWavePath(const std::string&, Scene);
 
 	bool             inputMonitor;
 	bool             overdubProtection;

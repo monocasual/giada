@@ -62,8 +62,7 @@ Result createFromFile(const std::string& path, ID id, int samplerate, Resampler:
 /* createEmpty
 Creates a new silent Wave object. */
 
-std::shared_ptr<model::Wave> createEmpty(int frames, int channels, int samplerate,
-    const std::string& name);
+std::shared_ptr<model::Wave> createEmpty(int frames, int channels, int samplerate);
 
 /* createFromWave
 Creates a new Wave from an existing one. If specified, copying the data in
@@ -75,7 +74,7 @@ std::shared_ptr<model::Wave> createFromWave(const model::Wave& src, int a = -1, 
 Creates a new Wave given the patch raw data and vice versa. */
 
 std::shared_ptr<model::Wave> deserializeWave(const Patch::Wave& w, int samplerate, Resampler::Quality);
-const Patch::Wave            serializeWave(const model::Wave& w);
+const Patch::Wave            serializeWave(const ID waveId, const std::string& wavePath);
 
 /* resample
 Change sample rate of 'w' to the desider value. The 'quality' parameter sets

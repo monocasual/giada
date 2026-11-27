@@ -28,7 +28,7 @@ TEST_CASE("waveFactory")
 	SECTION("test recording")
 	{
 		std::shared_ptr<model::Wave> wave = waveFactory::createEmpty(BUFFER_SIZE,
-		    G_MAX_IO_CHANS, SAMPLE_RATE, "test.wav");
+		    G_MAX_IO_CHANS, SAMPLE_RATE);
 
 		REQUIRE(wave->getRate() == SAMPLE_RATE);
 		REQUIRE(wave->getBuffer().countFrames() == BUFFER_SIZE);

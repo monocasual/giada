@@ -123,7 +123,7 @@ Result createFromFile(const std::string& path, ID id, int samplerate, Resampler:
 
 	std::shared_ptr<model::Wave> wave = std::make_shared<model::Wave>(
 	    waveId_.generate(id), std::move(buffer),
-	    info.sampleRate, info.format, path);
+	    info.sampleRate, info.format);
 
 	if (wave->getBuffer().countChannels() == 1 && !monoToStereo_(*wave))
 		return {G_RES_ERR_PROCESSING};
@@ -143,11 +143,10 @@ Result createFromFile(const std::string& path, ID id, int samplerate, Resampler:
 
 /* -------------------------------------------------------------------------- */
 
-std::shared_ptr<model::Wave> createEmpty(int frames, int channels, int samplerate,
-    const std::string& name)
+std::shared_ptr<model::Wave> createEmpty(int frames, int channels, int samplerate)
 {
 	auto wave = std::make_shared<model::Wave>(waveId_.generate());
-	wave->alloc(frames, channels, samplerate, G_DEFAULT_BIT_DEPTH, name);
+	wave->alloc(frames, channels, samplerate, G_DEFAULT_BIT_DEPTH);
 	wave->setLogical(true);
 
 	u::log::print("[waveFactory::createEmpty] new empty Wave created, {} frames\n",
@@ -167,7 +166,7 @@ std::shared_ptr<model::Wave> createFromWave(const model::Wave& src, int a, int b
 	const int frames   = b - a;
 
 	std::shared_ptr<model::Wave> wave = std::make_shared<model::Wave>(waveId_.generate());
-	wave->alloc(frames, channels, src.getRate(), src.getBits(), src.getPath());
+	wave->alloc(frames, channels, src.getRate(), src.getBits());
 	wave->getBuffer().setAll(src.getBuffer(), frames, 0, 0);
 	wave->setLogical(true);
 
@@ -183,9 +182,9 @@ std::shared_ptr<model::Wave> deserializeWave(const Patch::Wave& w, int samplerat
 	return createFromFile(w.path, w.id, samplerate, quality).wave;
 }
 
-const Patch::Wave serializeWave(const model::Wave& w)
+const Patch::Wave serializeWave(const ID waveId, const std::string& wavePath)
 {
-	return {w.id, utils::fs::basename(w.getPath())};
+	return {waveId, utils::fs::basename(wavePath)};
 }
 
 /* -------------------------------------------------------------------------- */

@@ -101,6 +101,7 @@ range by default. */
 struct Sample
 {
 	ID           waveId;
+	std::string  wavePath;
 	FrameRange   range;
 	Frame        shift        = 0;
 	float        pitch        = 1.0;

@@ -38,32 +38,23 @@ class Wave
 {
 public:
 	Wave(ID id);
-	Wave(ID id, mcl::AudioBuffer&&, int rate, int bits, const std::string& path);
+	Wave(ID id, mcl::AudioBuffer&&, int rate, int bits);
 	Wave(const Wave&) = default;
 	Wave(Wave&&)      = default;
 
 	Wave& operator=(Wave&&) = default;
 
-	std::string getBasename(bool ext = false) const;
-	std::string getExtension() const;
-	int         getRate() const;
-	std::string getPath() const;
-	int         getBits() const;
-	float       getDuration() const;
-	bool        isLogical() const;
-	bool        isEdited() const;
+	int   getRate() const;
+	int   getBits() const;
+	float getDuration() const;
+	bool  isLogical() const;
+	bool  isEdited() const;
 
 	/* getBuffer
 	Returns a (non-)const reference to the underlying audio buffer. */
 
 	mcl::AudioBuffer&       getBuffer();
 	const mcl::AudioBuffer& getBuffer() const;
-
-	/* setPath
-	Sets new path 'p'. If 'id' != -1 inserts a numeric id next to the file
-	extension, e.g. : /path/to/sample-[id].wav */
-
-	void setPath(const std::string& p, int id = -1);
 
 	void setRate(int v);
 	void setLogical(bool l);
@@ -74,7 +65,7 @@ public:
 
 	void replaceData(mcl::AudioBuffer&& b);
 
-	void alloc(Frame size, int channels, int rate, int bits, const std::string& path);
+	void alloc(Frame size, int channels, int rate, int bits);
 
 	ID id;
 
@@ -84,7 +75,6 @@ private:
 	int              m_bits;
 	bool             m_logical; // memory only (a take)
 	bool             m_edited;  // edited via editor
-	std::string      m_path;    // E.g. /path/to/my/sample.wav
 };
 } // namespace giada::m::model
 

@@ -44,41 +44,31 @@ Wave::Wave(ID id)
 
 /* -------------------------------------------------------------------------- */
 
-Wave::Wave(ID id, mcl::AudioBuffer&& buffer, int rate, int bits, const std::string& path)
+Wave::Wave(ID id, mcl::AudioBuffer&& buffer, int rate, int bits)
 : id(id)
 , m_buffer(std::move(buffer))
 , m_rate(rate)
 , m_bits(bits)
 , m_logical(false)
 , m_edited(false)
-, m_path(path)
 {
 }
 
 /* -------------------------------------------------------------------------- */
 
-void Wave::alloc(Frame size, int channels, int rate, int bits, const std::string& path)
+void Wave::alloc(Frame size, int channels, int rate, int bits)
 {
 	m_buffer.alloc(size, channels);
 	m_rate = rate;
 	m_bits = bits;
-	m_path = path;
 }
 
 /* -------------------------------------------------------------------------- */
 
-std::string Wave::getBasename(bool ext) const
-{
-	return ext ? utils::fs::basename(m_path) : utils::fs::stripExt(utils::fs::basename(m_path));
-}
-
-/* -------------------------------------------------------------------------- */
-
-int         Wave::getRate() const { return m_rate; }
-std::string Wave::getPath() const { return m_path; }
-int         Wave::getBits() const { return m_bits; }
-bool        Wave::isLogical() const { return m_logical; }
-bool        Wave::isEdited() const { return m_edited; }
+int  Wave::getRate() const { return m_rate; }
+int  Wave::getBits() const { return m_bits; }
+bool Wave::isLogical() const { return m_logical; }
+bool Wave::isEdited() const { return m_edited; }
 
 /* -------------------------------------------------------------------------- */
 
@@ -94,26 +84,9 @@ float Wave::getDuration() const
 
 /* -------------------------------------------------------------------------- */
 
-std::string Wave::getExtension() const
-{
-	return utils::fs::getExt(m_path);
-}
-
-/* -------------------------------------------------------------------------- */
-
 void Wave::setRate(int v) { m_rate = v; }
 void Wave::setLogical(bool l) { m_logical = l; }
 void Wave::setEdited(bool e) { m_edited = e; }
-
-/* -------------------------------------------------------------------------- */
-
-void Wave::setPath(const std::string& p, int wid)
-{
-	if (wid == -1)
-		m_path = p;
-	else
-		m_path = fmt::format("{}-{}{}", utils::fs::stripExt(p), wid, utils::fs::getExt(p));
-}
 
 /* -------------------------------------------------------------------------- */
 

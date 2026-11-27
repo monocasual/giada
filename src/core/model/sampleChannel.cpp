@@ -105,6 +105,10 @@ ID SampleChannel::getWaveId(Scene scene) const
 
 /* -------------------------------------------------------------------------- */
 
+std::string SampleChannel::getWavePath(Scene scene) const { return m_samples[scene.getIndex()].wavePath; }
+
+/* -------------------------------------------------------------------------- */
+
 FrameRange SampleChannel::getRange(Scene scene) const { return m_samples[scene.getIndex()].range; }
 
 /* -------------------------------------------------------------------------- */
@@ -191,6 +195,17 @@ void SampleChannel::setTime(float time, Scene scene)
 {
 	m_samples[scene.getIndex()].time = time;
 }
+
+/* -------------------------------------------------------------------------- */
+
+void SampleChannel::setWavePath(const std::string& path, Scene scene)
+{
+	m_samples[scene.getIndex()].wavePath = path;
+}
+
+/* -------------------------------------------------------------------------- */
+
+SceneArray<Sample>& SampleChannel::getSamples() { return m_samples; }
 
 /* -------------------------------------------------------------------------- */
 

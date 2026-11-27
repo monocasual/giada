@@ -122,7 +122,7 @@ public:
 	/* loadSampleChannel (2)
 	Loads an existing Wave inside a Sample Channel. */
 
-	void loadSampleChannel(ID channelId, std::shared_ptr<model::Wave>, Scene);
+	void loadSampleChannel(ID channelId, std::shared_ptr<model::Wave>, const std::string& wavePath, Scene);
 
 	/* freeChannel
 	Unloads existing Wave from a Sample Channel. Pass an invalid Scene object

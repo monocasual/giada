@@ -37,6 +37,7 @@
 #include "src/core/waveFactory.h"
 #include "src/deps/mcl-audio-buffer/src/audioBuffer.hpp"
 #include "src/deps/mcl-utils/src/container.hpp"
+#include "src/deps/mcl-utils/src/fs.hpp"
 #include "src/utils/log.h"
 
 namespace utils = mcl::utils;
@@ -50,12 +51,12 @@ constexpr int Q_ACTION_REWIND = 10000; // Avoid clash with Q_ACTION_PLAY + chann
 
 /* -------------------------------------------------------------------------- */
 
-void loadSampleChannel_(model::Channel& ch, model::Wave* w, Scene scene)
+void loadSampleChannel_(model::Channel& ch, model::Wave* w, const std::string& wavePath, Scene scene)
 {
 	const ID         waveId    = w != nullptr ? w->id : ID{};
-	const auto       waveName  = w != nullptr ? w->getBasename(/*ext=*/false) : "";
+	const auto       waveName  = w != nullptr ? utils::fs::stripExt(utils::fs::basename(wavePath)) : "";
 	const FrameRange waveRange = w != nullptr ? FrameRange{0, w->getBuffer().countFrames()} : FrameRange{};
-	ch.loadSample({waveId, waveRange}, scene);
+	ch.loadSample({waveId, wavePath, waveRange}, scene);
 	ch.setName(waveName, scene);
 }
 
@@ -74,7 +75,7 @@ void freeSampleChannel_(model::Channel& ch, model::Assets& assets, Scene sceneTo
 		if (!waveId.isValid())
 			continue;
 		wavesToRemove.push_back(waveId);
-		loadSampleChannel_(ch, nullptr, Scene{sceneIndex});
+		loadSampleChannel_(ch, nullptr, "", Scene{sceneIndex});
 	}
 
 	for (const ID waveId : wavesToRemove)
@@ -259,23 +260,24 @@ int ChannelManager::loadSampleChannel(ID channelId, const std::string& fname, in
 	if (res.status != G_RES_OK)
 		return res.status;
 
-	loadSampleChannel(channelId, std::move(res.wave), scene);
+	loadSampleChannel(channelId, std::move(res.wave), fname, scene);
 
 	return G_RES_OK;
 }
 
 /* -------------------------------------------------------------------------- */
 
-void ChannelManager::loadSampleChannel(ID channelId, std::shared_ptr<model::Wave> newWave, Scene scene)
+void ChannelManager::loadSampleChannel(ID channelId, std::shared_ptr<model::Wave> newWave,
+    const std::string& wavePath, Scene scene)
 {
 	m_model.write(model::SwapType::HARD,
-	    [channelId, newWave, scene](model::ModelEdit& edit) mutable
+	    [channelId, newWave, wavePath, scene](model::ModelEdit& edit) mutable
 	{
 		model::Document& doc       = edit.getDocument();
 		model::Assets&   assets    = edit.getAssets();
 		model::Channel&  channel   = doc.tracks.getChannel(channelId);
 		const ID         oldWaveId = channel.sampleChannel->getWaveId(scene);
-		loadSampleChannel_(channel, newWave.get(), scene);
+		loadSampleChannel_(channel, newWave.get(), wavePath, scene);
 		assets.waves.set(newWave->id, std::move(newWave));
 		assets.waves.remove(oldWaveId);
 	});
@@ -306,14 +308,15 @@ void ChannelManager::cloneChannel(ID channelId, Scene scene, int sampleRate, int
 
 		if (oldChannel.sampleChannel && oldChannel.sampleChannel->hasWave(scene))
 		{
-			const Sample& sample    = oldChannel.sampleChannel->getSample(scene);
-			const ID      oldWaveId = sample.waveId;
-			const Frame   oldShift  = sample.shift;
-			const auto    oldRange  = sample.range;
-			auto          oldWave   = assets.waves.get(oldWaveId);
-			auto          newWave   = waveFactory::createFromWave(*oldWave);
+			const Sample& sample      = oldChannel.sampleChannel->getSample(scene);
+			const ID      oldWaveId   = sample.waveId;
+			const auto    oldWavePath = sample.wavePath;
+			const Frame   oldShift    = sample.shift;
+			const auto    oldRange    = sample.range;
+			auto          oldWave     = assets.waves.get(oldWaveId);
+			auto          newWave     = waveFactory::createFromWave(*oldWave);
 			assets.waves.set(newWave->id, newWave);
-			newChannelData.channel.loadSample({newWave->id, oldRange, oldShift}, scene);
+			newChannelData.channel.loadSample({newWave->id, oldWavePath, oldRange, oldShift}, scene);
 		}
 
 		// TODO plug-ins
@@ -862,7 +865,7 @@ void ChannelManager::recordChannel(
 		const auto       params  = assets.channelsParameters.get(channelId);
 		const ID         waveId  = wave->id;
 
-		loadSampleChannel_(channel, wave.get(), scene);
+		loadSampleChannel_(channel, wave.get(), "", scene);
 		assets.waves.set(waveId, std::move(wave));
 
 		setupChannelPostRecording(channel, *params, currentFrame);

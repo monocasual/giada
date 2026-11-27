@@ -17,8 +17,8 @@ TEST_CASE("waveFx")
 	model::Wave waveMono({});
 	model::Wave waveStereo({});
 
-	waveMono.alloc(BUFFER_SIZE, 1, SAMPLE_RATE, BIT_DEPTH, "path/to/sample-mono.wav");
-	waveStereo.alloc(BUFFER_SIZE, 2, SAMPLE_RATE, BIT_DEPTH, "path/to/sample-stereo.wav");
+	waveMono.alloc(BUFFER_SIZE, 1, SAMPLE_RATE, BIT_DEPTH);
+	waveStereo.alloc(BUFFER_SIZE, 2, SAMPLE_RATE, BIT_DEPTH);
 
 	SECTION("test mono->stereo conversion")
 	{
@@ -69,7 +69,7 @@ TEST_CASE("waveFx")
 
 		model::Wave source({});
 
-		source.alloc(sourceSize, 2, SAMPLE_RATE, BIT_DEPTH, "path/to/source.wav");
+		source.alloc(sourceSize, 2, SAMPLE_RATE, BIT_DEPTH);
 
 		wfx::paste(source, waveStereo, 16);
 

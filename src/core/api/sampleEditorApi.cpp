@@ -275,15 +275,16 @@ ID SampleEditorApi::toNewChannel(ID channelId, Frame a, Frame b)
 {
 	const auto view = m_model.read();
 
-	const int   sampleRate   = view.getDocument().kernelAudio.samplerate;
-	const int   bufferSize   = view.getDocument().kernelAudio.buffersize;
-	const auto  trackIndex   = view.getDocument().tracks.getByChannel(channelId).getIndex();
-	const Scene scene        = view.getParameters().sequencer.getCurrentScene();
-	const auto  originalWave = view.findWave(channelId, scene);
-	const auto  clonedWave   = waveFactory::createFromWave(*originalWave, a, b);
+	const int   sampleRate       = view.getDocument().kernelAudio.samplerate;
+	const int   bufferSize       = view.getDocument().kernelAudio.buffersize;
+	const auto  trackIndex       = view.getDocument().tracks.getByChannel(channelId).getIndex();
+	const Scene scene            = view.getParameters().sequencer.getCurrentScene();
+	const auto  originalWave     = view.findWave(channelId, scene);
+	const auto  originalWavePath = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
+	const auto  clonedWave       = waveFactory::createFromWave(*originalWave, a, b);
 
 	const ID newChannelId = m_channelManager.addChannel(ChannelType::SAMPLE, trackIndex, sampleRate, bufferSize);
-	m_channelManager.loadSampleChannel(newChannelId, std::move(clonedWave), scene);
+	m_channelManager.loadSampleChannel(newChannelId, std::move(clonedWave), originalWavePath, scene);
 
 	return newChannelId;
 }
@@ -311,7 +312,7 @@ void SampleEditorApi::reload(ID channelId)
 	const int                sampleRate  = view.getDocument().kernelAudio.samplerate;
 	const Resampler::Quality rsmpQuality = view.getDocument().kernelAudio.rsmpQuality;
 	const Scene              scene       = view.getParameters().sequencer.getCurrentScene();
-	const std::string        wavePath    = view.findWave(channelId, scene)->getPath();
+	const std::string        wavePath    = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
 	// TODO - error checking
 	m_channelManager.loadSampleChannel(channelId, wavePath, sampleRate, rsmpQuality, scene);
 	loadPreviewChannel(channelId); // Refresh preview channel properties

@@ -62,7 +62,7 @@ Data::Data(const m::model::ModelView& view, ID channelId)
 	waveBits     = wave->getBits();
 	waveDuration = wave->getDuration();
 	waveRate     = wave->getRate();
-	wavePath     = wave->getPath();
+	wavePath     = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
 	isLogical    = wave->isLogical();
 }
 
