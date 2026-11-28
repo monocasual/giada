@@ -167,6 +167,7 @@ list(APPEND SOURCES
 	src/core/channels/channelShared.h
 	src/core/channels/channelFactory.cpp
 	src/core/channels/channelFactory.h
+	src/core/model/assets.cpp
 	src/core/model/assets.h
 	src/core/model/assetsEdit.h
 	src/core/model/actions.cpp

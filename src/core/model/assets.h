@@ -28,15 +28,30 @@
 #define G_MODEL_ASSETS_H
 
 #include "src/core/model/channel.h"
+#include "src/core/model/loadState.h"
 #include "src/core/model/mixer.h"
 #include "src/core/model/plugin.h"
 #include "src/core/model/wave.h"
 #include "src/deps/realtime-model/RealtimeAssetMap.hpp"
 
+namespace giada::m
+{
+class PluginManager;
+}
+
 namespace giada::m::model
 {
 struct Assets
 {
+	void init();
+
+	LoadState load(
+	    const Patch&,
+	    std::vector<std::shared_ptr<Plugin>>& plugins,
+	    int                                   sampleRate,
+	    int                                   bufferSize,
+	    Resampler::Quality);
+
 	mcl::RealtimeAssetMap<ID, Wave>                waves;
 	mcl::RealtimeAssetMap<ID, Plugin>              plugins;
 	mcl::RealtimeAssetMap<ID, Channel::Parameters> channelsParameters;

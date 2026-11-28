@@ -183,7 +183,7 @@ public:
 	};
 
 	Channel(ChannelType t, ID id);
-	Channel(const Patch::Channel&, float samplerateRatio, const SceneArray<Sample>&, std::vector<ID>);
+	Channel(const Patch::Channel&, float samplerateRatio, const SceneArray<Sample>&);
 
 	bool operator==(const Channel&) const;
 

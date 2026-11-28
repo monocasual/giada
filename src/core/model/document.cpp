@@ -33,6 +33,34 @@ namespace giada::m::model
 {
 void Document::load(const Patch& patch, float sampleRateRatio)
 {
+	tracks = {};
+
+	for (const Patch::Track& ptrack : patch.tracks)
+	{
+		Track& track = tracks.add(ptrack.width, ptrack.internal);
+		for (const ID channelId : ptrack.channels)
+		{
+			const Patch::Channel& pchannel = patch.getChannel(channelId);
+			SceneArray<Sample>    samples;
+			std::transform(pchannel.samples.begin(), pchannel.samples.end(), samples.begin(),
+			    [](const Patch::Sample& ps)
+			{
+				return Sample{
+				    ps.waveId, ps.wavePath, ps.range, ps.shift, ps.pitch, ps.time, ps.playbackMode};
+			});
+
+			Channel channel = channelFactory::deserializeChannel(pchannel, sampleRateRatio, samples);
+			track.addChannel(std::move(channel));
+		}
+	}
+
+	actions.set(actionFactory::deserializeActions(patch.actions));
+
+	sequencer.status = SeqStatus::STOPPED;
+	sequencer.setTimeSignature({patch.beats, patch.bars});
+	sequencer.setBpm(patch.bpm);
+	sequencer.quantize  = patch.quantize;
+	sequencer.metronome = patch.metronome;
 }
 
 /* -------------------------------------------------------------------------- */

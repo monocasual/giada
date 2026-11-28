@@ -26,6 +26,7 @@
 
 #include "src/core/model/model.h"
 #include "src/core/plugins/pluginFactory.h"
+#include "src/core/plugins/pluginManager.h"
 #include "src/core/waveFactory.h"
 #include <utility>
 
@@ -71,6 +72,47 @@ void Model::load(const Conf& conf)
 	{
 		document.load(conf);
 	});
+}
+
+/* -------------------------------------------------------------------------- */
+
+LoadState Model::load(
+    const Patch&       patch,
+    PluginManager&     pluginManager,
+    int                sampleRate,
+    int                bufferSize,
+    Resampler::Quality rsmpQuality)
+{
+	const float sampleRateRatio = sampleRate / static_cast<float>(patch.samplerate);
+
+	/* Load document. */
+
+	write(SwapType::NONE, [&patch, sampleRateRatio](DocumentEdit& e)
+	{
+		e.get().load(patch, sampleRateRatio);
+	});
+	flush();
+
+	/* Load assets. JUCE wants plug-ins to be created on the main thread (this
+	one). */
+
+	std::vector<std::shared_ptr<Plugin>> plugins;
+	for (const Patch::Plugin& pplugin : patch.plugins)
+	{
+		auto                    jucePlugin = pluginManager.makeJucePlugin(pplugin.juceId, sampleRate, bufferSize);
+		std::shared_ptr<Plugin> plugin     = pluginFactory::deserializePlugin(pplugin, std::move(jucePlugin), sampleRate, bufferSize);
+
+		plugins.push_back(std::move(plugin));
+	}
+
+	LoadState state;
+	write(SwapType::HARD, [&state, &patch, &plugins, sampleRate, bufferSize, rsmpQuality](AssetsEdit& e)
+	{
+		state = e.get().load(patch, plugins, sampleRate, bufferSize, rsmpQuality);
+	});
+	flush();
+
+	return state;
 }
 
 /* -------------------------------------------------------------------------- */

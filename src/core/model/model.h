@@ -33,6 +33,11 @@
 #include "src/core/model/modelView.h"
 #include <functional>
 
+namespace giada::m
+{
+class PluginManager;
+}
+
 namespace giada::m::model
 {
 class Model final
@@ -53,10 +58,16 @@ public:
 
 	void reset();
 
-	/* load
+	/* load (1)
 	Loads data from a Conf object. */
 
 	void load(const Conf&);
+
+	/* load (2)
+	Loads data from a Patch object. */
+
+	LoadState load(const Patch&, PluginManager&, int sampleRate, int bufferSize,
+	    Resampler::Quality);
 
 	/* store
 	Stores current data into a Conf object. */

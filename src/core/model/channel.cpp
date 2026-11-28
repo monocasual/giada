@@ -267,7 +267,7 @@ Channel::Channel(ChannelType type, ID id)
 
 /* -------------------------------------------------------------------------- */
 
-Channel::Channel(const Patch::Channel& p, float samplerateRatio, const SceneArray<Sample>& samples, std::vector<ID> plugins)
+Channel::Channel(const Patch::Channel& p, float samplerateRatio, const SceneArray<Sample>& samples)
 : id(p.id)
 , type(p.type)
 , volume(p.volume)
@@ -275,7 +275,7 @@ Channel::Channel(const Patch::Channel& p, float samplerateRatio, const SceneArra
 , armed(p.armed)
 , key(p.key)
 , height(p.height)
-, plugins(plugins)
+, plugins(p.pluginIds)
 , sendToMaster(p.sendToMaster)
 , extraOutputs(p.extraOutputs)
 , midiInput(p)

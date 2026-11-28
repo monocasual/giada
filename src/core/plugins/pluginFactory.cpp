@@ -97,9 +97,6 @@ std::shared_ptr<model::Plugin> deserializePlugin(const Patch::Plugin& pplugin,
 	plugin->setBypass(pplugin.bypass);
 	plugin->setState(PluginState(pplugin.state));
 
-	// for (const auto& [index, pparam] : utils::container::enumerate(pplugin.midiInParams))
-	//	plugin->getParameters()[index].learnParam = MidiLearnParam(pparam, index);
-
 	return plugin;
 }
 

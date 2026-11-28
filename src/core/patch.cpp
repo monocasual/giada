@@ -25,6 +25,8 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/patch.h"
+#include "src/utils/vector.h"
+#include <cassert>
 
 namespace geompp
 {
@@ -63,3 +65,17 @@ namespace giada
 void to_json(nlohmann::json& j, const Tick& t) { j = t.value(); }
 void from_json(const nlohmann::json& j, Tick& t) { t = Tick(j.get<Tick::Value>()); }
 } // namespace giada
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+
+namespace giada::m
+{
+const Patch::Channel& Patch::getChannel(ID channelId) const
+{
+	const auto it = u::container::findIf(channels, channelId);
+	assert(it != channels.end());
+	return *it;
+}
+} // namespace giada::m

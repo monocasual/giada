@@ -121,7 +121,7 @@ model::LoadState StorageApi::loadProject(const std::string& projectPath, std::fu
 	const int                sampleRate  = m_kernelAudio.getSampleRate();
 	const int                bufferSize  = m_kernelAudio.getBufferSize();
 	const Resampler::Quality rsmpQuality = m_kernelAudio.getResamplerQuality();
-	const model::LoadState   state       = {}; // m_model.load(patch, m_pluginManager, sampleRate, bufferSize, rsmpQuality);
+	const model::LoadState   state       = m_model.load(patch, m_pluginManager, sampleRate, bufferSize, rsmpQuality);
 
 	progress(0.6f);
 

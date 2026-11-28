@@ -103,20 +103,11 @@ Data create(const model::Channel& o, int sampleRate, int bufferSize, Resampler::
 
 /* -------------------------------------------------------------------------- */
 
-Channel deserializeChannel(const Patch::Channel& pch, ChannelShared& shared, float samplerateRatio,
-    const SceneArray<Sample>& samples, std::vector<Plugin*> plugins)
+model::Channel deserializeChannel(const Patch::Channel& pch, float samplerateRatio,
+    const SceneArray<Sample>& samples)
 {
 	channelId_.set(pch.id);
-	return Channel(pch, shared, samplerateRatio, samples, plugins);
-}
-
-/* -------------------------------------------------------------------------- */
-
-std::unique_ptr<ChannelShared> deserializeShared(const Patch::Channel& pch, int sampleRate,
-    int bufferSize, Resampler::Quality quality)
-{
-	return nullptr;
-	// return makeShared_DEPR_(pch.type, pch.id, sampleRate, bufferSize, quality);
+	return model::Channel(pch, samplerateRatio, samples);
 }
 
 /* -------------------------------------------------------------------------- */
