@@ -78,4 +78,13 @@ const Patch::Channel& Patch::getChannel(ID channelId) const
 	assert(it != channels.end());
 	return *it;
 }
+
+/* -------------------------------------------------------------------------- */
+
+const Patch::Wave& Patch::getWave(ID waveId) const
+{
+	const auto it = u::container::findIf(waves, waveId);
+	assert(it != waves.end());
+	return *it;
+}
 } // namespace giada::m

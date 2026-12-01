@@ -70,14 +70,13 @@ struct Patch
 	struct Sample
 	{
 		ID           waveId;
-		std::string  wavePath;
 		FrameRange   range;
 		Frame        shift        = 0;
 		float        pitch        = G_DEFAULT_PITCH;
 		float        time         = 1.0;
 		PlaybackMode playbackMode = PlaybackMode::TAPE;
 	};
-	NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Sample, waveId, wavePath, range, shift, pitch, time, playbackMode)
+	NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Sample, waveId, range, shift, pitch, time, playbackMode)
 
 	struct Channel
 	{
@@ -148,6 +147,7 @@ struct Patch
 	};
 
 	const Channel& getChannel(ID) const;
+	const Wave&    getWave(ID) const;
 
 	Version     version    = G_VERSION;
 	int         status     = G_FILE_INVALID;

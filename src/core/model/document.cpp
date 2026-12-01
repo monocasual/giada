@@ -43,10 +43,11 @@ void Document::load(const Patch& patch, float sampleRateRatio)
 			const Patch::Channel& pchannel = patch.getChannel(channelId);
 			SceneArray<Sample>    samples;
 			std::transform(pchannel.samples.begin(), pchannel.samples.end(), samples.begin(),
-			    [](const Patch::Sample& ps)
+			    [&patch](const Patch::Sample& ps)
 			{
+				const std::string wavePath = ps.waveId.isValid() ? patch.getWave(ps.waveId).path : "";
 				return Sample{
-				    ps.waveId, ps.wavePath, ps.range, ps.shift, ps.pitch, ps.time, ps.playbackMode};
+				    ps.waveId, wavePath, ps.range, ps.shift, ps.pitch, ps.time, ps.playbackMode};
 			});
 
 			Channel channel = channelFactory::deserializeChannel(pchannel, sampleRateRatio, samples);
