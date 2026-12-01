@@ -1,6 +1,8 @@
 #include "src/core/model/model.h"
 #include <catch2/catch_test_macros.hpp>
+#include <filesystem>
 #include <memory>
+#include <utility>
 
 TEST_CASE("Model", "[model]")
 {
@@ -90,5 +92,47 @@ TEST_CASE("Model", "[model]")
 		REQUIRE(view.getDocument().kernelAudio.samplerate == 12345);
 		REQUIRE_FALSE(view.getParameters().mixer.isActive());
 		REQUIRE(model.pollDocumentChanges() == SwapType::NONE);
+	}
+
+	SECTION("saving samples with the same project path assigns distinct files")
+	{
+		const auto        sourcePath  = std::filesystem::path(TEST_RESOURCES_DIR) / "test.wav";
+		const std::string projectPath = sourcePath.parent_path().string();
+		const std::string wavePath    = sourcePath.string();
+		const ID          channelId{1};
+		const ID          cloneId{43};
+
+		model.write(SwapType::HARD, [&](ModelEdit& edit)
+		{
+			model::Channel channel(ChannelType::SAMPLE, channelId);
+			channel.loadSample({waveId, wavePath}, Scene{0});
+			channel.loadSample({cloneId, wavePath}, Scene{1});
+			edit.getDocument().tracks.add(100, false).addChannel(std::move(channel));
+			edit.getAssets().waves.set(waveId, std::make_shared<giada::m::model::Wave>(waveId));
+			edit.getAssets().waves.set(cloneId, std::make_shared<giada::m::model::Wave>(cloneId));
+		});
+		model.flush();
+
+		giada::m::Patch patch;
+		model.store(patch, projectPath);
+
+		const auto  view      = model.read();
+		const auto& channel   = view.getDocument().tracks.getChannel(channelId);
+		const auto  firstPath = channel.sampleChannel->getWavePath(Scene{0});
+		const auto  clonePath = channel.sampleChannel->getWavePath(Scene{1});
+
+		REQUIRE(firstPath == wavePath);
+		REQUIRE(clonePath != firstPath);
+		REQUIRE(std::filesystem::path(clonePath).parent_path().string() == projectPath);
+		REQUIRE(patch.waves.size() == 2);
+		REQUIRE(patch.waves[0].path == std::filesystem::path(firstPath).filename().string());
+		REQUIRE(patch.waves[1].path == std::filesystem::path(clonePath).filename().string());
+
+		giada::m::Patch secondPatch;
+		model.store(secondPatch, projectPath);
+		const auto  secondView    = model.read();
+		const auto& secondChannel = secondView.getDocument().tracks.getChannel(channelId);
+		REQUIRE(secondChannel.sampleChannel->getWavePath(Scene{0}) == firstPath);
+		REQUIRE(secondChannel.sampleChannel->getWavePath(Scene{1}) == clonePath);
 	}
 }
