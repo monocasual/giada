@@ -42,6 +42,7 @@
 #include "tests/eventDispatcher.cpp"
 #include "tests/midiEvent.cpp"
 #include "tests/midiLightning.cpp"
+#include "tests/midiLightningEmitter.cpp"
 #include "tests/model.cpp"
 #include "tests/patch.cpp"
 #include "tests/sampleRendering.cpp"

@@ -35,6 +35,7 @@
 namespace giada::m
 {
 class KernelMidi;
+class KernelMidiMock;
 
 /* MidiLightningEmitter
 Sends MIDI lightning messages to the outside world when the play status, mute
@@ -43,10 +44,11 @@ the current state of every channel with the one seen on the previous call. If a
 channel changes more than once between two calls, only the latest state is
 sent. */
 
+template <typename KernelMidiI>
 class MidiLightningEmitter final
 {
 public:
-	MidiLightningEmitter(model::Model&, MidiMapper<KernelMidi>&);
+	MidiLightningEmitter(model::Model&, MidiMapper<KernelMidiI>&);
 
 	/* emit
 	Sends MIDI lightning for each channel whose state has changed since the
@@ -63,14 +65,19 @@ private:
 		bool          soloed;
 	};
 
-	model::Model&           m_model;
-	MidiMapper<KernelMidi>& m_midiMapper;
+	model::Model&            m_model;
+	MidiMapper<KernelMidiI>& m_midiMapper;
 
 	/* m_lastStates
 	Last state seen for each channel. Used to detect changes between calls. */
 
 	std::unordered_map<ID, LightState> m_lastStates;
 };
+
+extern template class MidiLightningEmitter<KernelMidi>;
+#ifdef WITH_TESTS
+extern template class MidiLightningEmitter<KernelMidiMock>;
+#endif
 } // namespace giada::m
 
 #endif

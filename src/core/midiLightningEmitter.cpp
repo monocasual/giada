@@ -28,11 +28,15 @@
 #include "src/core/kernelMidi.h"
 #include "src/core/model/modelView.h"
 #include "src/core/rendering/midiOutput.h"
+#ifdef WITH_TESTS
+#include "tests/mocks/kernelMidiMock.h"
+#endif
 #include <unordered_set>
 
 namespace giada::m
 {
-MidiLightningEmitter::MidiLightningEmitter(model::Model& model, MidiMapper<KernelMidi>& midiMapper)
+template <typename KernelMidiI>
+MidiLightningEmitter<KernelMidiI>::MidiLightningEmitter(model::Model& model, MidiMapper<KernelMidiI>& midiMapper)
 : m_model(model)
 , m_midiMapper(midiMapper)
 {
@@ -40,7 +44,8 @@ MidiLightningEmitter::MidiLightningEmitter(model::Model& model, MidiMapper<Kerne
 
 /* -------------------------------------------------------------------------- */
 
-void MidiLightningEmitter::emit()
+template <typename KernelMidiI>
+void MidiLightningEmitter<KernelMidiI>::emit()
 {
 	const model::ModelView view = m_model.read();
 	std::unordered_set<ID> seen;
@@ -78,4 +83,11 @@ void MidiLightningEmitter::emit()
 	std::erase_if(m_lastStates, [&seen](const auto& kv)
 	{ return !seen.contains(kv.first); });
 }
+
+/* -------------------------------------------------------------------------- */
+
+template class MidiLightningEmitter<KernelMidi>;
+#ifdef WITH_TESTS
+template class MidiLightningEmitter<KernelMidiMock>;
+#endif
 } // namespace giada::m

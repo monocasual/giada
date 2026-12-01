@@ -125,22 +125,22 @@ public:
 	std::function<void(ID)> onMidiSentFromChannel;
 
 private:
-	model::Model           m_model;
-	KernelAudio            m_kernelAudio;
-	KernelMidi             m_kernelMidi;
-	MidiMapper<KernelMidi> m_midiMapper;
-	PluginHost             m_pluginHost;
-	JackTransport          m_jackTransport;
-	MidiSynchronizer       m_midiSynchronizer;
-	Sequencer              m_sequencer;
-	Mixer                  m_mixer;
-	ActionManager          m_actionManager;
-	ChannelManager         m_channelManager;
-	Recorder               m_recorder;
-	PluginManager          m_pluginManager;
-	MidiLightningEmitter   m_midiLightningEmitter;
-	EventDispatcher        m_eventDispatcher;
-	MidiDispatcher         m_midiDispatcher;
+	model::Model                     m_model;
+	KernelAudio                      m_kernelAudio;
+	KernelMidi                       m_kernelMidi;
+	MidiMapper<KernelMidi>           m_midiMapper;
+	PluginHost                       m_pluginHost;
+	JackTransport                    m_jackTransport;
+	MidiSynchronizer                 m_midiSynchronizer;
+	Sequencer                        m_sequencer;
+	Mixer                            m_mixer;
+	ActionManager                    m_actionManager;
+	ChannelManager                   m_channelManager;
+	Recorder                         m_recorder;
+	PluginManager                    m_pluginManager;
+	MidiLightningEmitter<KernelMidi> m_midiLightningEmitter;
+	EventDispatcher                  m_eventDispatcher;
+	MidiDispatcher                   m_midiDispatcher;
 #ifdef WITH_AUDIO_JACK
 	JackSynchronizer m_jackSynchronizer;
 #endif
