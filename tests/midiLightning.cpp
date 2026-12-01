@@ -24,7 +24,6 @@ TEST_CASE("MidiLightning")
 	    {0, "0x000006", 0, 0x000006},   // playing
 	    {0, "0x000007", 0, 0x000007},   // stopping
 	    {0, "0x000008", 0, 0x000008},   // stopped
-	    {0, "0x000009", 0, 0x000009},   // playingInaudible
 	};
 
 	m::rendering::registerOnSendMidiCb([](ID) {});
@@ -40,29 +39,26 @@ TEST_CASE("MidiLightning")
 
 	SECTION("Test send OFF status")
 	{
-		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::OFF, /*audible=*/true, midiMapper);
+		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::OFF, midiMapper);
 		REQUIRE(kernelMidi.sent.back().getRaw() == 0x000008); // Stopped
 	}
 
 	SECTION("Test send WAIT status")
 	{
-		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::WAIT, /*audible=*/true, midiMapper);
+		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::WAIT, midiMapper);
 		REQUIRE(kernelMidi.sent.back().getRaw() == 0x000005); // Waiting
 	}
 
 	SECTION("Test send ENDING status")
 	{
-		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::ENDING, /*audible=*/true, midiMapper);
+		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::ENDING, midiMapper);
 		REQUIRE(kernelMidi.sent.back().getRaw() == 0x000007); // Stopping
 	}
 
 	SECTION("Test send PLAY status")
 	{
-		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::PLAY, /*audible=*/true, midiMapper);
+		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::PLAY, midiMapper);
 		REQUIRE(kernelMidi.sent.back().getRaw() == 0x000006); // Playing
-
-		m::rendering::sendMidiLightningStatus({}, midiLightning, ChannelStatus::PLAY, /*audible=*/false, midiMapper);
-		REQUIRE(kernelMidi.sent.back().getRaw() == 0x000009); // Playing inaudible
 	}
 
 	SECTION("Test send mute")

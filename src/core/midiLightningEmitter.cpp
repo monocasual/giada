@@ -68,7 +68,7 @@ void MidiLightningEmitter::emit()
 		if (now.soloed != before.soloed)
 			rendering::sendMidiLightningSolo(ch->id, ch->midiLightning, now.soloed, m_midiMapper);
 		if (now.status != before.status)
-			rendering::sendMidiLightningStatus(ch->id, ch->midiLightning, now.status, /*audible=*/true, m_midiMapper);
+			rendering::sendMidiLightningStatus(ch->id, ch->midiLightning, now.status, m_midiMapper);
 
 		it->second = now;
 	}

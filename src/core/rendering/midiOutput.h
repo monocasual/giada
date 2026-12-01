@@ -73,17 +73,17 @@ void sendMidiToOut(ID channelId, MidiEvent, int outputFilter, KernelMidi&);
 Sends MIDI lightning messages to the outside world. */
 
 template <typename KernelMidiI>
-void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, ChannelStatus, bool audible, MidiMapper<KernelMidiI>&);
+void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, ChannelStatus, MidiMapper<KernelMidiI>&);
 template <typename KernelMidiI>
 void sendMidiLightningMute(ID channelId, const model::MidiLightning&, bool isMuted, MidiMapper<KernelMidiI>&);
 template <typename KernelMidiI>
 void sendMidiLightningSolo(ID channelId, const model::MidiLightning&, bool isSoloed, MidiMapper<KernelMidiI>&);
 
-extern template void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, ChannelStatus, bool audible, MidiMapper<KernelMidi>&);
+extern template void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, ChannelStatus, MidiMapper<KernelMidi>&);
 extern template void sendMidiLightningMute(ID channelId, const model::MidiLightning&, bool isMuted, MidiMapper<KernelMidi>&);
 extern template void sendMidiLightningSolo(ID channelId, const model::MidiLightning&, bool isSoloed, MidiMapper<KernelMidi>&);
 #ifdef WITH_TESTS
-extern template void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, ChannelStatus, bool audible, MidiMapper<KernelMidiMock>&);
+extern template void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, ChannelStatus, MidiMapper<KernelMidiMock>&);
 extern template void sendMidiLightningMute(ID channelId, const model::MidiLightning&, bool isMuted, MidiMapper<KernelMidiMock>&);
 extern template void sendMidiLightningSolo(ID channelId, const model::MidiLightning&, bool isSoloed, MidiMapper<KernelMidiMock>&);
 #endif
