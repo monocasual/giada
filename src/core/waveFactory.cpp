@@ -216,21 +216,21 @@ int resample(model::Wave& w, Resampler::Quality quality, int samplerate)
 
 /* -------------------------------------------------------------------------- */
 
-std::string getUniqueWavePath(const std::string& wavePath, const std::string& projectPath)
+std::string getUniqueWavePath(const std::string& wavePath, const std::string& projectPath,
+    const std::unordered_set<std::string>& chosenPaths)
 {
-	/* If the audio file is in the project folder already, there is no need to
-	make it unique: the file already exists and you want to overwrite it when
-	saving the project. If it's not in the project folder, we need to make sure
-	the file name is unique to avoid name clashes and painful overwrites. */
+	/* If the audio file is in the project folder already and no other sample
+	has chosen it, reuse the path to overwrite the file when saving. Otherwise,
+	make the file name unique to avoid name clashes and painful overwrites. */
 
-	if (isWaveInProjectDir_(wavePath, projectPath))
+	if (isWaveInProjectDir_(wavePath, projectPath) && !chosenPaths.contains(wavePath))
 		return wavePath;
 
 	std::string out;
 	do
 	{
 		out = utils::fs::join(projectPath, geFormattedWaveFileName_(wavePath));
-	} while (utils::fs::fileExists(out));
+	} while (utils::fs::fileExists(out) || chosenPaths.contains(out));
 
 	return out;
 }

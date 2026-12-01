@@ -33,6 +33,7 @@
 #include "src/core/wave.h"
 #include <memory>
 #include <string>
+#include <unordered_set>
 
 namespace giada::m::model
 {
@@ -83,11 +84,11 @@ the algorithm to use for the conversion. */
 int resample(model::Wave&, Resampler::Quality, int samplerate);
 
 /* getUniqueWavePath
-Returns an unique wave full path (/path/to.sample.wav) given the project folder
-path it belongs to. Note: if the file already exists in the project, no path
-will be generated. */
+Returns a wave path inside the project folder that has not already been chosen
+for another wave. Existing project paths are reused when available. */
 
-std::string getUniqueWavePath(const std::string& wavePath, const std::string& projectPath);
+std::string getUniqueWavePath(const std::string& wavePath, const std::string& projectPath,
+    const std::unordered_set<std::string>& chosenPaths);
 
 /* save
 Writes Wave data an unique path inside 'project'. Returns the new generated

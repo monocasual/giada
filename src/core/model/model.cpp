@@ -28,6 +28,7 @@
 #include "src/core/plugins/pluginFactory.h"
 #include "src/core/plugins/pluginManager.h"
 #include "src/core/waveFactory.h"
+#include <unordered_set>
 #include <utility>
 
 namespace giada::m::model
@@ -140,15 +141,20 @@ void Model::store(Patch& patch, const std::string& projectPath)
 
 	write(SwapType::NONE, [&patch, projectPath](DocumentEdit& e)
 	{
-		e.get().tracks.forEachSample([&patch, projectPath](Sample& sample)
+		std::unordered_set<std::string> chosenPaths;
+
+		e.get().tracks.forEachSample([&patch, &projectPath, &chosenPaths](Sample& sample)
 		{
 			if (!sample.waveId.isValid())
 				return;
 
+			/* Give each sample its own file, even if a clone has the same path. */
+
 			const ID          waveId      = sample.waveId;
 			const std::string oldWavePath = sample.wavePath;
-			const std::string newWavePath = waveFactory::getUniqueWavePath(oldWavePath, projectPath);
+			const std::string newWavePath = waveFactory::getUniqueWavePath(oldWavePath, projectPath, chosenPaths);
 
+			chosenPaths.insert(newWavePath);
 			sample.wavePath = newWavePath;
 
 			patch.waves.push_back(waveFactory::serializeWave(waveId, newWavePath));
