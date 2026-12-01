@@ -208,11 +208,6 @@ public:
 
 	std::function<std::shared_ptr<model::Wave>(Frame)> onChannelRecorded;
 
-	/* onChannelPlayStatusChanged
-	Fired when the play status of a Sample channel has changed. */
-
-	std::function<void(ID, ChannelStatus)> onChannelPlayStatusChanged;
-
 private:
 	/* setupChannelCallbacks
 	Prepares the channel with the necessary callbacks. Call this whenever a

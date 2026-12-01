@@ -38,7 +38,6 @@
 namespace giada::m
 {
 class KernelMidi;
-class MidiLightning;
 } // namespace giada::m
 
 namespace giada::m::rendering

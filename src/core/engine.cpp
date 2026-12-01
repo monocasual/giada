@@ -46,13 +46,14 @@ Engine::Engine()
 , m_actionManager(m_model)
 , m_channelManager(m_model)
 , m_recorder(m_sequencer, m_channelManager, m_mixer, m_actionManager)
+, m_midiLightningEmitter(m_model, m_midiMapper)
 , m_midiDispatcher(m_model)
 #ifdef WITH_AUDIO_JACK
 , m_renderer(m_sequencer, m_mixer, m_pluginHost, m_jackSynchronizer, m_jackTransport, m_kernelMidi)
 #else
 , m_renderer(m_sequencer, m_mixer, m_pluginHost, m_kernelMidi)
 #endif
-, m_reactor(m_model, m_midiMapper, m_actionManager, m_kernelMidi)
+, m_reactor(m_model, m_actionManager, m_kernelMidi)
 , m_mainApi(m_kernelAudio, m_mixer, m_sequencer, m_midiSynchronizer, m_channelManager, m_recorder, m_actionManager, m_reactor)
 , m_channelsApi(m_model, m_kernelAudio, m_mixer, m_sequencer, m_channelManager, m_recorder, m_actionManager, m_pluginHost, m_pluginManager, m_reactor)
 , m_pluginsApi(m_model, m_pluginManager, m_pluginHost)
@@ -109,6 +110,11 @@ Engine::Engine()
 	m_midiDispatcher.onEventReceived = [this]()
 	{
 		m_recorder.startActionRecOnCallback();
+	};
+
+	m_eventDispatcher.onPoll = [this]()
+	{
+		m_midiLightningEmitter.emit();
 	};
 
 	m_midiSynchronizer.onChangePosition = [this](int beat)
@@ -178,16 +184,6 @@ Engine::Engine()
 		{
 			if (m_mixer.isRecordingInput())
 				m_recorder.stopInputRec();
-		});
-	};
-
-	m_channelManager.onChannelPlayStatusChanged = [this](ID channelId, ChannelStatus status)
-	{
-		m_eventDispatcher.pumpEvent([this, channelId, status]()
-		{
-			const model::Channel& ch = m_model.read().getDocument().tracks.getChannel(channelId);
-			// if (ch.midiLightning.enabled)
-			//	rendering::sendMidiLightningStatus(ch.id, ch.midiLightning, status, /*isAudible=*/true /* TODO!!! */, m_midiMapper);
 		});
 	};
 

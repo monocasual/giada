@@ -49,7 +49,7 @@ namespace giada::m::rendering
 class Reactor
 {
 public:
-	Reactor(model::Model&, MidiMapper<KernelMidi>&, ActionManager&, KernelMidi&);
+	Reactor(model::Model&, ActionManager&, KernelMidi&);
 
 	void keyPress(ID channelId, Scene, float velocity, bool canRecordActions, bool canQuantize, Tick currentTickQuantized);
 	void keyRelease(ID channelId, Scene, bool canRecordActions, Tick currentTickQuantized);
@@ -68,10 +68,9 @@ public:
 	void killEmptySampleChannels(Scene);
 
 private:
-	model::Model&           m_model;
-	KernelMidi&             m_kernelMidi;
-	ActionManager&          m_actionManager;
-	MidiMapper<KernelMidi>& m_midiMapper;
+	model::Model&  m_model;
+	KernelMidi&    m_kernelMidi;
+	ActionManager& m_actionManager;
 };
 } // namespace giada::m::rendering
 

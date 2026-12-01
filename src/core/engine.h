@@ -43,6 +43,7 @@
 #include "src/core/kernelAudio.h"
 #include "src/core/kernelMidi.h"
 #include "src/core/midiDispatcher.h"
+#include "src/core/midiLightningEmitter.h"
 #include "src/core/midiMapper.h"
 #include "src/core/midiSynchronizer.h"
 #include "src/core/mixer.h"
@@ -137,6 +138,7 @@ private:
 	ChannelManager         m_channelManager;
 	Recorder               m_recorder;
 	PluginManager          m_pluginManager;
+	MidiLightningEmitter   m_midiLightningEmitter;
 	EventDispatcher        m_eventDispatcher;
 	MidiDispatcher         m_midiDispatcher;
 #ifdef WITH_AUDIO_JACK

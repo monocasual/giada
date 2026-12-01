@@ -171,11 +171,10 @@ void keyKill_(
 
 /* -------------------------------------------------------------------------- */
 
-Reactor::Reactor(model::Model& model, MidiMapper<KernelMidi>& m, ActionManager& a, KernelMidi& km)
+Reactor::Reactor(model::Model& model, ActionManager& a, KernelMidi& km)
 : m_model(model)
 , m_kernelMidi(km)
 , m_actionManager(a)
-, m_midiMapper(m)
 {
 }
 
@@ -275,10 +274,6 @@ void Reactor::toggleMute(ID channelId)
 					child.setMute(newMute);
 		}
 	});
-
-	// TODO
-	// if (ch.midiLightning.enabled)
-	//	sendMidiLightningMute(ch.id, ch.midiLightning, newMute, m_midiMapper);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -319,10 +314,6 @@ void Reactor::toggleSolo(ID channelId)
 				group.setSolo(false);
 		}
 	});
-
-	// TODO
-	// if (ch.midiLightning.enabled)
-	//	sendMidiLightningSolo(ch.id, ch.midiLightning, newSolo, m_midiMapper);
 }
 
 /* -------------------------------------------------------------------------- */

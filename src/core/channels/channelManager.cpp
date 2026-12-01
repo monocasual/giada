@@ -796,12 +796,6 @@ void ChannelManager::setupChannelCallbacks(const Channel& ch, ChannelShared& sha
 {
 	/*
 	TODO
-	assert(onChannelPlayStatusChanged != nullptr);
-
-	shared.playStatus.onChange = [this, id = ch.id](ChannelStatus status)
-	{
-	    onChannelPlayStatusChanged(id, status);
-	};
 
 	if (ch.type == ChannelType ::SAMPLE)
 	{
