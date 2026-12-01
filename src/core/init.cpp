@@ -39,6 +39,7 @@
 #define CATCH_CONFIG_RUNNER
 #include "tests/ActionManager.cpp"
 #include "tests/channelFactory.cpp"
+#include "tests/eventDispatcher.cpp"
 #include "tests/midiEvent.cpp"
 #include "tests/midiLightning.cpp"
 #include "tests/model.cpp"
