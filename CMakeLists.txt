@@ -87,6 +87,8 @@ list(APPEND SOURCES
 	src/core/eventDispatcher.h
 	src/core/midiDispatcher.cpp
 	src/core/midiDispatcher.h
+	src/core/midiLightningEmitter.cpp
+	src/core/midiLightningEmitter.h
 	src/core/midiMapper.cpp
 	src/core/midiMapper.h
 	src/core/midiEvent.cpp
