@@ -124,7 +124,7 @@ void sendMidiToOut(ID channelId, MidiEvent e, int outputFilter, KernelMidi& kern
 /* -------------------------------------------------------------------------- */
 
 template <typename KernelMidiI>
-void sendMidiLightningStatus(ID channelId, const MidiLightning& m, ChannelStatus status, bool audible, MidiMapper<KernelMidiI>& midiMapper)
+void sendMidiLightningStatus(ID channelId, const model::MidiLightning& m, ChannelStatus status, bool audible, MidiMapper<KernelMidiI>& midiMapper)
 {
 	const MidiMap& midiMap   = midiMapper.currentMap;
 	const uint32_t l_playing = m.playing.getValue();
@@ -158,7 +158,7 @@ void sendMidiLightningStatus(ID channelId, const MidiLightning& m, ChannelStatus
 /* -------------------------------------------------------------------------- */
 
 template <typename KernelMidiI>
-void sendMidiLightningMute(ID channelId, const MidiLightning& m, bool isMuted, MidiMapper<KernelMidiI>& midiMapper)
+void sendMidiLightningMute(ID channelId, const model::MidiLightning& m, bool isMuted, MidiMapper<KernelMidiI>& midiMapper)
 {
 	const MidiMap& midiMap = midiMapper.currentMap;
 	const uint32_t l_mute  = m.mute.getValue();
@@ -170,7 +170,7 @@ void sendMidiLightningMute(ID channelId, const MidiLightning& m, bool isMuted, M
 /* -------------------------------------------------------------------------- */
 
 template <typename KernelMidiI>
-void sendMidiLightningSolo(ID channelId, const MidiLightning& m, bool isSoloed, MidiMapper<KernelMidiI>& midiMapper)
+void sendMidiLightningSolo(ID channelId, const model::MidiLightning& m, bool isSoloed, MidiMapper<KernelMidiI>& midiMapper)
 {
 	const MidiMap& midiMap = midiMapper.currentMap;
 	const uint32_t l_solo  = m.solo.getValue();
@@ -181,12 +181,12 @@ void sendMidiLightningSolo(ID channelId, const MidiLightning& m, bool isSoloed, 
 
 /* -------------------------------------------------------------------------- */
 
-template void sendMidiLightningStatus(ID channelId, const MidiLightning&, ChannelStatus, bool audible, MidiMapper<KernelMidi>&);
-template void sendMidiLightningMute(ID channelId, const MidiLightning&, bool isMuted, MidiMapper<KernelMidi>&);
-template void sendMidiLightningSolo(ID channelId, const MidiLightning&, bool isSoloed, MidiMapper<KernelMidi>&);
+template void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, ChannelStatus, bool audible, MidiMapper<KernelMidi>&);
+template void sendMidiLightningMute(ID channelId, const model::MidiLightning&, bool isMuted, MidiMapper<KernelMidi>&);
+template void sendMidiLightningSolo(ID channelId, const model::MidiLightning&, bool isSoloed, MidiMapper<KernelMidi>&);
 #ifdef WITH_TESTS
-template void sendMidiLightningStatus(ID channelId, const MidiLightning&, giada::ChannelStatus, bool audible, MidiMapper<KernelMidiMock>&);
-template void sendMidiLightningMute(ID channelId, const MidiLightning&, bool isMuted, MidiMapper<KernelMidiMock>&);
-template void sendMidiLightningSolo(ID channelId, const MidiLightning&, bool isSoloed, MidiMapper<KernelMidiMock>&);
+template void sendMidiLightningStatus(ID channelId, const model::MidiLightning&, giada::ChannelStatus, bool audible, MidiMapper<KernelMidiMock>&);
+template void sendMidiLightningMute(ID channelId, const model::MidiLightning&, bool isMuted, MidiMapper<KernelMidiMock>&);
+template void sendMidiLightningSolo(ID channelId, const model::MidiLightning&, bool isSoloed, MidiMapper<KernelMidiMock>&);
 #endif
 } // namespace giada::m::rendering

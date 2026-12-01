@@ -1,4 +1,4 @@
-#include "../src/core/channels/midiLightning.h"
+#include "../src/core/model/midiLightning.h"
 #include "../src/core/rendering/midiOutput.h"
 #include "mocks/kernelMidiMock.h"
 #include <catch2/catch_test_macros.hpp>
@@ -10,7 +10,7 @@ TEST_CASE("MidiLightning")
 
 	m::KernelMidiMock                kernelMidi;
 	m::MidiMapper<m::KernelMidiMock> midiMapper(kernelMidi);
-	m::MidiLightning                 midiLightning;
+	m::model::MidiLightning          midiLightning;
 
 	midiMapper.currentMap = {
 	    "test-brand",
