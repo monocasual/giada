@@ -289,10 +289,15 @@ void ChannelManager::loadSampleChannel(ID channelId, std::shared_ptr<model::Wave
 
 /* -------------------------------------------------------------------------- */
 
-void ChannelManager::cloneChannel(ID channelId, Scene scene, int sampleRate, int bufferSize, const std::vector<Plugin*>& plugins)
+void ChannelManager::cloneChannel(
+    ID                     channelId,
+    Scene                  scene,
+    int                    sampleRate,
+    int                    bufferSize,
+    const std::vector<ID>& clonedPlugins)
 {
 	m_model.write(model::SwapType::HARD,
-	    [channelId, scene, sampleRate, bufferSize](model::ModelEdit& edit)
+	    [channelId, scene, sampleRate, bufferSize, clonedPlugins](model::ModelEdit& edit)
 	{
 		model::Document&         doc            = edit.getDocument();
 		model::Assets&           assets         = edit.getAssets();
@@ -301,6 +306,15 @@ void ChannelManager::cloneChannel(ID channelId, Scene scene, int sampleRate, int
 		const Resampler::Quality rsmpQuality    = doc.kernelAudio.rsmpQuality;
 		channelFactory::Data     newChannelData = channelFactory::create(oldChannel, sampleRate, bufferSize, rsmpQuality);
 		const ID                 newChannelId   = newChannelData.channel.id;
+
+		/* Adjust plug-in IDs to point to newly cloned plug-ins, and copy
+		MIDI mapping. Note: we don't copy the MIDI learning, in order to avoid to
+		end up with two plug-ins controlled by the same MIDI device. It would be
+		confusing. */
+
+		newChannelData.channel.plugins = clonedPlugins;
+		for (const ID pluginId : clonedPlugins)
+			doc.pluginMidiMapping.init(*assets.plugins.get(pluginId));
 
 		// TODO channel callbacks
 
@@ -318,8 +332,6 @@ void ChannelManager::cloneChannel(ID channelId, Scene scene, int sampleRate, int
 			assets.waves.set(newWave->id, newWave);
 			newChannelData.channel.loadSample({newWave->id, oldWavePath, oldRange, oldShift}, scene);
 		}
-
-		// TODO plug-ins
 
 		doc.tracks.addChannel(std::move(newChannelData.channel), trackIndex);
 		assets.channelsParameters.set(newChannelId, newChannelData.parameters);

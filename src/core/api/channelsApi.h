@@ -111,6 +111,8 @@ public:
 	void sendMidi(ID, const MidiEvent&);
 
 private:
+	std::vector<ID> cloneChannelPlugins(ID channelId);
+
 	model::Model&       m_model;
 	KernelAudio&        m_kernelAudio;
 	Mixer&              m_mixer;

@@ -142,13 +142,15 @@ std::shared_ptr<model::Plugin> PluginManager::makePlugin(const model::Plugin& sr
 
 /* -------------------------------------------------------------------------- */
 
-std::vector<ID> PluginManager::clonePlugins(const std::vector<ID>& source,
-    int sampleRate, int bufferSize)
+std::vector<std::shared_ptr<model::Plugin>> PluginManager::clonePlugins(
+    const std::vector<std::shared_ptr<const model::Plugin>>& source,
+    int                                                      sampleRate,
+    int                                                      bufferSize)
 {
-	std::vector<ID> clones;
-	// TODO
-	// for (const Plugin* plugin : source)
-	//	clones.push_back(&model.addPlugin(makePlugin(*plugin, sampleRate, bufferSize)));
+	std::vector<std::shared_ptr<model::Plugin>> clones;
+
+	for (const auto plugin : source)
+		clones.push_back(makePlugin(*plugin, sampleRate, bufferSize));
 
 	return clones;
 }

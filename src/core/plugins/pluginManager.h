@@ -88,7 +88,10 @@ public:
 	new vector containing the new clones. */
 	// TODO - move to pluginFactory
 
-	std::vector<ID> clonePlugins(const std::vector<ID>&, int sampleRate, int bufferSize);
+	std::vector<std::shared_ptr<model::Plugin>> clonePlugins(
+	    const std::vector<std::shared_ptr<const model::Plugin>>&,
+	    int sampleRate,
+	    int bufferSize);
 
 	void sortPlugins(PluginSortMode);
 

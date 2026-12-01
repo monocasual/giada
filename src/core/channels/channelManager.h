@@ -148,7 +148,8 @@ public:
 	/* cloneChannel
 	Creates a duplicate of Channel. Wants a vector of already cloned plug-ins. */
 
-	void cloneChannel(ID channelId, Scene, int sampleRate, int bufferSize, const std::vector<Plugin*>&);
+	void cloneChannel(ID channelId, Scene, int sampleRate, int bufferSize,
+	    const std::vector<ID>& clonedPlugins);
 
 	/* copyChannelToScene
 	Copies channel's data between scenes. */

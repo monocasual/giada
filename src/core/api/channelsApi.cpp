@@ -147,15 +147,13 @@ void ChannelsApi::clone(ID channelId)
 	/* Plug-in cloning must be done in the main thread, due to JUCE and VST3
 	internal workings. */
 
-	// TODO plug-ins
-	// const Channel&             ch            = m_channelManager.getChannel(channelId);
-	const Scene                scene         = m_sequencer.getCurrentScene();
-	const int                  bufferSize    = m_kernelAudio.getBufferSize();
-	const int                  sampleRate    = m_kernelAudio.getSampleRate();
-	const std::vector<Plugin*> plugins       = {}; // m_pluginManager.clonePlugins(ch.plugins, sampleRate, bufferSize, m_model);
-	const ID                   nextChannelId = channelFactory::getNextId();
+	const Scene           scene            = m_sequencer.getCurrentScene();
+	const int             bufferSize       = m_kernelAudio.getBufferSize();
+	const int             sampleRate       = m_kernelAudio.getSampleRate();
+	const ID              nextChannelId    = channelFactory::getNextId();
+	const std::vector<ID> clonedPluginsIds = cloneChannelPlugins(channelId);
 
-	m_channelManager.cloneChannel(channelId, scene, sampleRate, bufferSize, plugins);
+	m_channelManager.cloneChannel(channelId, scene, sampleRate, bufferSize, clonedPluginsIds);
 	m_actionManager.cloneActions(channelId, scene, nextChannelId);
 }
 
@@ -369,4 +367,37 @@ void ChannelsApi::sendMidi(ID channelId, const MidiEvent& e)
 	const Scene scene            = m_sequencer.getCurrentScene();
 	m_reactor.processMidiEvent(channelId, scene, e, canRecordActions, currentTickQ);
 }
+
+/* -------------------------------------------------------------------------- */
+
+std::vector<ID> ChannelsApi::cloneChannelPlugins(ID channelId)
+{
+	const auto            view       = m_model.read();
+	const model::Channel& ch         = view.getDocument().tracks.getChannel(channelId);
+	const int             bufferSize = m_kernelAudio.getBufferSize();
+	const int             sampleRate = m_kernelAudio.getSampleRate();
+
+	std::vector<std::shared_ptr<const model::Plugin>> originalPlugins;
+	for (const ID id : ch.plugins)
+		originalPlugins.push_back(view.getAssets().plugins.get(id));
+
+	const auto clonedPlugins = m_pluginManager.clonePlugins(originalPlugins, sampleRate, bufferSize);
+
+	m_model.write(model::SwapType::NONE, [clonedPlugins](model::AssetsEdit& e)
+	{
+		for (const auto& plugin : clonedPlugins)
+		{
+			const ID id = plugin->id;
+			e.get().plugins.set(id, std::move(plugin));
+		}
+	});
+	m_model.flush();
+
+	std::vector<ID> clonedPluginsIds;
+	for (const auto& plugin : clonedPlugins)
+		clonedPluginsIds.push_back(plugin->id);
+
+	return clonedPluginsIds;
+}
+
 } // namespace giada::m
