@@ -31,8 +31,8 @@
 namespace giada::m
 {
 EventDispatcher::EventDispatcher()
-: m_worker(G_EVENT_DISPATCHER_RATE_MS)
-, m_eventQueue(G_MAX_DISPATCHER_EVENTS)
+: m_eventQueue(G_MAX_DISPATCHER_EVENTS)
+, m_worker(G_EVENT_DISPATCHER_RATE_MS)
 {
 }
 

@@ -61,15 +61,15 @@ public:
 private:
 	void process();
 
-	/* m_worker
-	A separate thread responsible for the event processing. */
-
-	Worker m_worker;
-
 	/* m_eventQueue
 	Collects events coming from the UI or MIDI devices. */
 
 	moodycamel::ConcurrentQueue<Event> m_eventQueue;
+
+	/* m_worker
+	A separate thread responsible for the event processing. */
+
+	Worker m_worker;
 };
 } // namespace giada::m
 
