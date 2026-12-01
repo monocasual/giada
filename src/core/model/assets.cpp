@@ -71,10 +71,12 @@ LoadState Assets::load(
 
 	for (const Patch::Wave& pwave : patch.waves)
 	{
-		std::shared_ptr<Wave> wave   = waveFactory::deserializeWave(pwave, sampleRate, rsmpQuality);
-		const ID              waveId = wave->id;
+		std::shared_ptr<Wave> wave = waveFactory::deserializeWave(pwave, sampleRate, rsmpQuality);
 		if (wave != nullptr)
+		{
+			const ID waveId = wave->id;
 			waves.set(waveId, std::move(wave));
+		}
 		else
 			state.missingWaves.push_back(pwave.path);
 	}
