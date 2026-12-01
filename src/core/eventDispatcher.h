@@ -64,6 +64,12 @@ public:
 
 	bool pumpEvent(const Event&);
 
+	/* onPoll
+	Callback fired on each worker cycle. Use this for repeatedly do stuff
+	on a separate thread. */
+
+	std::function<void()> onPoll;
+
 private:
 	void process();
 
