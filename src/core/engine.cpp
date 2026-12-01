@@ -332,6 +332,7 @@ void Engine::shutdown(Conf& conf)
 	m_renderGate.suspend();
 	m_mixer.disable();
 	m_kernelAudio.shutdown();
+	m_eventDispatcher.stop();
 
 	u::log::print("[Engine::shutdown] Audio and mixer closed\n");
 

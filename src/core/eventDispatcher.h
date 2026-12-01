@@ -53,6 +53,12 @@ public:
 
 	void start();
 
+	/* stop
+	Stops the internal worker and discards any remaining events. Producers must
+	stop sending events before this is called. */
+
+	void stop();
+
 	/* pumpEvent
 	Inserts a new event in the event queue. Returns false if the queue is full. */
 

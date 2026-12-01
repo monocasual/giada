@@ -46,6 +46,17 @@ void EventDispatcher::start()
 
 /* -------------------------------------------------------------------------- */
 
+void EventDispatcher::stop()
+{
+	m_worker.stop();
+	Event e;
+	while (m_eventQueue.try_dequeue(e))
+	{
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+
 bool EventDispatcher::pumpEvent(const std::function<void()>& f)
 {
 	return m_eventQueue.try_enqueue(f);
