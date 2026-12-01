@@ -127,41 +127,33 @@ void Model::store(Conf& conf) const
 
 void Model::store(Patch& patch, const std::string& projectPath)
 {
-	{
-		const auto view = read();
-
-		view.getDocument().store(patch);
-
-		for (const auto& [_, plugin] : view.getAssets().plugins)
-			patch.plugins.push_back(pluginFactory::serializePlugin(*plugin));
-	}
-
 	/* Update all wave paths according to the current project path before
 	storing them into the Patch. */
 
-	write(SwapType::NONE, [&patch, projectPath](DocumentEdit& e)
+	write(SwapType::NONE, [projectPath](DocumentEdit& e)
 	{
 		std::unordered_set<std::string> chosenPaths;
 
-		e.get().tracks.forEachSample([&patch, &projectPath, &chosenPaths](Sample& sample)
+		e.get().tracks.forEachSample([&projectPath, &chosenPaths](Sample& sample)
 		{
 			if (!sample.waveId.isValid())
 				return;
 
 			/* Give each sample its own file, even if a clone has the same path. */
 
-			const ID          waveId      = sample.waveId;
 			const std::string oldWavePath = sample.wavePath;
 			const std::string newWavePath = waveFactory::getUniqueWavePath(oldWavePath, projectPath, chosenPaths);
 
 			chosenPaths.insert(newWavePath);
 			sample.wavePath = newWavePath;
-
-			patch.waves.push_back(waveFactory::serializeWave(waveId, newWavePath));
 		});
 	});
 
 	flush();
+
+	const auto view = read();
+	view.getDocument().store(patch);
+	view.getAssets().store(patch, view.getDocument().tracks);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -25,6 +25,7 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/model/assets.h"
+#include "src/core/model/tracks.h"
 #include "src/core/plugins/pluginFactory.h"
 #include "src/core/plugins/pluginManager.h"
 #include "src/core/waveFactory.h"
@@ -79,5 +80,19 @@ LoadState Assets::load(
 	}
 
 	return state;
+}
+
+/* -------------------------------------------------------------------------- */
+
+void Assets::store(Patch& patch, const Tracks& tracks) const
+{
+	for (const auto& [_, plugin] : plugins)
+		patch.plugins.push_back(pluginFactory::serializePlugin(*plugin));
+
+	tracks.forEachSample([&patch](const Sample& sample)
+	{
+		if (sample.waveId.isValid())
+			patch.waves.push_back(waveFactory::serializeWave(sample.waveId, sample.wavePath));
+	});
 }
 } // namespace giada::m::model

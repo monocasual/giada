@@ -41,6 +41,8 @@ class PluginManager;
 
 namespace giada::m::model
 {
+class Tracks;
+
 struct Assets
 {
 	void init();
@@ -51,6 +53,8 @@ struct Assets
 	    int                                   sampleRate,
 	    int                                   bufferSize,
 	    Resampler::Quality);
+
+	void store(Patch&, const Tracks&) const;
 
 	mcl::RealtimeAssetMap<ID, Wave>                waves;
 	mcl::RealtimeAssetMap<ID, Plugin>              plugins;
