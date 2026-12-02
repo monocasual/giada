@@ -100,6 +100,7 @@ public:
 	void update();
 	void updateMainWindow();
 	void updateChannelRoutingWindow();
+	void updateMidiInputChannelWindow();
 	void updateMidiInputMasterWindow();
 
 	/* [rebuild|refresh]SubWindow

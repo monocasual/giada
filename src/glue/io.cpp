@@ -30,6 +30,9 @@
 #include "src/core/kernelAudio.h"
 #include "src/core/midiDispatcher.h"
 #include "src/core/mixer.h"
+#include "src/core/model/channel.h"
+#include "src/core/model/modelView.h"
+#include "src/core/model/plugin.h"
 #include "src/core/recorder.h"
 #include "src/core/wave.h"
 #include "src/glue/channel.h"
@@ -46,6 +49,7 @@
 #include "src/gui/ui.h"
 #include "src/utils/log.h"
 #include <FL/Fl.H>
+#include <utility>
 
 extern giada::v::Ui*     g_ui;
 extern giada::m::Engine* g_engine;
@@ -80,33 +84,36 @@ bool isValidKey_(int key)
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-Channel_InputData::Channel_InputData(const m::Channel& c)
-: channelId(c.id)
-, channelType(c.type)
-, enabled(c.midiInput.enabled)
-, velocityAsVol(c.sampleChannel ? c.sampleChannel->velocityAsVol : 0)
-, filter(c.midiInput.filter)
-, keyPress(c.midiInput.keyPress.getValue())
-, keyRelease(c.midiInput.keyRelease.getValue())
-, kill(c.midiInput.kill.getValue())
-, arm(c.midiInput.arm.getValue())
-, volume(c.midiInput.volume.getValue())
-, mute(c.midiInput.mute.getValue())
-, solo(c.midiInput.solo.getValue())
-, pitch(c.midiInput.pitch.getValue())
-, readActions(c.midiInput.readActions.getValue())
+Channel_InputData::Channel_InputData(const m::model::ModelView& view, ID id)
+: channelId(id)
 {
-	/*
-	for (const m::Plugin* p : c.plugins)
+	const m::model::Channel& c = view.getChannel(id);
+
+	channelType   = c.type;
+	enabled       = c.midiInput.enabled;
+	velocityAsVol = c.sampleChannel ? c.sampleChannel->velocityAsVol : false;
+	filter        = c.midiInput.filter;
+	keyPress      = c.midiInput.keyPress.getValue();
+	keyRelease    = c.midiInput.keyRelease.getValue();
+	kill          = c.midiInput.kill.getValue();
+	arm           = c.midiInput.arm.getValue();
+	volume        = c.midiInput.volume.getValue();
+	mute          = c.midiInput.mute.getValue();
+	solo          = c.midiInput.solo.getValue();
+	pitch         = c.midiInput.pitch.getValue();
+	readActions   = c.midiInput.readActions.getValue();
+
+	for (const ID pluginId : c.plugins)
 	{
-	    PluginData pd;
-	    pd.id   = p->id;
-	    pd.name = p->getName();
-	    for (const m::PluginParameter& param : p->getParameters())
-	        pd.params.push_back({param.index, param.name, param.learnParam.getValue()});
-	    plugins.push_back(pd);
+		const auto  plugin = view.getPlugin(pluginId);
+		const auto& values = view.getDocument().pluginMidiMapping.get(pluginId);
+
+		PluginData data{pluginId, plugin->getName(), {}};
+		for (const auto& param : plugin->getParameters())
+			data.params.push_back({param.index, param.name, values.at(param.index)});
+
+		plugins.push_back(std::move(data));
 	}
-	*/
 }
 
 /* -------------------------------------------------------------------------- */
@@ -154,8 +161,14 @@ Master_InputData::Master_InputData(const m::model::MidiIn& midiIn)
 
 Channel_InputData channel_getInputData(ID channelId)
 {
-	return {};
-	// return Channel_InputData(g_engine->getChannelsApi().get(channelId));
+	return Channel_InputData(g_engine->readModel(), channelId);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void channel_updateInputData(Channel_InputData& data)
+{
+	data = channel_getInputData(data.channelId);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -111,10 +111,9 @@ void gePluginLearnerPack::update(const c::io::PluginData& d, bool enabled)
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-gdMidiInputChannel::gdMidiInputChannel(ID channelId, const Model& model)
+gdMidiInputChannel::gdMidiInputChannel(const c::io::Channel_InputData& data, const Model& model)
 : gdMidiInputBase(g_ui->getI18Text(LangMap::MIDIINPUT_CHANNEL_TITLE), WID_MIDI_INPUT, model)
-, m_channelId(channelId)
-, m_data(c::io::channel_getInputData(channelId))
+, m_data(data)
 {
 	geFlex* container = new geFlex(getContentBounds().reduced({G_GUI_OUTER_MARGIN}), Direction::VERTICAL, G_GUI_OUTER_MARGIN);
 	{
@@ -190,15 +189,15 @@ gdMidiInputChannel::gdMidiInputChannel(ID channelId, const Model& model)
 	};
 
 	set_modal();
-	rebuild();
+	update();
 	show();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gdMidiInputChannel::rebuild()
+void gdMidiInputChannel::update()
 {
-	m_data = c::io::channel_getInputData(m_channelId);
+	c::io::channel_updateInputData(m_data);
 
 	m_enable->value(m_data.enabled);
 

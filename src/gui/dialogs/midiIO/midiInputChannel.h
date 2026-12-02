@@ -61,13 +61,11 @@ public:
 class gdMidiInputChannel : public gdMidiInputBase
 {
 public:
-	gdMidiInputChannel(ID channelId, const Model&);
+	gdMidiInputChannel(const c::io::Channel_InputData&, const Model&);
 
-	void rebuild();
+	void update();
 
 private:
-	ID m_channelId;
-
 	c::io::Channel_InputData m_data;
 
 	geScrollPack* m_container;

@@ -32,6 +32,7 @@
 #include "src/core/types.h"
 #include "src/types.h"
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -45,6 +46,7 @@ class Channel;
 
 namespace giada::m::model
 {
+class ModelView;
 struct MidiIn;
 }
 
@@ -67,7 +69,7 @@ struct PluginData
 struct Channel_InputData
 {
 	Channel_InputData() = default;
-	Channel_InputData(const m::Channel&);
+	Channel_InputData(const m::model::ModelView&, ID channelId);
 
 	ID          channelId;
 	ChannelType channelType;
@@ -131,6 +133,7 @@ struct Channel_OutputData
 };
 
 Channel_InputData  channel_getInputData(ID channelId);
+void               channel_updateInputData(Channel_InputData&);
 Channel_OutputData channel_getOutputData(ID channelId);
 Master_InputData   master_getInputData();
 void               master_updateInputData(Master_InputData&);

@@ -144,7 +144,7 @@ void openMasterMidiInputWindow()
 
 void openChannelMidiInputWindow(ID channelId)
 {
-	g_ui->openSubWindow(new v::gdMidiInputChannel(channelId, g_ui->model));
+	g_ui->openSubWindow(new v::gdMidiInputChannel(c::io::channel_getInputData(channelId), g_ui->model));
 }
 
 /* -------------------------------------------------------------------------- */

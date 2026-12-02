@@ -47,7 +47,7 @@ const model::MidiIn& IOApi::getModelMidiIn() const
 
 void IOApi::channel_enableMidiInput(ID channelId, bool v)
 {
-	m_model.write(model::SwapType::NONE, [channelId, v](model::DocumentEdit& e)
+	m_model.write(model::SwapType::SOFT, [channelId, v](model::DocumentEdit& e)
 	{
 		e.get().tracks.getChannel(channelId).midiInput.enabled = v;
 	});
