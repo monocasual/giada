@@ -140,4 +140,28 @@ TEST_CASE("rendering::sampleRendering")
 		REQUIRE(countNonZeroFrames(view.getRendering().getAudioBuffer()) == OFFSET);
 		REQUIRE(view.getParameters().getPlayStatus() == ChannelStatus::OFF);
 	}
+
+	SECTION("adds monitored input to the channel buffer")
+	{
+		Fixture fixture;
+		const auto view = fixture.view();
+		mcl::AudioBuffer channelAudio;
+		mcl::AudioBuffer input;
+		channelAudio.alloc(BUFFER_SIZE, NUM_CHANNELS);
+		input.alloc(BUFFER_SIZE, NUM_CHANNELS);
+
+		for (int i = 0; i < BUFFER_SIZE; ++i)
+		{
+			channelAudio.at(i, 0) = 0.5f;
+			channelAudio.at(i, 1) = 0.5f;
+			input.at(i, 0)        = 0.25f;
+			input.at(i, 1)        = 0.75f;
+		}
+
+		view.getRendering().copyToAudioBufferFrom(channelAudio, BUFFER_SIZE, 0, 0);
+		m::rendering::renderSampleChannelInput(view, input);
+
+		REQUIRE(view.getRendering().getAudioBuffer().at(0, 0) == 0.75f);
+		REQUIRE(view.getRendering().getAudioBuffer().at(0, 1) == 1.25f);
+	}
 }
