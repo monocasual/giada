@@ -1,4 +1,5 @@
 #include "src/core/model/model.h"
+#include "src/core/rendering/sampleReactions.h"
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
 #include <memory>
@@ -134,5 +135,37 @@ TEST_CASE("Model", "[model]")
 		const auto& secondChannel = secondView.getDocument().tracks.getChannel(channelId);
 		REQUIRE(secondChannel.sampleChannel->getWavePath(Scene{0}) == firstPath);
 		REQUIRE(secondChannel.sampleChannel->getWavePath(Scene{1}) == clonePath);
+	}
+}
+
+TEST_CASE("Sample press applies velocity as volume", "[sampleReactions]")
+{
+	using namespace giada;
+	using namespace giada::m;
+
+	const ID       channelId{1};
+	model::Channel channel(ChannelType::SAMPLE, channelId);
+	model::Assets  assets;
+	assets.channelsParameters.set(channelId, std::make_shared<model::Channel::Parameters>());
+	assets.channelsRendering.set(channelId, std::make_shared<model::Channel::Rendering>(
+	    ChannelType::SAMPLE, 48000, 256, Resampler::Quality::LINEAR));
+	const auto  channelView = model::makeChannelView(channel, assets);
+	const auto& params      = channelView.getParameters();
+	params.setVolumeInternal(0.25f);
+
+	SECTION("enabled uses the incoming velocity")
+	{
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.5f, false, false, true);
+		REQUIRE(params.getVolumeInternal() == 0.5f);
+		REQUIRE(params.getPlayStatus() == ChannelStatus::PLAY);
+	}
+
+	SECTION("disabled resets an earlier action's volume")
+	{
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.5f, false, false, false);
+		REQUIRE(params.getVolumeInternal() == 1.0f);
+		REQUIRE(params.getPlayStatus() == ChannelStatus::PLAY);
 	}
 }
