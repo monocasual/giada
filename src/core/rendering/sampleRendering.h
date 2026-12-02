@@ -27,7 +27,6 @@
 #ifndef G_RENDERING_SAMPLE_RENDERING_H
 #define G_RENDERING_SAMPLE_RENDERING_H
 
-#include "src/core/channels/channel.h"
 #include "src/core/model/channelView.h"
 #include "src/core/rendering/renderInfo.h"
 #include "src/scene.h"
@@ -71,9 +70,9 @@ void renderSampleChannel(
     bool seqIsRunning);
 
 /* renderSampleChannelInput
-Copies input buffer to channel buffer: this enables the input monitoring. */
+Adds input to the channel buffer to enable input monitoring. */
 
-void renderSampleChannelInput(const Channel&, const mcl::AudioBuffer&);
+void renderSampleChannelInput(const model::SampleChannelView&, const mcl::AudioBuffer&);
 
 ReadResult readWave(
     const model::SampleChannelView&,

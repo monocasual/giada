@@ -398,9 +398,8 @@ void Renderer::renderSampleChannel(
 	if (sampleView.getParameters().isPlaying())
 		rendering::renderSampleChannel(sampleView, renderInfo, seqIsRunning);
 
-	// TODO
-	// if (ch.canReceiveAudio())
-	//	renderSampleChannelInput(ch, in); // record "clean" audio first	(i.e. not plugin-processed)
+	if (sampleView.getChannel().canReceiveAudio())
+		rendering::renderSampleChannelInput(sampleView, in);
 }
 
 /* -------------------------------------------------------------------------- */

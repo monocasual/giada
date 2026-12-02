@@ -25,7 +25,7 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/rendering/sampleRendering.h"
-#include "src/core/channels/channel.h"
+#include "src/core/pan.h"
 #include "src/core/model/wave.h"
 #include "src/core/plugins/pluginHost.h"
 #include "src/core/rendering/sampleAdvance.h"
@@ -264,10 +264,9 @@ void renderSampleChannel(
 
 /* -------------------------------------------------------------------------- */
 
-void renderSampleChannelInput(const Channel& ch, const mcl::AudioBuffer& in)
+void renderSampleChannelInput(const model::SampleChannelView& view, const mcl::AudioBuffer& in)
 {
-	ch.shared->audioBuffer.set(in, 0, 0, /*gain=*/1.0f); // add, don't overwrite
-	ch.shared->audioBuffer.set(in, 1, 1, /*gain=*/1.0f); // add, don't overwrite
+	view.getRendering().sumToAudioBufferFrom(in, Pan{0.5f}, /*gain=*/1.0f);
 }
 
 /* -------------------------------------------------------------------------- */
