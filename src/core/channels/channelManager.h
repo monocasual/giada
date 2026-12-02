@@ -209,12 +209,6 @@ public:
 	std::function<std::shared_ptr<model::Wave>(Frame)> onChannelRecorded;
 
 private:
-	/* setupChannelCallbacks
-	Prepares the channel with the necessary callbacks. Call this whenever a
-	new channel is created. */
-
-	void setupChannelCallbacks(const Channel&, ChannelShared&) const;
-
 	std::vector<ID> getRecordableChannels(Scene) const;
 	std::vector<ID> getOverdubbableChannels(Scene) const;
 

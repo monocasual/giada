@@ -232,8 +232,6 @@ ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
         bufferSize, rsmpQuality, overdubProtectionDefaultOn);
 	const ID             channelId = data.channel.id;
 
-	// TODO - setupChannelCallbacks(data.channel, *data.shared);
-
 	m_model.write(model::SwapType::HARD,
 	    [data, trackIndex, channelId](model::ModelEdit& edit) mutable
 	{
@@ -788,31 +786,6 @@ bool ChannelManager::hasSolos() const
 bool ChannelManager::canRemoveTrack(std::size_t trackIndex) const
 {
 	return m_model.read().getDocument().tracks.get(trackIndex).getNumChannels() == 1;
-}
-
-/* -------------------------------------------------------------------------- */
-
-void ChannelManager::setupChannelCallbacks(const Channel& ch, ChannelShared& shared) const
-{
-	/*
-	TODO
-
-	if (ch.type == ChannelType ::SAMPLE)
-	{
-	    shared.quantizer->schedule(Q_ACTION_PLAY + ch.id.getValue(), [&shared](Frame delta)
-	    {
-	        rendering::playSampleChannel(shared, delta);
-	    });
-	    shared.quantizer->schedule(Q_ACTION_REWIND + ch.id.getValue(), [&shared](Frame delta)
-	    {
-	        const ChannelStatus status = shared.playStatus.load();
-	        if (status == ChannelStatus::OFF)
-	            rendering::playSampleChannel(shared, delta);
-	        else if (status == ChannelStatus::PLAY || status == ChannelStatus::ENDING)
-	            rendering::rewindSampleChannel(shared, delta);
-	    });
-	}
-	*/
 }
 
 /* -------------------------------------------------------------------------- */
