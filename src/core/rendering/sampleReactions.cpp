@@ -81,17 +81,17 @@ void stopReadActions_(const model::Channel::Parameters& params, ChannelStatus cu
 /* -------------------------------------------------------------------------- */
 
 ChannelStatus pressWhileOff_(
-    float velocity,
-    bool  canQuantize,
-    bool  velocityAsVol)
+    const model::Channel::Parameters& params,
+    float                             velocity,
+    bool                              canQuantize,
+    bool                              velocityAsVol)
 {
 	/* Reset internal volume to default (1.0) if no velocity as volume. This is
 	important in case the channel has actions and some of them have velocity
 	less than 1.0: without reset you would play the channel with that velocity
 	value. */
 
-	// TODO
-	// shared.volumeInternal.store(velocityAsVol ? velocity : 1.0f);
+	params.setVolumeInternal(velocityAsVol ? velocity : 1.0f);
 
 	if (canQuantize)
 	{
@@ -247,7 +247,7 @@ void pressSampleChannel(
 		if (isLoop)
 			playStatus = ChannelStatus::WAIT;
 		else
-			playStatus = pressWhileOff_(velocity, canQuantize, velocityAsVol);
+			playStatus = pressWhileOff_(params, velocity, canQuantize, velocityAsVol);
 		break;
 
 	case ChannelStatus::PLAY:
