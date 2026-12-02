@@ -26,7 +26,6 @@
 
 #include "src/core/rendering/sampleReactions.h"
 #include "src/core/actions/ActionManager.h"
-#include "src/core/channels/channelShared.h"
 #include "src/core/model/channel.h"
 
 namespace giada::m::rendering
@@ -93,14 +92,14 @@ ChannelStatus pressWhileOff_(
 
 	params.setVolumeInternal(velocityAsVol ? velocity : 1.0f);
 
-	if (canQuantize)
-	{
-		// TODO
-		// shared.quantizer->trigger(Q_ACTION_PLAY + channelId.getValue());
-		// return ChannelStatus::OFF;
-	}
-	else
-		return ChannelStatus::PLAY;
+	// if (canQuantize)
+	//{
+	//  TODO
+	//  shared.quantizer->trigger(Q_ACTION_PLAY + channelId.getValue());
+	//  return ChannelStatus::OFF;
+	//}
+	// else
+	return ChannelStatus::PLAY;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -137,7 +136,7 @@ ChannelStatus pressWhilePlay_(
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-void recordSampleKeyPress(ID channelId, Scene scene, ChannelShared& shared, Tick currentTickQuantized,
+void recordSampleKeyPress(ID channelId, Scene scene, const model::Channel::Parameters& params, Tick currentTickQuantized,
     SamplePlayerMode mode, ActionManager& actionRecorder)
 {
 	record_(channelId, scene, MidiEvent::CHANNEL_NOTE_ON, currentTickQuantized, actionRecorder);
@@ -146,7 +145,7 @@ void recordSampleKeyPress(ID channelId, Scene scene, ChannelShared& shared, Tick
 	prevent	existing actions to interfere with the keypress/keyrel combo. */
 
 	if (mode == SamplePlayerMode::SINGLE_PRESS)
-		shared.readActions.store(false);
+		params.setReadActions(false);
 }
 
 /* -------------------------------------------------------------------------- */

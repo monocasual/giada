@@ -44,7 +44,8 @@ void keyPress_(
     float            velocity,
     bool             canRecordActions,
     bool             canQuantize,
-    Tick             currentTickQuantized)
+    Tick             currentTickQuantized,
+    ActionManager&   actionManager)
 {
 	model::Channel&    ch          = doc.tracks.getChannel(channelId);
 	model::ChannelView channelView = model::makeChannelView(ch, assets);
@@ -59,9 +60,8 @@ void keyPress_(
 		const bool             velocityAsVol = ch.sampleChannel->velocityAsVol;
 		const SamplePlayerMode mode          = ch.sampleChannel->mode;
 
-		// TODO
-		// if (canRecordActions && !isAnyLoopMode)
-		//	recordSampleKeyPress(channelId, scene, *ch.shared, currentTickQuantized, mode, m_actionManager);
+		if (canRecordActions && !isAnyLoopMode)
+			recordSampleKeyPress(channelId, scene, channelView.getParameters(), currentTickQuantized, mode, actionManager);
 
 		pressSampleChannel(channelView, mode, velocity, canQuantize, isAnyLoopMode, velocityAsVol);
 	}
@@ -76,7 +76,7 @@ void keyPress_(
 	{
 		for (const model::Channel& child : doc.tracks.getByChannel(ch.id).getChannels().getAll())
 			if (child.type != ChannelType::GROUP)
-				keyPress_(doc, assets, child.id, scene, velocity, canRecordActions, canQuantize, currentTickQuantized);
+				keyPress_(doc, assets, child.id, scene, velocity, canRecordActions, canQuantize, currentTickQuantized, actionManager);
 	}
 }
 
@@ -183,9 +183,9 @@ Reactor::Reactor(model::Model& model, ActionManager& a, KernelMidi& km)
 void Reactor::keyPress(ID channelId, Scene scene, float velocity, bool canRecordActions,
     bool canQuantize, Tick currentTickQuantized)
 {
-	m_model.write(model::SwapType::SOFT, [=](model::ModelEdit& edit)
+	m_model.write(model::SwapType::SOFT, [=, this](model::ModelEdit& edit)
 	{
-		keyPress_(edit.getDocument(), edit.getAssets(), channelId, scene, velocity, canRecordActions, canQuantize, currentTickQuantized);
+		keyPress_(edit.getDocument(), edit.getAssets(), channelId, scene, velocity, canRecordActions, canQuantize, currentTickQuantized, m_actionManager);
 	});
 }
 
