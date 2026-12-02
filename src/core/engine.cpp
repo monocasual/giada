@@ -202,7 +202,7 @@ Engine::Engine()
 		/* TODO move this logic to Recorder */
 		if (status == SeqStatus::WAITING)
 			m_recorder.stopActionRec();
-		// TODO - m_model_DEPR_.get().mixer.recTriggerMode = RecTriggerMode::NORMAL;
+		m_mixer.setRecTriggerMode(RecTriggerMode::NORMAL);
 	};
 	m_sequencer.onAboutStop = [this]()
 	{
