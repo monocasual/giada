@@ -49,11 +49,13 @@ public:
 class gdMidiInputMaster : public gdMidiInputBase
 {
 public:
-	gdMidiInputMaster(const Model&);
+	gdMidiInputMaster(const c::io::Master_InputData&, const Model&);
 
-	void rebuild();
+	void update();
 
 private:
+	c::io::Master_InputData m_data;
+
 	geMasterLearnerPack* m_learners;
 };
 } // namespace giada::v

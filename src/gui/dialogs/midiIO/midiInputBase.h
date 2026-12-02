@@ -42,7 +42,7 @@ public:
 	virtual ~gdMidiInputBase();
 
 protected:
-	gdMidiInputBase(const char* title, const Model&);
+	gdMidiInputBase(const char* title, ID, const Model&);
 
 	geTextButton* m_ok;
 	geCheck*      m_enable;

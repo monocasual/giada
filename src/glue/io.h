@@ -133,6 +133,7 @@ struct Channel_OutputData
 Channel_InputData  channel_getInputData(ID channelId);
 Channel_OutputData channel_getOutputData(ID channelId);
 Master_InputData   master_getInputData();
+void               master_updateInputData(Master_InputData&);
 
 /* Channel functions. */
 

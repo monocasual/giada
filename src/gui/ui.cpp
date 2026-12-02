@@ -31,6 +31,7 @@
 #include "src/glue/sampleEditor.h"
 #include "src/gui/const.h"
 #include "src/gui/dialogs/channelRouting.h"
+#include "src/gui/dialogs/midiIO/midiInputMaster.h"
 #include "src/gui/dialogs/pluginList.h"
 #include "src/gui/dialogs/sampleEditor.h"
 #include "src/gui/dialogs/warnings.h"
@@ -261,6 +262,7 @@ void Ui::update()
 {
 	updateMainWindow();
 	updateChannelRoutingWindow();
+	updateMidiInputMasterWindow();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -275,6 +277,15 @@ void Ui::updateMainWindow()
 void Ui::updateChannelRoutingWindow()
 {
 	auto* w = static_cast<gdChannelRouting*>(getSubwindow(WID_CHANNEL_ROUTING));
+	if (w != nullptr)
+		w->update();
+}
+
+/* -------------------------------------------------------------------------- */
+
+void Ui::updateMidiInputMasterWindow()
+{
+	auto* w = static_cast<gdMidiInputMaster*>(getSubwindow(WID_MIDI_INPUT_MASTER));
 	if (w != nullptr)
 		w->update();
 }

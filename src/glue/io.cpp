@@ -175,6 +175,13 @@ Master_InputData master_getInputData()
 
 /* -------------------------------------------------------------------------- */
 
+void master_updateInputData(Master_InputData& data)
+{
+	data = master_getInputData();
+}
+
+/* -------------------------------------------------------------------------- */
+
 void channel_enableMidiLearn(ID channelId, bool v)
 {
 	g_engine->getIOApi().channel_enableMidiInput(channelId, v);

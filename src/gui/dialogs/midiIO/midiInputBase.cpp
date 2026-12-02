@@ -33,8 +33,8 @@ extern giada::v::Ui* g_ui;
 
 namespace giada::v
 {
-gdMidiInputBase::gdMidiInputBase(const char* title, const Model& model)
-: gdWindow(u::gui::getCenterWinBounds(model.midiInputBounds), title, WID_MIDI_INPUT)
+gdMidiInputBase::gdMidiInputBase(const char* title, ID id, const Model& model)
+: gdWindow(u::gui::getCenterWinBounds(model.midiInputBounds), title, id)
 {
 }
 

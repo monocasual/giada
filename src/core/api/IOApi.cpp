@@ -163,7 +163,7 @@ void IOApi::plugin_clearMidiLearn(int param, ID pluginId, std::function<void()> 
 
 void IOApi::master_enableMidiLearn(bool v)
 {
-	m_model.write(model::SwapType::NONE, [v](model::DocumentEdit& e)
+	m_model.write(model::SwapType::SOFT, [v](model::DocumentEdit& e)
 	{
 		e.get().midiIn.enabled = v;
 	});

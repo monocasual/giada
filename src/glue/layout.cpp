@@ -137,7 +137,7 @@ void openConfigWindow()
 
 void openMasterMidiInputWindow()
 {
-	g_ui->openSubWindow(new v::gdMidiInputMaster(g_ui->model));
+	g_ui->openSubWindow(new v::gdMidiInputMaster(c::io::master_getInputData(), g_ui->model));
 }
 
 /* -------------------------------------------------------------------------- */

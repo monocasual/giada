@@ -92,8 +92,9 @@ void geMasterLearnerPack::update(const c::io::Master_InputData& d)
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-gdMidiInputMaster::gdMidiInputMaster(const Model& model)
-: gdMidiInputBase(g_ui->getI18Text(LangMap::MIDIINPUT_MASTER_TITLE), model)
+gdMidiInputMaster::gdMidiInputMaster(const c::io::Master_InputData& data, const Model& model)
+: gdMidiInputBase(g_ui->getI18Text(LangMap::MIDIINPUT_MASTER_TITLE), WID_MIDI_INPUT_MASTER, model)
+, m_data(data)
 {
 	geFlex* container = new geFlex(getContentBounds().reduced({G_GUI_OUTER_MARGIN}), Direction::VERTICAL, G_GUI_OUTER_MARGIN);
 	{
@@ -161,20 +162,20 @@ gdMidiInputMaster::gdMidiInputMaster(const Model& model)
 	};
 
 	set_modal();
-	rebuild();
+	update();
 	show();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gdMidiInputMaster::rebuild()
+void gdMidiInputMaster::update()
 {
-	c::io::Master_InputData data = c::io::master_getInputData();
+	c::io::master_updateInputData(m_data);
 
-	m_enable->value(data.enabled);
-	m_channel->showItem(data.filter - 1 ? 0 : data.filter + 1);
-	m_learners->update(data);
+	m_enable->value(m_data.enabled);
+	m_channel->showItem(m_data.filter - 1 ? 0 : m_data.filter + 1);
+	m_learners->update(m_data);
 
-	data.enabled ? m_channel->activate() : m_channel->deactivate();
+	m_data.enabled ? m_channel->activate() : m_channel->deactivate();
 }
 } // namespace giada::v
