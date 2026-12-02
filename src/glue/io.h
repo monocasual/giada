@@ -39,13 +39,9 @@
 /* giada::c::io
 Functions to interact with the MIDI I/O. */
 
-namespace giada::m
-{
-class Channel;
-}
-
 namespace giada::m::model
 {
+class MidiChannel;
 class ModelView;
 struct MidiIn;
 }
@@ -112,7 +108,7 @@ struct Master_InputData
 
 struct MidiChannel_OutputData
 {
-	MidiChannel_OutputData(const m::Channel&);
+	MidiChannel_OutputData(const m::model::MidiChannel&);
 
 	bool enabled;
 	int  filter;
@@ -121,7 +117,7 @@ struct MidiChannel_OutputData
 struct Channel_OutputData
 {
 	Channel_OutputData() = default;
-	Channel_OutputData(const m::Channel&);
+	Channel_OutputData(const m::model::ModelView&, ID channelId);
 
 	ID       channelId;
 	bool     lightningEnabled;
@@ -135,6 +131,7 @@ struct Channel_OutputData
 Channel_InputData  channel_getInputData(ID channelId);
 void               channel_updateInputData(Channel_InputData&);
 Channel_OutputData channel_getOutputData(ID channelId);
+void               channel_updateOutputData(Channel_OutputData&);
 Master_InputData   master_getInputData();
 void               master_updateInputData(Master_InputData&);
 

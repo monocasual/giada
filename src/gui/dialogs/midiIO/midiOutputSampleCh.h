@@ -34,9 +34,9 @@ namespace giada::v
 class gdMidiOutputSampleCh : public gdMidiOutputBase
 {
 public:
-	gdMidiOutputSampleCh(ID channelId);
+	gdMidiOutputSampleCh(const c::io::Channel_OutputData&);
 
-	void rebuild();
+	void update() override;
 };
 } // namespace giada::v
 

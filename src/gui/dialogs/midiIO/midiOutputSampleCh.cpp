@@ -37,15 +37,15 @@ extern giada::v::Ui* g_ui;
 
 namespace giada::v
 {
-gdMidiOutputSampleCh::gdMidiOutputSampleCh(ID channelId)
-: gdMidiOutputBase(350, 140, channelId)
+gdMidiOutputSampleCh::gdMidiOutputSampleCh(const c::io::Channel_OutputData& data)
+: gdMidiOutputBase(350, 140, data)
 {
 	geFlex* container = new geFlex(getContentBounds().reduced({G_GUI_OUTER_MARGIN}), Direction::VERTICAL, G_GUI_OUTER_MARGIN);
 	{
 		geFlex* body = new geFlex(Direction::VERTICAL, G_GUI_OUTER_MARGIN);
 		{
 			m_enableLightning = new geCheck(0, 0, 0, 0, g_ui->getI18Text(LangMap::MIDIOUTPUT_CHANNEL_ENABLE_LIGHTNING));
-			m_learners        = new geLightningLearnerPack(0, 0, channelId);
+			m_learners        = new geLightningLearnerPack(0, 0, m_data.channelId);
 
 			body->addWidget(m_enableLightning, G_GUI_UNIT);
 			body->addWidget(m_learners);
@@ -74,21 +74,21 @@ gdMidiOutputSampleCh::gdMidiOutputSampleCh(ID channelId)
 
 	m_enableLightning->onChange = [this](bool value)
 	{
-		c::io::channel_enableMidiLightning(m_channelId, value);
+		c::io::channel_enableMidiLightning(m_data.channelId, value);
 	};
 
 	set_modal();
-	rebuild();
+	update();
 	show();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gdMidiOutputSampleCh::rebuild()
+void gdMidiOutputSampleCh::update()
 {
-	c::io::Channel_OutputData data = c::io::channel_getOutputData(m_channelId);
+	c::io::channel_updateOutputData(m_data);
 
-	m_enableLightning->value(data.lightningEnabled);
-	m_learners->update(data);
+	m_enableLightning->value(m_data.lightningEnabled);
+	m_learners->update(m_data);
 }
 } // namespace giada::v

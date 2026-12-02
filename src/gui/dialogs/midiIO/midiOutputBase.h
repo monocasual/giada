@@ -56,11 +56,13 @@ public:
 class gdMidiOutputBase : public gdWindow
 {
 public:
-	gdMidiOutputBase(int w, int h, ID channelId);
+	gdMidiOutputBase(int w, int h, const c::io::Channel_OutputData&);
 	~gdMidiOutputBase();
 
+	virtual void update() = 0;
+
 protected:
-	ID m_channelId;
+	c::io::Channel_OutputData m_data;
 
 	geLightningLearnerPack* m_learners;
 	geTextButton*           m_close;

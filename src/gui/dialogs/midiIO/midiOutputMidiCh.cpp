@@ -38,8 +38,8 @@ extern giada::v::Ui* g_ui;
 
 namespace giada::v
 {
-gdMidiOutputMidiCh::gdMidiOutputMidiCh(ID channelId)
-: gdMidiOutputBase(350, 168, channelId)
+gdMidiOutputMidiCh::gdMidiOutputMidiCh(const c::io::Channel_OutputData& data)
+: gdMidiOutputBase(350, 168, data)
 {
 	geFlex* container = new geFlex(getContentBounds().reduced({G_GUI_OUTER_MARGIN}), Direction::VERTICAL, G_GUI_OUTER_MARGIN);
 	{
@@ -57,7 +57,7 @@ gdMidiOutputMidiCh::gdMidiOutputMidiCh(ID channelId)
 			}
 
 			m_enableLightning = new geCheck(0, 0, 0, 0, g_ui->getI18Text(LangMap::MIDIOUTPUT_CHANNEL_ENABLE_LIGHTNING));
-			m_learners        = new geLightningLearnerPack(0, 0, channelId);
+			m_learners        = new geLightningLearnerPack(0, 0, m_data.channelId);
 
 			body->addWidget(enableOutGroup, G_GUI_UNIT);
 			body->addWidget(m_enableLightning, G_GUI_UNIT);
@@ -101,40 +101,40 @@ gdMidiOutputMidiCh::gdMidiOutputMidiCh(ID channelId)
 	m_chanListOut->showItem(0);
 	m_chanListOut->onChange = [this](int id)
 	{
-		c::io::channel_setMidiOutputFilter(m_channelId, id);
+		c::io::channel_setMidiOutputFilter(m_data.channelId, id);
 	};
 
 	m_enableOut->onChange = [this](bool value)
 	{
-		c::io::channel_enableMidiOutput(m_channelId, value);
+		c::io::channel_enableMidiOutput(m_data.channelId, value);
 	};
 
 	m_enableLightning->onChange = [this](bool value)
 	{
-		c::io::channel_enableMidiLightning(m_channelId, value);
+		c::io::channel_enableMidiLightning(m_data.channelId, value);
 	};
 
 	m_close->onClick = [this]()
 	{ do_callback(); };
 
 	set_modal();
-	rebuild();
+	update();
 	show();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gdMidiOutputMidiCh::rebuild()
+void gdMidiOutputMidiCh::update()
 {
-	c::io::Channel_OutputData data = c::io::channel_getOutputData(m_channelId);
+	c::io::channel_updateOutputData(m_data);
 
-	assert(data.output.has_value());
+	assert(m_data.output.has_value());
 
-	m_learners->update(data);
-	m_chanListOut->showItem(data.output->filter);
-	m_enableOut->value(data.output->enabled);
-	m_enableLightning->value(data.lightningEnabled);
+	m_learners->update(m_data);
+	m_chanListOut->showItem(m_data.output->filter);
+	m_enableOut->value(m_data.output->enabled);
+	m_enableLightning->value(m_data.lightningEnabled);
 
-	data.output->enabled ? m_chanListOut->activate() : m_chanListOut->deactivate();
+	m_data.output->enabled ? m_chanListOut->activate() : m_chanListOut->deactivate();
 }
 } // namespace giada::v

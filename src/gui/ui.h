@@ -102,6 +102,7 @@ public:
 	void updateChannelRoutingWindow();
 	void updateMidiInputChannelWindow();
 	void updateMidiInputMasterWindow();
+	void updateMidiOutputChannelWindow();
 
 	/* [rebuild|refresh]SubWindow
 	Rebuilds or refreshes subwindow with ID 'wid' if it exists, i.e. if it's open. */

@@ -118,23 +118,25 @@ Channel_InputData::Channel_InputData(const m::model::ModelView& view, ID id)
 
 /* -------------------------------------------------------------------------- */
 
-MidiChannel_OutputData::MidiChannel_OutputData(const m::Channel& c)
-: enabled(c.midiChannel->outputEnabled)
-, filter(c.midiChannel->outputFilter)
+MidiChannel_OutputData::MidiChannel_OutputData(const m::model::MidiChannel& c)
+: enabled(c.outputEnabled)
+, filter(c.outputFilter)
 {
 }
 
 /* -------------------------------------------------------------------------- */
 
-Channel_OutputData::Channel_OutputData(const m::Channel& c)
-: channelId(c.id)
-, lightningEnabled(c.midiLightning.enabled)
-, lightningPlaying(c.midiLightning.playing.getValue())
-, lightningMute(c.midiLightning.mute.getValue())
-, lightningSolo(c.midiLightning.solo.getValue())
+Channel_OutputData::Channel_OutputData(const m::model::ModelView& view, ID id)
+: channelId(id)
 {
+	const m::model::Channel& c = view.getChannel(id);
+
+	lightningEnabled = c.midiLightning.enabled;
+	lightningPlaying = c.midiLightning.playing.getValue();
+	lightningMute    = c.midiLightning.mute.getValue();
+	lightningSolo    = c.midiLightning.solo.getValue();
 	if (c.type == ChannelType::MIDI)
-		output = std::make_optional<MidiChannel_OutputData>(c);
+		output.emplace(c.midiChannel.value());
 }
 
 /* -------------------------------------------------------------------------- */
@@ -175,8 +177,14 @@ void channel_updateInputData(Channel_InputData& data)
 
 Channel_OutputData channel_getOutputData(ID channelId)
 {
-	return {};
-	// return Channel_OutputData(g_engine->getChannelsApi().get(channelId));
+	return Channel_OutputData(g_engine->readModel(), channelId);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void channel_updateOutputData(Channel_OutputData& data)
+{
+	data = channel_getOutputData(data.channelId);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -158,14 +158,14 @@ void openChannelRoutingWindow(ID channelId)
 
 void openSampleChannelMidiOutputWindow(ID channelId)
 {
-	g_ui->openSubWindow(new v::gdMidiOutputSampleCh(channelId));
+	g_ui->openSubWindow(new v::gdMidiOutputSampleCh(c::io::channel_getOutputData(channelId)));
 }
 
 /* -------------------------------------------------------------------------- */
 
 void openMidiChannelMidiOutputWindow(ID channelId)
 {
-	g_ui->openSubWindow(new v::gdMidiOutputMidiCh(channelId));
+	g_ui->openSubWindow(new v::gdMidiOutputMidiCh(c::io::channel_getOutputData(channelId)));
 }
 
 /* -------------------------------------------------------------------------- */

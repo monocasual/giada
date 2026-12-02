@@ -33,6 +33,7 @@
 #include "src/gui/dialogs/channelRouting.h"
 #include "src/gui/dialogs/midiIO/midiInputChannel.h"
 #include "src/gui/dialogs/midiIO/midiInputMaster.h"
+#include "src/gui/dialogs/midiIO/midiOutputBase.h"
 #include "src/gui/dialogs/pluginList.h"
 #include "src/gui/dialogs/sampleEditor.h"
 #include "src/gui/dialogs/warnings.h"
@@ -265,6 +266,7 @@ void Ui::update()
 	updateChannelRoutingWindow();
 	updateMidiInputChannelWindow();
 	updateMidiInputMasterWindow();
+	updateMidiOutputChannelWindow();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -297,6 +299,15 @@ void Ui::updateMidiInputChannelWindow()
 void Ui::updateMidiInputMasterWindow()
 {
 	auto* w = static_cast<gdMidiInputMaster*>(getSubwindow(WID_MIDI_INPUT_MASTER));
+	if (w != nullptr)
+		w->update();
+}
+
+/* -------------------------------------------------------------------------- */
+
+void Ui::updateMidiOutputChannelWindow()
+{
+	auto* w = static_cast<gdMidiOutputBase*>(getSubwindow(WID_MIDI_OUTPUT));
 	if (w != nullptr)
 		w->update();
 }

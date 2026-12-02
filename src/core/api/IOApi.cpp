@@ -60,7 +60,7 @@ void IOApi::channel_enableMidiLightning(ID channelId, bool v)
 	/* Enabling MIDI lightning also enables MIDI input, because MIDI input is
 	needed for learning the lightning actions. */
 
-	m_model.write(model::SwapType::NONE, [channelId, v](model::DocumentEdit& e)
+	m_model.write(model::SwapType::SOFT, [channelId, v](model::DocumentEdit& e)
 	{
 		model::Channel& ch = e.get().tracks.getChannel(channelId);
 

@@ -62,9 +62,9 @@ void geLightningLearnerPack::update(const c::io::Channel_OutputData& d)
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-gdMidiOutputBase::gdMidiOutputBase(int w, int h, ID channelId)
+gdMidiOutputBase::gdMidiOutputBase(int w, int h, const c::io::Channel_OutputData& data)
 : gdWindow(u::gui::getCenterWinBounds({-1, -1, w, h}), g_ui->getI18Text(LangMap::MIDIOUTPUT_CHANNEL_TITLE), WID_MIDI_OUTPUT)
-, m_channelId(channelId)
+, m_data(data)
 {
 }
 
