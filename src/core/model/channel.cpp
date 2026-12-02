@@ -28,7 +28,6 @@
 #include "src/gui/const.h"
 #include <cassert>
 #if G_DEBUG_MODE
-#include "src/core/wave.h"
 #include "src/utils/string.h"
 #include <fmt/core.h>
 #endif

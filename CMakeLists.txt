@@ -109,8 +109,6 @@ list(APPEND SOURCES
 	src/core/metronome.h
 	src/core/init.cpp
 	src/core/init.h
-	src/core/wave.cpp
-	src/core/wave.h
 	src/core/waveFx.cpp
 	src/core/waveFx.h
 	src/core/kernelMidi.cpp
@@ -143,30 +141,10 @@ list(APPEND SOURCES
 	src/core/plugins/pluginHost.h
 	src/core/plugins/pluginManager.cpp
 	src/core/plugins/pluginManager.h
-	src/core/plugins/plugin.cpp
-	src/core/plugins/plugin.h
-	src/core/plugins/pluginState.cpp
-	src/core/plugins/pluginState.h
 	src/core/plugins/pluginFactory.cpp
 	src/core/plugins/pluginFactory.h
-	src/core/plugins/pluginParameter.cpp
-	src/core/plugins/pluginParameter.h
-	src/core/plugins/pluginAudioPlayHead.cpp
-	src/core/plugins/pluginAudioPlayHead.h
 	src/core/channels/channelManager.cpp
 	src/core/channels/channelManager.h
-	src/core/channels/midiLightning.cpp
-	src/core/channels/midiLightning.h
-	src/core/channels/midiInput.cpp
-	src/core/channels/midiInput.h
-	src/core/channels/channel.cpp
-	src/core/channels/channel.h
-	src/core/channels/sampleChannel.cpp
-	src/core/channels/sampleChannel.h
-	src/core/channels/midiChannel.cpp
-	src/core/channels/midiChannel.h
-	src/core/channels/channelShared.cpp
-	src/core/channels/channelShared.h
 	src/core/channels/channelFactory.cpp
 	src/core/channels/channelFactory.h
 	src/core/model/assets.cpp
@@ -224,6 +202,10 @@ list(APPEND SOURCES
 	src/core/model/plugin.h
 	src/core/model/pluginParameter.cpp
 	src/core/model/pluginParameter.h
+	src/core/model/pluginState.cpp
+	src/core/model/pluginState.h
+	src/core/model/pluginAudioPlayHead.cpp
+	src/core/model/pluginAudioPlayHead.h
 	src/core/model/pluginMidiMapping.cpp
 	src/core/model/pluginMidiMapping.h
 	src/core/model/loadState.cpp

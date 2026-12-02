@@ -51,10 +51,6 @@ class AudioBuffer;
 
 namespace giada::m
 {
-class Channel;
-struct ChannelShared;
-class Wave;
-class Plugin;
 class Engine;
 class ChannelManager final
 {

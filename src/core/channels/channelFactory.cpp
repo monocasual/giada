@@ -25,12 +25,9 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/channels/channelFactory.h"
-#include "src/core/channels/channel.h"
 #include "src/core/conf.h"
 #include "src/core/patch.h"
-#include "src/core/plugins/plugin.h"
 #include "src/core/plugins/pluginHost.h"
-#include "src/core/wave.h"
 #include "src/deps/mcl-utils/src/container.hpp"
 #include <cassert>
 #include <memory>

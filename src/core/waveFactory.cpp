@@ -30,7 +30,6 @@
 #include "src/core/idManager.h"
 #include "src/core/model/wave.h"
 #include "src/core/patch.h"
-#include "src/core/wave.h"
 #include "src/core/waveFx.h"
 #include "src/deps/mcl-audio-buffer/src/audioBuffer.hpp"
 #include "src/deps/mcl-utils/src/fs.hpp"

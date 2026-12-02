@@ -25,7 +25,6 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/model/channels.h"
-#include "src/core/plugins/plugin.h"
 #include "src/deps/mcl-utils/src/container.hpp"
 #include <cassert>
 #if G_DEBUG_MODE

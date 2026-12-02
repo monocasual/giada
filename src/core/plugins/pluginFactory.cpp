@@ -27,7 +27,6 @@
 #include "src/core/plugins/pluginFactory.h"
 #include "src/core/idManager.h"
 #include "src/core/model/plugin.h"
-#include "src/core/plugins/plugin.h"
 #include "src/core/plugins/pluginHost.h"
 #include "src/deps/mcl-utils/src/container.hpp"
 
@@ -66,7 +65,7 @@ std::shared_ptr<model::Plugin> create(
     int                                        bufferSize)
 {
 	/* If the original juce::AudioPluginInstance is invalid, just return an
-	invalid giada::m::Plugin object. This way we can keep track of invalid
+	invalid giada::m::model::Plugin object. This way we can keep track of invalid
 	plug-ins. */
 
 	if (pi == nullptr)
@@ -76,7 +75,7 @@ std::shared_ptr<model::Plugin> create(
 	    pluginId_.generate(id),
 	    juceId,
 	    std::move(pi),
-	    std::make_unique<PluginAudioPlayHead>(),
+	    std::make_unique<model::PluginAudioPlayHead>(),
 	    sampleRate, bufferSize);
 }
 
@@ -86,7 +85,7 @@ std::shared_ptr<model::Plugin> deserializePlugin(const Patch::Plugin& pplugin,
     std::unique_ptr<juce::AudioPluginInstance> pi, int sampleRate, int bufferSize)
 {
 	/* If the original juce::AudioPluginInstance is invalid, just return an
-	invalid giada::m::Plugin object. This way we can keep track of invalid
+	invalid giada::m::model::Plugin object. This way we can keep track of invalid
 	plug-ins. */
 
 	if (pi == nullptr)
@@ -95,7 +94,7 @@ std::shared_ptr<model::Plugin> deserializePlugin(const Patch::Plugin& pplugin,
 	std::shared_ptr<model::Plugin> plugin = create(pplugin.id, pplugin.juceId, std::move(pi), sampleRate, bufferSize);
 
 	plugin->setBypass(pplugin.bypass);
-	plugin->setState(PluginState(pplugin.state));
+	plugin->setState(model::PluginState(pplugin.state));
 
 	return plugin;
 }
@@ -110,7 +109,7 @@ Patch::Plugin serializePlugin(const model::Plugin& p)
 	pp.bypass = p.isBypassed();
 	pp.state  = p.getState().asBase64();
 
-	// for (const PluginParameter& param : p.getParameters())
+	// for (const model::PluginParameter& param : p.getParameters())
 	//	pp.midiInParams.push_back(param.learnParam.getValue());
 
 	return pp;

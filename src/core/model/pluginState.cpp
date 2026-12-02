@@ -24,22 +24,42 @@
  *
  * -------------------------------------------------------------------------- */
 
-#include "src/core/channels/midiLightning.h"
+#include "src/core/model/pluginState.h"
+#include "src/utils/log.h"
+#include <cstddef>
 
-namespace giada::m
+namespace giada::m::model
 {
-MidiLightning::MidiLightning()
-: enabled(false)
+PluginState::PluginState(juce::MemoryBlock&& data)
+: m_data(std::move(data))
 {
 }
 
 /* -------------------------------------------------------------------------- */
 
-MidiLightning::MidiLightning(const Patch::Channel& p)
-: enabled(p.midiOutL)
-, playing(p.midiOutLplaying)
-, mute(p.midiOutLmute)
-, solo(p.midiOutLsolo)
+PluginState::PluginState(const std::string& base64)
 {
+	bool res = m_data.fromBase64Encoding(base64);
+	if (!res)
+		G_DEBUG("Error while loading plug-in state!", );
 }
-}; // namespace giada::m
+
+/* -------------------------------------------------------------------------- */
+
+std::string PluginState::asBase64() const
+{
+	return m_data.toBase64Encoding().toStdString();
+}
+
+/* -------------------------------------------------------------------------- */
+
+const void* PluginState::getData() const
+{
+	return m_data.getData();
+}
+
+size_t PluginState::getSize() const
+{
+	return m_data.getSize();
+}
+} // namespace giada::m::model

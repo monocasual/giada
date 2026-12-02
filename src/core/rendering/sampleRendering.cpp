@@ -31,7 +31,6 @@
 #include "src/core/rendering/sampleAdvance.h"
 #include "src/core/resampler.h"
 #include "src/core/stretcher.h"
-#include "src/core/wave.h"
 #include "src/deps/mcl-audio-buffer/src/audioBuffer.hpp"
 #include <cassert>
 

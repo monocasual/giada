@@ -24,11 +24,10 @@
  *
  * -------------------------------------------------------------------------- */
 
-#include "src/core/plugins/plugin.h"
+#include "src/core/model/plugin.h"
 #include "src/core/engine.h"
 #include "src/core/kernelAudio.h"
 #include "src/core/mixer.h"
-#include "src/core/model/plugin.h"
 #include "src/core/plugins/pluginHost.h"
 #include "src/core/plugins/pluginManager.h"
 #include "src/glue/channel.h"
@@ -39,7 +38,6 @@
 #include "src/gui/dialogs/pluginWindow.h"
 #include "src/gui/ui.h"
 #include "src/utils/gui.h"
-#include <FL/Fl.H>
 #include <cassert>
 #include <memory>
 
@@ -62,7 +60,7 @@ v::gdPluginWindow* getPluginWindowByPluginId_(ID pluginId)
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-Param::Param(const m::PluginParameter& p, ID pluginId, ID channelId)
+Param::Param(const m::model::PluginParameter& p, ID pluginId, ID channelId)
 : index(p.index)
 , pluginId(pluginId)
 , channelId(channelId)
@@ -96,7 +94,7 @@ Plugin::Plugin(std::shared_ptr<const m::model::Plugin> plugin, ID channelId)
 
 	for (int i = 0; i < m_plugin->getNumPrograms(); i++)
 		programs.push_back({i, m_plugin->getProgramName(i)});
-	for (const m::PluginParameter& param : m_plugin->getParameters())
+	for (const m::model::PluginParameter& param : m_plugin->getParameters())
 		parameters.emplace_back(param, m_plugin->id, channelId);
 }
 

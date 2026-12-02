@@ -34,7 +34,6 @@
 #include "src/core/model/modelView.h"
 #include "src/core/model/plugin.h"
 #include "src/core/recorder.h"
-#include "src/core/wave.h"
 #include "src/glue/channel.h"
 #include "src/glue/main.h"
 #include "src/gui/dialogs/mainWindow.h"

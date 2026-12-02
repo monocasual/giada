@@ -37,9 +37,9 @@ Windows. */
 
 #include "src/aliases.h"
 #include "src/core/midiLearnParam.h"
-#include "src/core/plugins/pluginAudioPlayHead.h"
-#include "src/core/plugins/pluginParameter.h"
-#include "src/core/plugins/pluginState.h"
+#include "src/core/model/pluginAudioPlayHead.h"
+#include "src/core/model/pluginParameter.h"
+#include "src/core/model/pluginState.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <memory>

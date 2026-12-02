@@ -27,7 +27,6 @@
 #include "src/core/plugins/pluginManager.h"
 #include "src/core/model/plugin.h"
 #include "src/core/patch.h"
-#include "src/core/plugins/plugin.h"
 #include "src/core/plugins/pluginFactory.h"
 #include "src/deps/mcl-utils/src/fs.hpp"
 #include "src/deps/mcl-utils/src/string.hpp"

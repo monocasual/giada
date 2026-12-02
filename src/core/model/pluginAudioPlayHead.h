@@ -24,48 +24,24 @@
  *
  * -------------------------------------------------------------------------- */
 
-#ifndef G_CHANNEL_MIDI_INPUT_H
-#define G_CHANNEL_MIDI_INPUT_H
+#ifndef G_MODEL_PLUGIN_AUDIO_PLAY_HEAD_H
+#define G_MODEL_PLUGIN_AUDIO_PLAY_HEAD_H
 
-#include "src/core/midiLearnParam.h"
-#include "src/core/patch.h"
+#include <juce_audio_basics/juce_audio_basics.h>
 
-namespace giada::m
+namespace giada::m::model
 {
-class MidiInput final
+class PluginAudioPlayHead final : public juce::AudioPlayHead
 {
 public:
-	MidiInput();
-	MidiInput(const Patch::Channel&);
+	juce::Optional<juce::AudioPlayHead::PositionInfo> getPosition() const override;
+	bool                                              canControlTransport() override;
 
-	/* isAllowed
-	Tells whether the MIDI channel 'c' is enabled to receive MIDI data. */
+	void setPositionInfo(const juce::AudioPlayHead::PositionInfo&);
 
-	bool isAllowed(int c) const;
-
-	/* enabled
-	Tells whether MIDI learning is enabled for the current channel. */
-
-	bool enabled;
-
-	/* filter
-	Which MIDI channel should be filtered out when receiving MIDI messages.
-	If -1 means 'all'. */
-
-	int filter;
-
-	/* MIDI learning fields. */
-
-	MidiLearnParam keyPress;
-	MidiLearnParam keyRelease;
-	MidiLearnParam kill;
-	MidiLearnParam arm;
-	MidiLearnParam volume;
-	MidiLearnParam mute;
-	MidiLearnParam solo;
-	MidiLearnParam readActions; // Sample Channels only
-	MidiLearnParam pitch;       // Sample Channels only
+private:
+	juce::AudioPlayHead::PositionInfo m_positionInfo;
 };
-} // namespace giada::m
+} // namespace giada::m::model
 
 #endif

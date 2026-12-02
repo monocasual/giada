@@ -30,7 +30,6 @@
 #include "src/core/idManager.h"
 #include "src/core/patch.h"
 #include "src/core/resampler.h"
-#include "src/core/wave.h"
 #include <memory>
 #include <string>
 #include <unordered_set>

@@ -7,7 +7,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
 
-namespace
+namespace sampleRenderingTest
 {
 using namespace giada;
 
@@ -78,46 +78,46 @@ TEST_CASE("rendering::sampleRendering")
 
 	SECTION("loading a sample initializes its range and playback state")
 	{
-		Fixture fixture;
+		sampleRenderingTest::Fixture fixture;
 		const auto view = fixture.view();
 
 		REQUIRE(view.hasWave());
 		REQUIRE(view.getSample().range.getA() == 0);
-		REQUIRE(view.getSample().range.getB() == WAVE_FRAMES);
+		REQUIRE(view.getSample().range.getB() == sampleRenderingTest::WAVE_FRAMES);
 		REQUIRE(view.getParameters().getTracker() == 0);
 		REQUIRE(view.getParameters().getPlayStatus() == ChannelStatus::OFF);
 	}
 
 	SECTION("renders a subrange at normal speed")
 	{
-		Fixture fixture;
-		fixture.channel.sampleChannel->setRange({16, 48}, SCENE);
+		sampleRenderingTest::Fixture fixture;
+		fixture.channel.sampleChannel->setRange({16, 48}, sampleRenderingTest::SCENE);
 
 		const auto view = fixture.view();
 		view.getParameters().setPlayStatus(ChannelStatus::PLAY);
 		m::rendering::renderSampleChannel(view, {m::rendering::RenderInfo::Mode::NORMAL, 0}, false);
 
-		REQUIRE(countNonZeroFrames(view.getRendering().getAudioBuffer()) == 32);
+		REQUIRE(sampleRenderingTest::countNonZeroFrames(view.getRendering().getAudioBuffer()) == 32);
 		REQUIRE(view.getParameters().getPlayStatus() == ChannelStatus::OFF);
 	}
 
 	SECTION("renders a subrange at half speed")
 	{
-		Fixture fixture;
-		fixture.channel.sampleChannel->setRange({16, 48}, SCENE);
-		fixture.channel.sampleChannel->setPitch(0.5f, SCENE);
+		sampleRenderingTest::Fixture fixture;
+		fixture.channel.sampleChannel->setRange({16, 48}, sampleRenderingTest::SCENE);
+		fixture.channel.sampleChannel->setPitch(0.5f, sampleRenderingTest::SCENE);
 
 		const auto view = fixture.view();
 		view.getParameters().setPlayStatus(ChannelStatus::PLAY);
 		m::rendering::renderSampleChannel(view, {m::rendering::RenderInfo::Mode::NORMAL, 0}, false);
 
-		REQUIRE(countNonZeroFrames(view.getRendering().getAudioBuffer()) == 64);
+		REQUIRE(sampleRenderingTest::countNonZeroFrames(view.getRendering().getAudioBuffer()) == 64);
 		REQUIRE(view.getParameters().getPlayStatus() == ChannelStatus::OFF);
 	}
 
 	SECTION("rewinds at the requested offset")
 	{
-		Fixture fixture;
+		sampleRenderingTest::Fixture fixture;
 		const auto view = fixture.view();
 		constexpr int OFFSET = 256;
 		view.getParameters().setPlayStatus(ChannelStatus::PLAY);
@@ -130,27 +130,27 @@ TEST_CASE("rendering::sampleRendering")
 
 	SECTION("stops rendering at the requested offset")
 	{
-		Fixture fixture;
+		sampleRenderingTest::Fixture fixture;
 		const auto view = fixture.view();
 		constexpr int OFFSET = 256;
 		view.getParameters().setPlayStatus(ChannelStatus::PLAY);
 
 		m::rendering::renderSampleChannel(view, {m::rendering::RenderInfo::Mode::STOP, OFFSET}, false);
 
-		REQUIRE(countNonZeroFrames(view.getRendering().getAudioBuffer()) == OFFSET);
+		REQUIRE(sampleRenderingTest::countNonZeroFrames(view.getRendering().getAudioBuffer()) == OFFSET);
 		REQUIRE(view.getParameters().getPlayStatus() == ChannelStatus::OFF);
 	}
 
 	SECTION("adds monitored input to the channel buffer")
 	{
-		Fixture fixture;
+		sampleRenderingTest::Fixture fixture;
 		const auto view = fixture.view();
 		mcl::AudioBuffer channelAudio;
 		mcl::AudioBuffer input;
-		channelAudio.alloc(BUFFER_SIZE, NUM_CHANNELS);
-		input.alloc(BUFFER_SIZE, NUM_CHANNELS);
+		channelAudio.alloc(sampleRenderingTest::BUFFER_SIZE, sampleRenderingTest::NUM_CHANNELS);
+		input.alloc(sampleRenderingTest::BUFFER_SIZE, sampleRenderingTest::NUM_CHANNELS);
 
-		for (int i = 0; i < BUFFER_SIZE; ++i)
+		for (int i = 0; i < sampleRenderingTest::BUFFER_SIZE; ++i)
 		{
 			channelAudio.at(i, 0) = 0.5f;
 			channelAudio.at(i, 1) = 0.5f;
@@ -158,7 +158,7 @@ TEST_CASE("rendering::sampleRendering")
 			input.at(i, 1)        = 0.75f;
 		}
 
-		view.getRendering().copyToAudioBufferFrom(channelAudio, BUFFER_SIZE, 0, 0);
+		view.getRendering().copyToAudioBufferFrom(channelAudio, sampleRenderingTest::BUFFER_SIZE, 0, 0);
 		m::rendering::renderSampleChannelInput(view, input);
 
 		REQUIRE(view.getRendering().getAudioBuffer().at(0, 0) == 0.75f);

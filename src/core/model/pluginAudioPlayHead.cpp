@@ -24,38 +24,26 @@
  *
  * -------------------------------------------------------------------------- */
 
-#include "src/core/channels/midiInput.h"
-#include "src/core/patch.h"
+#include "src/core/model/pluginAudioPlayHead.h"
 
-namespace giada::m
+namespace giada::m::model
 {
-MidiInput::MidiInput()
-: enabled(false)
-, filter(-1)
+juce::Optional<juce::AudioPlayHead::PositionInfo> PluginAudioPlayHead::getPosition() const
 {
+	return {m_positionInfo};
 }
 
 /* -------------------------------------------------------------------------- */
 
-MidiInput::MidiInput(const Patch::Channel& p)
-: enabled(p.midiIn)
-, filter(p.midiInFilter)
-, keyPress(p.midiInKeyPress)
-, keyRelease(p.midiInKeyRel)
-, kill(p.midiInKill)
-, arm(p.midiInArm)
-, volume(p.midiInVolume)
-, mute(p.midiInMute)
-, solo(p.midiInSolo)
-, readActions(p.midiInReadActions)
-, pitch(p.midiInPitch)
+bool PluginAudioPlayHead::canControlTransport()
 {
+	return false;
 }
 
 /* -------------------------------------------------------------------------- */
 
-bool MidiInput::isAllowed(int c) const
+void PluginAudioPlayHead::setPositionInfo(const juce::AudioPlayHead::PositionInfo& p)
 {
-	return enabled && (filter == -1 || filter == c);
+	m_positionInfo = p;
 }
-} // namespace giada::m
+} // namespace giada::m::model

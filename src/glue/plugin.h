@@ -43,12 +43,12 @@ namespace giada::m
 {
 class Channel;
 class Plugin;
-class PluginParameter;
 } // namespace giada::m
 
 namespace giada::m::model
 {
 class Plugin;
+class PluginParameter;
 class ModelView;
 } // namespace giada::m::model
 
@@ -63,7 +63,7 @@ struct Program
 class Param
 {
 public:
-	Param(const m::PluginParameter&, ID pluginId, ID channelId);
+	Param(const m::model::PluginParameter&, ID pluginId, ID channelId);
 
 	std::string getValueAsText() const;
 	std::string getLabel() const;
@@ -75,7 +75,7 @@ public:
 	std::string name;
 
 private:
-	const m::PluginParameter& m_parameter;
+	const m::model::PluginParameter& m_parameter;
 };
 
 class Plugin

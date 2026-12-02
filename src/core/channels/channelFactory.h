@@ -27,17 +27,10 @@
 #ifndef G_CHANNEL_FACTORY_H
 #define G_CHANNEL_FACTORY_H
 
-#include "src/core/channels/channel.h"
 #include "src/core/idManager.h"
 #include "src/core/model/channel.h"
 #include "src/core/patch.h"
 #include "src/core/types.h"
-
-namespace giada::m
-{
-class Wave;
-class Channel;
-} // namespace giada::m
 
 namespace giada::m::channelFactory
 {

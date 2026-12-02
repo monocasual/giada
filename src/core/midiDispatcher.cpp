@@ -27,7 +27,6 @@
 #include "src/core/midiDispatcher.h"
 #include "src/core/conf.h"
 #include "src/core/mixer.h"
-#include "src/core/plugins/plugin.h"
 #include "src/core/plugins/pluginHost.h"
 #include "src/core/recorder.h"
 #include "src/core/types.h"

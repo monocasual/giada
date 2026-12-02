@@ -25,7 +25,6 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/channels/channelManager.h"
-#include "src/core/channels/channel.h"
 #include "src/core/channels/channelFactory.h"
 #include "src/core/mixer.h"
 #include "src/core/model/model.h"

@@ -25,7 +25,6 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/gui/elems/sampleEditor/waveform.h"
-#include "src/core/wave.h"
 #include "src/glue/channel.h"
 #include "src/glue/sampleEditor.h"
 #include "src/gui/const.h"

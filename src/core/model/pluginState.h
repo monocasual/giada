@@ -24,24 +24,29 @@
  *
  * -------------------------------------------------------------------------- */
 
-#ifndef G_PLUGIN_AUDIO_PLAY_HEAD_H
-#define G_PLUGIN_AUDIO_PLAY_HEAD_H
+#ifndef G_MODEL_PLUGIN_STATE_H
+#define G_MODEL_PLUGIN_STATE_H
 
-#include <juce_audio_basics/juce_audio_basics.h>
+#include <cstddef>
+#include <juce_core/juce_core.h>
+#include <string>
 
-namespace giada::m
+namespace giada::m::model
 {
-class PluginAudioPlayHead final : public juce::AudioPlayHead
+class PluginState
 {
 public:
-	juce::Optional<juce::AudioPlayHead::PositionInfo> getPosition() const override;
-	bool                                              canControlTransport() override;
+	PluginState() = default; // Invalid state
+	PluginState(juce::MemoryBlock&& data);
+	PluginState(const std::string& base64);
 
-	void setPositionInfo(const juce::AudioPlayHead::PositionInfo&);
+	std::string asBase64() const;
+	const void* getData() const;
+	size_t      getSize() const;
 
 private:
-	juce::AudioPlayHead::PositionInfo m_positionInfo;
+	juce::MemoryBlock m_data;
 };
-} // namespace giada::m
+} // namespace giada::m::model
 
 #endif

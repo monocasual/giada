@@ -26,7 +26,6 @@
 
 #include "src/core/model/sampleChannel.h"
 #include "src/core/const.h"
-#include "src/core/wave.h"
 #include "src/deps/mcl-utils/src/container.hpp"
 
 namespace utils = mcl::utils;

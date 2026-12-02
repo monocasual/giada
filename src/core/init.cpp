@@ -47,7 +47,6 @@
 #include "tests/patch.cpp"
 #include "tests/sampleRendering.cpp"
 #include "tests/version.cpp"
-#include "tests/wave.cpp"
 #include "tests/waveFactory.cpp"
 #include "tests/waveFx.cpp"
 #include "tests/waveReading.cpp"

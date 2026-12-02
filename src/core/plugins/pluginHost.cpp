@@ -25,7 +25,6 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/plugins/pluginHost.h"
-#include "src/core/channels/channel.h"
 #include "src/core/const.h"
 #include "src/core/model/assets.h"
 #include "src/core/model/plugin.h"
