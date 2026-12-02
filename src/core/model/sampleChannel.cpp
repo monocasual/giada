@@ -145,15 +145,6 @@ void SampleChannel::loadSample(const Sample& s, Scene scene)
 
 /* -------------------------------------------------------------------------- */
 
-void SampleChannel::setWave(ID waveId, Scene scene, float samplerateRatio)
-{
-	m_samples[scene.getIndex()].waveId = waveId;
-	if (waveId.isValid())
-		adjustSampleByRate(scene, samplerateRatio);
-}
-
-/* -------------------------------------------------------------------------- */
-
 void SampleChannel::setRange(FrameRange newRange, Scene scene)
 {
 	m_samples[scene.getIndex()].range = newRange;

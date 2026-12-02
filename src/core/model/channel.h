@@ -229,13 +229,6 @@ public:
 
 	void loadSample(const Sample&, Scene);
 
-	/* setWave
-	Just sets Wave ID. Used during de-serialization. The ratio is used to adjust
-	begin/end points in case of patch vs. conf sample rate mismatch. If invalid,
-	set the wave to invalid. */
-
-	void setWave(ID waveId, Scene, float samplerateRatio);
-
 	ID              id;
 	ChannelType     type;
 	float           volume;
