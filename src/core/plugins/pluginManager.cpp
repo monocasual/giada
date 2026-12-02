@@ -149,7 +149,7 @@ std::vector<std::shared_ptr<model::Plugin>> PluginManager::clonePlugins(
 {
 	std::vector<std::shared_ptr<model::Plugin>> clones;
 
-	for (const auto plugin : source)
+	for (const auto& plugin : source)
 		clones.push_back(makePlugin(*plugin, sampleRate, bufferSize));
 
 	return clones;
