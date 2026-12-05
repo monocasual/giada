@@ -335,12 +335,7 @@ void Sequencer::rewindForced()
 
 void Sequencer::rewind()
 {
-	if (canQuantize())
-	{
-		// TODO: Restore quantized rewind when the quantizer is reworked.
-		return;
-	}
-	else if (!m_jackTransport.setPosition(0))
+	if (!m_jackTransport.setPosition(0))
 		rawRewind(0);
 }
 

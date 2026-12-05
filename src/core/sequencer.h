@@ -133,9 +133,9 @@ public:
 	void setSampleRate(int);
 
 	/* advance
-	Parses sequencer events that might occur in a block and advances the internal
-	quantizer. Returns a reference to the internal EventBuffer filled with events
-	(if any). Call this on each new audio block. */
+	Parses sequencer events that might occur in a block. Returns a reference to
+	the internal EventBuffer filled with events (if any). Call this on each new
+	audio block. */
 
 	const EventBuffer& advance(
 	    const model::Sequencer&,
