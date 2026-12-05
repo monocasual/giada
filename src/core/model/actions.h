@@ -31,6 +31,7 @@
 #include "src/core/midiEvent.h"
 #include "src/core/model/action.h"
 #include <functional>
+#include <optional>
 #include <span>
 #include <vector>
 
