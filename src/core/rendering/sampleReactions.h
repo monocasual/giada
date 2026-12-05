@@ -57,7 +57,7 @@ void stopSampleChannelBySeq(
     bool chansStopOnSeqHalt,
     bool isLoop);
 
-void stopSampleChannel(const model::ChannelView&, Frame localFrame);
+void stopSampleChannel(const model::ChannelView&);
 
 void pressSampleChannel(
     const model::ChannelView&,
@@ -75,7 +75,7 @@ void killSampleChannel(
     const model::ChannelView&,
     SamplePlayerMode);
 
-void rewindSampleChannel(const model::ChannelView&, Frame localFrame);
+void rewindSampleChannel(const model::ChannelView&);
 
 void playSampleChannel(const model::ChannelView&);
 } // namespace giada::m::rendering

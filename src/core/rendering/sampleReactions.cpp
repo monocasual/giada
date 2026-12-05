@@ -109,14 +109,14 @@ ChannelStatus pressWhilePlay_(
 		if (canQuantize)
 			channelView.getRendering().getQuantizer().enqueue({Quantizer::ActionType::SAMPLE_RETRIGGER});
 		else
-			rewindSampleChannel(channelView, /*localFrame=*/0);
+			rewindSampleChannel(channelView);
 		return ChannelStatus::PLAY;
 
 	case SamplePlayerMode::SINGLE_ENDLESS:
 		return ChannelStatus::ENDING;
 
 	case SamplePlayerMode::SINGLE_BASIC:
-		stopSampleChannel(channelView, 0);
+		stopSampleChannel(channelView);
 		return ChannelStatus::PLAY; // Let SamplePlayer stop it once done
 
 	default:
@@ -205,7 +205,7 @@ void stopSampleChannelBySeq(
 
 	case ChannelStatus::PLAY:
 		if (chansStopOnSeqHalt && (isLoop || isReadingActions))
-			stopSampleChannel(channelView, 0);
+			stopSampleChannel(channelView);
 		break;
 
 	default:
@@ -215,7 +215,7 @@ void stopSampleChannelBySeq(
 
 /* -------------------------------------------------------------------------- */
 
-void stopSampleChannel(const model::ChannelView& channelView, Frame localFrame)
+void stopSampleChannel(const model::ChannelView& channelView)
 {
 	channelView.getRendering().setPendingRenderMode(RenderInfo::Mode::STOP);
 }
@@ -281,7 +281,7 @@ void releaseSampleChannel(
 	disable it. */
 
 	if (params.getPlayStatus() == ChannelStatus::PLAY)
-		stopSampleChannel(channelView, 0); // Let SamplePlayer stop it once done
+		stopSampleChannel(channelView); // Let SamplePlayer stop it once done
 
 	// TODO
 	// else if (shared.quantizer->hasBeenTriggered())
@@ -298,14 +298,14 @@ void killSampleChannel(
 	const ChannelStatus               playStatus = params.getPlayStatus();
 
 	if (playStatus == ChannelStatus::PLAY || playStatus == ChannelStatus::ENDING)
-		stopSampleChannel(channelView, 0);
+		stopSampleChannel(channelView);
 	if (mode == SamplePlayerMode::SINGLE_BASIC_PAUSE)
 		params.setTracker(0); // Hard rewind
 }
 
 /* -------------------------------------------------------------------------- */
 
-void rewindSampleChannel(const model::ChannelView& channelView, Frame localFrame)
+void rewindSampleChannel(const model::ChannelView& channelView)
 {
 	channelView.getRendering().setPendingRenderMode(RenderInfo::Mode::REWIND);
 }
