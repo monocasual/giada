@@ -282,10 +282,6 @@ void releaseSampleChannel(
 
 	if (params.getPlayStatus() == ChannelStatus::PLAY)
 		stopSampleChannel(channelView); // Let SamplePlayer stop it once done
-
-	// TODO
-	// else if (shared.quantizer->hasBeenTriggered())
-	//	shared.quantizer->clear();
 }
 
 /* -------------------------------------------------------------------------- */
