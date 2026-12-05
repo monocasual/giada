@@ -45,11 +45,6 @@ namespace giada::m
 {
 namespace
 {
-constexpr int Q_ACTION_PLAY   = 0;
-constexpr int Q_ACTION_REWIND = 10000; // Avoid clash with Q_ACTION_PLAY + channelId
-
-/* -------------------------------------------------------------------------- */
-
 void loadSampleChannel_(model::Channel& ch, model::Wave* w, const std::string& wavePath, Scene scene)
 {
 	const ID         waveId    = w != nullptr ? w->id : ID{};
