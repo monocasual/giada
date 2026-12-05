@@ -28,13 +28,18 @@
 
 namespace giada::m::model
 {
-void KernelAudio::a_setCpuLoad(double v) const
+void KernelAudio::Parameters::reset() const
 {
-	shared->cpuLoad.store(v);
+	setCpuLoad(0);
 }
 
-double KernelAudio::a_getCpuLoad() const
+void KernelAudio::Parameters::setCpuLoad(double v) const
 {
-	return shared->cpuLoad.load();
+	m_cpuLoad.store(v);
+}
+
+double KernelAudio::Parameters::getCpuLoad() const
+{
+	return m_cpuLoad.load();
 }
 } // namespace giada::m::model

@@ -25,225 +25,219 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/model/model.h"
-#include "src/core/actions/actionFactory.h"
-#include "src/core/channels/channelFactory.h"
-#include "src/core/model/document.h"
 #include "src/core/plugins/pluginFactory.h"
 #include "src/core/plugins/pluginManager.h"
 #include "src/core/waveFactory.h"
-#include "src/utils/log.h"
-#include "src/utils/string.h"
-#include <cassert>
-#include <memory>
-#if G_DEBUG_MODE
-#include <fmt/core.h>
-#endif
-#include <fmt/ostream.h>
-
-using namespace mcl;
+#include <unordered_set>
+#include <utility>
 
 namespace giada::m::model
 {
-Model::Model()
-: onSwap(nullptr)
+ModelView Model::read() const
 {
-}
-
-/* -------------------------------------------------------------------------- */
-
-void Model::init()
-{
-	m_shared.init();
-
-	Document& document          = get();
-	document                    = {};
-	document.kernelAudio.shared = &m_shared.m_kernelAudio;
-	document.sequencer.shared   = &m_shared.m_sequencer;
-	document.mixer.shared       = &m_shared.m_mixer;
-
-	swap(SwapType::NONE);
+	return ModelView(m_realtimeModel.getSnapshot());
 }
 
 /* -------------------------------------------------------------------------- */
 
 void Model::reset()
 {
-	m_shared.init();
+	m_realtimeModel.getParameters().reset();
 
-	Document& document          = get();
-	document.kernelAudio.shared = &m_shared.m_kernelAudio;
-	document.sequencer          = {};
-	document.sequencer.shared   = &m_shared.m_sequencer;
-	document.mixer              = {};
-	document.mixer.shared       = &m_shared.m_mixer;
-	document.tracks             = {};
+	m_realtimeModel.writeDocumentAndAssets(SwapType::HARD,
+	    [](Document& document, Assets& assets)
+	{
+		const auto kernelAudio = document.kernelAudio;
+		const auto kernelMidi  = document.kernelMidi;
+		const auto midiIn      = document.midiIn;
+		const auto behaviors   = document.behaviors;
 
-	swap(SwapType::NONE);
+		document = {};
+
+		document.kernelAudio = kernelAudio;
+		document.kernelMidi  = kernelMidi;
+		document.midiIn      = midiIn;
+		document.behaviors   = behaviors;
+
+		assets = {};
+	});
+
+	m_realtimeModel.flush();
 }
 
 /* -------------------------------------------------------------------------- */
 
 void Model::load(const Conf& conf)
 {
-	get().load(conf);
-	swap(model::SwapType::NONE);
+	m_realtimeModel.writeDocument(SwapType::HARD, [&conf](Document& document)
+	{
+		document.load(conf);
+	});
 }
 
 /* -------------------------------------------------------------------------- */
 
-LoadState Model::load(const Patch& patch, PluginManager& pluginManager, int sampleRate, int bufferSize, Resampler::Quality rsmpQuality)
+LoadState Model::load(
+    const Patch&       patch,
+    PluginManager&     pluginManager,
+    int                sampleRate,
+    int                bufferSize,
+    Resampler::Quality rsmpQuality)
 {
 	const float sampleRateRatio = sampleRate / static_cast<float>(patch.samplerate);
 
-	/* Lock the shared data. Real-time thread can't read from it until this method
-	goes out of scope. */
+	/* Load document. */
 
-	const SharedLock lock  = lockShared(SwapType::NONE);
-	const LoadState  state = m_shared.load(patch, pluginManager, get().sequencer, sampleRate, bufferSize, rsmpQuality);
-	get().load(patch, m_shared, sampleRateRatio);
+	write(SwapType::NONE, [&patch, sampleRateRatio](DocumentEdit& e)
+	{
+		e.get().load(patch, sampleRateRatio);
+	});
+	flush();
+
+	/* Load assets. JUCE wants plug-ins to be created on the main thread (this
+	one). */
+
+	std::vector<std::shared_ptr<Plugin>> plugins;
+	for (const Patch::Plugin& pplugin : patch.plugins)
+	{
+		auto                    jucePlugin = pluginManager.makeJucePlugin(pplugin.juceId, sampleRate, bufferSize);
+		std::shared_ptr<Plugin> plugin     = pluginFactory::deserializePlugin(pplugin, std::move(jucePlugin), sampleRate, bufferSize);
+
+		plugins.push_back(std::move(plugin));
+	}
+
+	LoadState state;
+	write(SwapType::HARD, [&state, &patch, &plugins, sampleRate, bufferSize, rsmpQuality](AssetsEdit& e)
+	{
+		state = e.get().load(patch, plugins, sampleRate, bufferSize, rsmpQuality);
+	});
+	flush();
 
 	return state;
-
-	// Swap is performed when 'lock' goes out of scope
 }
 
 /* -------------------------------------------------------------------------- */
 
 void Model::store(Conf& conf) const
 {
-	get().store(conf);
+	m_realtimeModel.getSnapshot().getDocument().store(conf);
 }
 
 /* -------------------------------------------------------------------------- */
 
 void Model::store(Patch& patch, const std::string& projectPath)
 {
-	get().store(patch);
+	/* Update all wave paths according to the current project path before
+	storing them into the Patch. */
 
-	/* We used to lock the Document here to prevent the rt-thread from reading Wave
-	objects. Actually, this is not necessary: the only thing that is being written
-	is the Wave's new file path, something that the real-time thread doesn't
-	care about. */
+	write(SwapType::NONE, [projectPath](DocumentEdit& e)
+	{
+		std::unordered_set<std::string> chosenPaths;
 
-	m_shared.store(patch, projectPath);
+		e.get().tracks.forEachSample([&projectPath, &chosenPaths](Sample& sample)
+		{
+			if (!sample.waveId.isValid())
+				return;
+
+			/* Give each sample its own file, even if a clone has the same path. */
+
+			const std::string oldWavePath = sample.wavePath;
+			const std::string newWavePath = waveFactory::getUniqueWavePath(oldWavePath, projectPath, chosenPaths);
+
+			chosenPaths.insert(newWavePath);
+			sample.wavePath = newWavePath;
+		});
+	});
+
+	flush();
+
+	const auto view = read();
+	view.getDocument().store(patch);
+	view.getAssets().store(patch, view.getDocument().tracks);
 }
 
 /* -------------------------------------------------------------------------- */
 
-bool Model::registerThread(Thread t, bool realtime) const
+void Model::saveAssets(const std::string& projectPath) const
 {
-	return m_swapper.registerThread(u::string::toString(t), realtime);
+	const auto view = read();
+
+	view.getDocument().tracks.forEachSample([&view, projectPath](const Sample& sample)
+	{
+		if (!sample.waveId.isValid())
+			return;
+
+		const auto&       wave     = view.getAssets().waves.get(sample.waveId);
+		const std::string wavePath = sample.wavePath;
+
+		waveFactory::save(*wave, wavePath, projectPath);
+	});
 }
 
 /* -------------------------------------------------------------------------- */
 
-Document&       Model::get() { return m_swapper.get(); }
-const Document& Model::get() const { return m_swapper.get(); }
-DocumentLock    Model::get_RT() const { return DocumentLock(m_swapper); }
-
-/* -------------------------------------------------------------------------- */
-
-void Model::swap(SwapType t)
+void Model::write(SwapType type, DocumentWriteCallback callback)
 {
-	m_swapper.swap();
-	if (onSwap != nullptr)
-		onSwap(t);
+	m_realtimeModel.writeDocument(type, [this, callback = std::move(callback)](Document& document)
+	{
+		const auto      assets = m_realtimeModel.getCurrentAssets();
+		const ModelView view(document, *assets, m_realtimeModel.getParameters());
+		DocumentEdit    edit(document, view);
+		callback(edit);
+	});
 }
 
 /* -------------------------------------------------------------------------- */
 
-SharedLock Model::lockShared(SwapType t)
+void Model::write(SwapType type, AssetsWriteCallback callback)
 {
-	return SharedLock(*this, t);
+	m_realtimeModel.writeAssets(type, [this, callback = std::move(callback)](Assets& assets)
+	{
+		const auto      document = m_realtimeModel.getCurrentDocument();
+		const ModelView view(*document, assets, m_realtimeModel.getParameters());
+		AssetsEdit      edit(assets, view);
+		callback(edit);
+	});
 }
 
 /* -------------------------------------------------------------------------- */
 
-bool Model::isRtLocked() const
+void Model::write(SwapType type, ModelWriteCallback callback)
 {
-	return m_swapper.isRtLocked();
+	m_realtimeModel.writeDocumentAndAssets(type, [this, callback = std::move(callback)](Document& document, Assets& assets)
+	{
+		const ModelView view(document, assets, m_realtimeModel.getParameters());
+		ModelEdit       edit(document, assets, view);
+		callback(edit);
+	});
 }
 
 /* -------------------------------------------------------------------------- */
 
-std::vector<std::unique_ptr<Wave>>&          Model::getAllWaves() { return m_shared.getAllWaves(); };
-std::vector<std::unique_ptr<Plugin>>&        Model::getAllPlugins() { return m_shared.getAllPlugins(); }
-std::vector<std::unique_ptr<ChannelShared>>& Model::getAllChannelsShared() { return m_shared.getAllChannels(); }
-
-/* -------------------------------------------------------------------------- */
-
-Plugin* Model::findPlugin(ID id) { return m_shared.findPlugin(id); }
-Wave*   Model::findWave(ID id) { return m_shared.findWave(id); }
-
-/* -------------------------------------------------------------------------- */
-
-Wave& Model::addWave(std::unique_ptr<Wave> w)
+ModelView Model::readRealtime()
 {
-	const SharedLock lock = lockShared(SwapType::NONE);
-	return m_shared.addWave(std::move(w));
-}
-
-Plugin& Model::addPlugin(std::unique_ptr<Plugin> p)
-{
-	const SharedLock lock = lockShared(SwapType::NONE);
-	return m_shared.addPlugin(std::move(p));
-}
-
-ChannelShared& Model::addChannelShared(std::unique_ptr<ChannelShared> cs)
-{
-	const SharedLock lock = lockShared(SwapType::NONE);
-	return m_shared.addChannel(std::move(cs));
+	const auto lock = m_realtimeModel.read();
+	return ModelView(lock.getDocument(), lock.getAssets(), lock.getParameters());
 }
 
 /* -------------------------------------------------------------------------- */
 
-void Model::removePlugin(const Plugin& p)
+void Model::flush()
 {
-	const SharedLock lock = lockShared(SwapType::NONE);
-	m_shared.removePlugin(p);
-}
-
-void Model::removeWave(const Wave& w)
-{
-	const SharedLock lock = lockShared(SwapType::NONE);
-	m_shared.removeWave(w);
-}
-
-void Model::removeChannelShared(const ChannelShared& c)
-{
-	const SharedLock lock = lockShared(SwapType::NONE);
-	m_shared.removeChannel(c);
+	m_realtimeModel.flush();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void Model::clearPlugins()
+SwapType Model::pollDocumentChanges()
 {
-	const SharedLock lock = lockShared(SwapType::NONE);
-	m_shared.clearPlugins();
-}
-
-void Model::clearWaves()
-{
-	const SharedLock lock = lockShared(SwapType::NONE);
-	m_shared.clearWaves();
+	return m_realtimeModel.documentChanges.take();
 }
 
 /* -------------------------------------------------------------------------- */
 
-#if G_DEBUG_MODE
-
-void Model::debug()
+SwapType Model::pollAssetsChanges()
 {
-	puts("======== SYSTEM STATUS ========");
-
-	puts("-------------------------------");
-	m_swapper.debug();
-	puts("-------------------------------");
-
-	get().debug();
-	m_shared.debug();
+	return m_realtimeModel.assetsChanges.take();
 }
-
-#endif // G_DEBUG_MODE
 } // namespace giada::m::model

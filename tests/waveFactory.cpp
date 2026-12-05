@@ -1,8 +1,10 @@
 #include "../src/core/waveFactory.h"
 #include "../src/core/const.h"
+#include "../src/core/model/wave.h"
 #include "../src/core/resampler.h"
-#include "../src/core/wave.h"
 #include <catch2/catch_test_macros.hpp>
+#include <filesystem>
+#include <unordered_set>
 
 using namespace giada::m;
 
@@ -27,8 +29,8 @@ TEST_CASE("waveFactory")
 
 	SECTION("test recording")
 	{
-		std::unique_ptr<Wave> wave = waveFactory::createEmpty(BUFFER_SIZE,
-		    G_MAX_IO_CHANS, SAMPLE_RATE, "test.wav");
+		std::shared_ptr<model::Wave> wave = waveFactory::createEmpty(BUFFER_SIZE,
+		    G_MAX_IO_CHANS, SAMPLE_RATE);
 
 		REQUIRE(wave->getRate() == SAMPLE_RATE);
 		REQUIRE(wave->getBuffer().countFrames() == BUFFER_SIZE);
@@ -50,5 +52,19 @@ TEST_CASE("waveFactory")
 		REQUIRE(res.wave->getBuffer().countChannels() == G_CHANNELS);
 		REQUIRE(res.wave->isLogical() == false);
 		REQUIRE(res.wave->isEdited() == false);
+	}
+
+	SECTION("chosen project paths are not reused before files exist")
+	{
+		const auto        sourcePath  = std::filesystem::path(TEST_WAV_PATH);
+		const std::string projectPath = sourcePath.parent_path().string();
+		const std::string wavePath    = (sourcePath.parent_path() / "not-yet-saved.wav").string();
+		const std::unordered_set<std::string> chosenPaths{wavePath};
+
+		REQUIRE_FALSE(std::filesystem::exists(wavePath));
+		const std::string result = waveFactory::getUniqueWavePath(wavePath, projectPath, chosenPaths);
+
+		REQUIRE(result != wavePath);
+		REQUIRE(std::filesystem::path(result).parent_path().string() == projectPath);
 	}
 }

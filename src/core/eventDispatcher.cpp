@@ -31,8 +31,9 @@
 namespace giada::m
 {
 EventDispatcher::EventDispatcher()
-: m_worker(G_EVENT_DISPATCHER_RATE_MS)
+: onPoll(nullptr)
 , m_eventQueue(G_MAX_DISPATCHER_EVENTS)
+, m_worker(G_EVENT_DISPATCHER_RATE_MS)
 {
 }
 
@@ -42,6 +43,17 @@ void EventDispatcher::start()
 {
 	m_worker.start([this]()
 	{ process(); });
+}
+
+/* -------------------------------------------------------------------------- */
+
+void EventDispatcher::stop()
+{
+	m_worker.stop();
+	Event e;
+	while (m_eventQueue.try_dequeue(e))
+	{
+	}
 }
 
 /* -------------------------------------------------------------------------- */
@@ -58,5 +70,7 @@ void EventDispatcher::process()
 	Event e;
 	while (m_eventQueue.try_dequeue(e))
 		e();
+	if (onPoll != nullptr)
+		onPoll();
 }
 } // namespace giada::m

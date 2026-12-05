@@ -29,7 +29,6 @@
 #include "src/core/channels/channelFactory.h"
 #include "src/core/engine.h"
 #include "src/core/midiSynchronizer.h"
-#include "src/core/model/model.h"
 #include "src/core/patchFactory.h"
 #include "src/core/plugins/pluginFactory.h"
 #include "src/core/waveFactory.h"
@@ -75,11 +74,7 @@ bool StorageApi::storeProject(const std::string& projectPath, const v::Model& ui
 	Patch patch;
 	uiModel.store(patch);
 	m_model.store(patch, projectPath);
-
-	/* Store current sample rate in Patch. Needed for adjusting sample range points
-	in case project sample rate != current sample rate when loading a project. */
-	
-	patch.samplerate = m_kernelAudio.getSampleRate();
+	m_model.saveAssets(projectPath);
 
 	progress(0.6f);
 
@@ -113,10 +108,12 @@ model::LoadState StorageApi::loadProject(const std::string& projectPath, std::fu
 
 	progress(0.3f);
 
-	/* Then suspend Mixer, MIDI synch and reset the engine. */
+	/* Then suspend the engine, MIDI synch and reset the engine. */
+
+	if (!m_engine.suspend())
+		return {};
 
 	m_midiSynchronizer.stopSendClock();
-	m_mixer.disable();
 	m_engine.reset();
 
 	/* Load the patch into Model. */
@@ -142,8 +139,12 @@ model::LoadState StorageApi::loadProject(const std::string& projectPath, std::fu
 
 	/* Bring everything back online. */
 
-	m_mixer.enable();
-	m_midiSynchronizer.startSendClock(m_model.get().sequencer.getBpm());
+	m_model.flush(); // Finish queued model writes before rendering resumes.
+
+	if (!m_engine.resume())
+		return {};
+
+	// m_midiSynchronizer.startSendClock(m_model.get().sequencer.getBpm());
 
 	progress(1.0f);
 

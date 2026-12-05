@@ -146,6 +146,9 @@ struct Patch
 		std::vector<uint32_t> midiInParams;
 	};
 
+	const Channel& getChannel(ID) const;
+	const Wave&    getWave(ID) const;
+
 	Version     version    = G_VERSION;
 	int         status     = G_FILE_INVALID;
 	std::string name       = G_DEFAULT_PATCH_NAME;

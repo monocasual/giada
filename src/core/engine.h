@@ -39,19 +39,22 @@
 #include "src/core/channels/channelFactory.h"
 #include "src/core/channels/channelManager.h"
 #include "src/core/eventDispatcher.h"
-#include "src/core/init.h"
 #include "src/core/jackTransport.h"
 #include "src/core/kernelAudio.h"
 #include "src/core/kernelMidi.h"
 #include "src/core/midiDispatcher.h"
+#include "src/core/midiLightningEmitter.h"
 #include "src/core/midiMapper.h"
 #include "src/core/midiSynchronizer.h"
 #include "src/core/mixer.h"
 #include "src/core/model/model.h"
+#include "src/core/model/modelView.h"
+#include "src/core/model/types.h"
 #include "src/core/plugins/pluginHost.h"
 #include "src/core/plugins/pluginManager.h"
 #include "src/core/recorder.h"
 #include "src/core/rendering/reactor.h"
+#include "src/core/rendering/renderGate.h"
 #include "src/core/rendering/renderer.h"
 #include "src/core/sequencer.h"
 #include "src/core/waveFactory.h"
@@ -73,6 +76,11 @@ public:
 
 	bool isAudioReady() const;
 
+	model::SwapType pollDocumentChanges();
+	model::SwapType pollAssetsChanges();
+
+	model::ModelView readModel() const;
+
 	/* init
 	Initializes all sub-components. If KernelAudio fails to start, the process
 	interrupts and Giada is put in an invalid state. */
@@ -93,8 +101,8 @@ public:
 	/* suspend, resume
 	Toggles Mixer's rendering operation. */
 
-	void suspend();
-	void resume();
+	bool suspend();
+	bool resume();
 
 #if G_DEBUG_MODE
 	void debug();
@@ -116,34 +124,29 @@ public:
 	std::function<void()>   onMidiSent;
 	std::function<void(ID)> onMidiSentFromChannel;
 
-	/* onModelSwap
-	Callback fired when the model gets swapped. */
-
-	std::function<void(model::SwapType)> onModelSwap;
-
 private:
-	void registerThread(Thread, bool isRealtime) const;
-
-	model::Model           m_model;
-	KernelAudio            m_kernelAudio;
-	KernelMidi             m_kernelMidi;
-	MidiMapper<KernelMidi> m_midiMapper;
-	PluginHost             m_pluginHost;
-	JackTransport          m_jackTransport;
-	MidiSynchronizer       m_midiSynchronizer;
-	Sequencer              m_sequencer;
-	Mixer                  m_mixer;
-	ActionManager          m_actionManager;
-	ChannelManager         m_channelManager;
-	Recorder               m_recorder;
-	PluginManager          m_pluginManager;
-	EventDispatcher        m_eventDispatcher;
-	MidiDispatcher         m_midiDispatcher;
+	model::Model                     m_model;
+	KernelAudio                      m_kernelAudio;
+	KernelMidi                       m_kernelMidi;
+	MidiMapper<KernelMidi>           m_midiMapper;
+	PluginHost                       m_pluginHost;
+	JackTransport                    m_jackTransport;
+	MidiSynchronizer                 m_midiSynchronizer;
+	Sequencer                        m_sequencer;
+	Mixer                            m_mixer;
+	ActionManager                    m_actionManager;
+	ChannelManager                   m_channelManager;
+	Recorder                         m_recorder;
+	PluginManager                    m_pluginManager;
+	MidiLightningEmitter<KernelMidi> m_midiLightningEmitter;
+	EventDispatcher                  m_eventDispatcher;
+	MidiDispatcher                   m_midiDispatcher;
 #ifdef WITH_AUDIO_JACK
 	JackSynchronizer m_jackSynchronizer;
 #endif
-	rendering::Renderer m_renderer;
-	rendering::Reactor  m_reactor;
+	rendering::Renderer   m_renderer;
+	rendering::Reactor    m_reactor;
+	rendering::RenderGate m_renderGate;
 
 	MainApi         m_mainApi;
 	ChannelsApi     m_channelsApi;

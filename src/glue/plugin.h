@@ -30,6 +30,7 @@
 #include "src/core/types.h"
 #include "src/types.h"
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -42,8 +43,14 @@ namespace giada::m
 {
 class Channel;
 class Plugin;
-class PluginParameter;
 } // namespace giada::m
+
+namespace giada::m::model
+{
+class Plugin;
+class PluginParameter;
+class ModelView;
+} // namespace giada::m::model
 
 namespace giada::c::plugin
 {
@@ -53,9 +60,10 @@ struct Program
 	std::string name;
 };
 
-struct Param
+class Param
 {
-	Param(const m::PluginParameter&, ID pluginId, ID channelId);
+public:
+	Param(const m::model::PluginParameter&, ID pluginId, ID channelId);
 
 	std::string getValueAsText() const;
 	std::string getLabel() const;
@@ -67,12 +75,13 @@ struct Param
 	std::string name;
 
 private:
-	const m::PluginParameter& m_parameter;
+	const m::model::PluginParameter& m_parameter;
 };
 
-struct Plugin
+class Plugin
 {
-	Plugin(m::Plugin&, ID channelId);
+public:
+	Plugin(std::shared_ptr<const m::model::Plugin>, ID channelId);
 
 	juce::AudioProcessorEditor* createEditor() const;
 	bool                        hasEditor() const;
@@ -92,20 +101,17 @@ struct Plugin
 	std::vector<Param>   parameters;
 
 private:
-	m::Plugin& m_plugin;
+	std::shared_ptr<const m::model::Plugin> m_plugin;
 };
 
-struct Plugins
+class Plugins
 {
-	Plugins() = default;
-	Plugins(const m::Channel&);
+public:
+	Plugins(const m::model::ModelView&, ID channelId);
 
 	ID                  channelId;
 	std::vector<Plugin> plugins;
 };
-
-/* getPlugins
-Returns ViewModel objects. */
 
 Plugins getPlugins(ID channelId);
 

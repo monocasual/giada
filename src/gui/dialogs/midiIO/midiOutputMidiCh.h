@@ -37,9 +37,9 @@ class geChoice;
 class gdMidiOutputMidiCh : public gdMidiOutputBase
 {
 public:
-	gdMidiOutputMidiCh(ID channelId);
+	gdMidiOutputMidiCh(const c::io::Channel_OutputData&);
 
-	void rebuild() override;
+	void update() override;
 
 private:
 	geCheck*  m_enableOut;

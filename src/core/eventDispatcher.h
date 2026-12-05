@@ -53,23 +53,35 @@ public:
 
 	void start();
 
+	/* stop
+	Stops the internal worker and discards any remaining events. Producers must
+	stop sending events before this is called. */
+
+	void stop();
+
 	/* pumpEvent
 	Inserts a new event in the event queue. Returns false if the queue is full. */
 
 	bool pumpEvent(const Event&);
 
+	/* onPoll
+	Callback fired on each worker cycle. Use this for repeatedly do stuff
+	on a separate thread. */
+
+	std::function<void()> onPoll;
+
 private:
 	void process();
-
-	/* m_worker
-	A separate thread responsible for the event processing. */
-
-	Worker m_worker;
 
 	/* m_eventQueue
 	Collects events coming from the UI or MIDI devices. */
 
 	moodycamel::ConcurrentQueue<Event> m_eventQueue;
+
+	/* m_worker
+	A separate thread responsible for the event processing. */
+
+	Worker m_worker;
 };
 } // namespace giada::m
 

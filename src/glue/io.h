@@ -27,16 +27,23 @@
 #ifndef G_GLUE_IO_H
 #define G_GLUE_IO_H
 
+#include "src/aliases.h"
 #include "src/core/midiEvent.h"
-#include "src/core/model/model.h"
 #include "src/core/types.h"
+#include "src/types.h"
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
 
 /* giada::c::io
-Functions to interact with the MIDI I/O. Only the main thread can use these! */
+Functions to interact with the MIDI I/O. */
 
-namespace giada::m
+namespace giada::m::model
 {
-class Channel;
+class MidiChannel;
+class ModelView;
+struct MidiIn;
 }
 
 namespace giada::c::io
@@ -58,7 +65,7 @@ struct PluginData
 struct Channel_InputData
 {
 	Channel_InputData() = default;
-	Channel_InputData(const m::Channel&);
+	Channel_InputData(const m::model::ModelView&, ID channelId);
 
 	ID          channelId;
 	ChannelType channelType;
@@ -101,7 +108,7 @@ struct Master_InputData
 
 struct MidiChannel_OutputData
 {
-	MidiChannel_OutputData(const m::Channel&);
+	MidiChannel_OutputData(const m::model::MidiChannel&);
 
 	bool enabled;
 	int  filter;
@@ -110,7 +117,7 @@ struct MidiChannel_OutputData
 struct Channel_OutputData
 {
 	Channel_OutputData() = default;
-	Channel_OutputData(const m::Channel&);
+	Channel_OutputData(const m::model::ModelView&, ID channelId);
 
 	ID       channelId;
 	bool     lightningEnabled;
@@ -122,8 +129,11 @@ struct Channel_OutputData
 };
 
 Channel_InputData  channel_getInputData(ID channelId);
+void               channel_updateInputData(Channel_InputData&);
 Channel_OutputData channel_getOutputData(ID channelId);
+void               channel_updateOutputData(Channel_OutputData&);
 Master_InputData   master_getInputData();
+void               master_updateInputData(Master_InputData&);
 
 /* Channel functions. */
 

@@ -68,7 +68,6 @@ struct MidiMap
 	Message              playing;
 	Message              stopping;
 	Message              stopped;
-	Message              playingInaudible;
 };
 
 /* -------------------------------------------------------------------------- */

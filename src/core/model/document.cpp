@@ -28,12 +28,10 @@
 #include "src/core/actions/actionFactory.h"
 #include "src/core/channels/channelFactory.h"
 #include "src/core/conf.h"
-#include "src/core/model/shared.h"
-#include "src/utils/vector.h"
 
 namespace giada::m::model
 {
-void Document::load(const Patch& patch, Shared& shared, float sampleRateRatio)
+void Document::load(const Patch& patch, float sampleRateRatio)
 {
 	tracks = {};
 
@@ -42,21 +40,17 @@ void Document::load(const Patch& patch, Shared& shared, float sampleRateRatio)
 		Track& track = tracks.add(ptrack.width, ptrack.internal);
 		for (const ID channelId : ptrack.channels)
 		{
-			const auto it = u::container::findIf(patch.channels, channelId);
-			assert(it != patch.channels.end());
-			const Patch::Channel& pchannel = *it;
+			const Patch::Channel& pchannel = patch.getChannel(channelId);
 			SceneArray<Sample>    samples;
 			std::transform(pchannel.samples.begin(), pchannel.samples.end(), samples.begin(),
-			    [&shared](const Patch::Sample& ps)
+			    [&patch](const Patch::Sample& ps)
 			{
+				const std::string wavePath = ps.waveId.isValid() ? patch.getWave(ps.waveId).path : "";
 				return Sample{
-				    shared.findWave(ps.waveId), ps.range, ps.shift, ps.pitch, ps.time, ps.playbackMode};
+				    ps.waveId, wavePath, ps.range, ps.shift, ps.pitch, ps.time, ps.playbackMode};
 			});
-			std::vector<Plugin*> plugins       = shared.findPlugins(pchannel.pluginIds);
-			ChannelShared*       channelShared = shared.findChannel(pchannel.id);
-			assert(channelShared != nullptr);
 
-			Channel channel = channelFactory::deserializeChannel(pchannel, *channelShared, sampleRateRatio, samples, plugins);
+			Channel channel = channelFactory::deserializeChannel(pchannel, sampleRateRatio, samples);
 			track.addChannel(std::move(channel));
 		}
 	}
@@ -126,10 +120,15 @@ void Document::store(Patch& patch) const
 	patch.metronome = sequencer.metronome;
 	patch.actions   = actionFactory::serializeActions(actions.getAll());
 
+	/* Store current sample rate in Patch. Needed for adjusting sample range points
+	in case project sample rate != current sample rate when loading a project. */
+
+	patch.samplerate = kernelAudio.samplerate;
+
 	for (const Track& track : tracks.getAll())
 	{
 		patch.tracks.push_back({track.width, track.isInternal(), track.getChannels().getAllIDs()});
-		for (const Channel& c : track.getChannels().getAll())
+		for (const model::Channel& c : track.getChannels().getAll())
 			patch.channels.push_back(channelFactory::serializeChannel(c));
 	}
 }
@@ -184,9 +183,8 @@ void Document::store(Conf& conf) const
 #if G_DEBUG_MODE
 void Document::debug() const
 {
-	mixer.debug();
-	tracks.debug();
 	actions.debug();
+	tracks.debug();
 }
 #endif
 } // namespace giada::m::model
