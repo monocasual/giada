@@ -43,8 +43,8 @@ namespace giada::m::waveFactory
 {
 struct Result
 {
-	int                          status;
-	std::shared_ptr<model::Wave> wave;
+	int                          status = G_RES_ERR;
+	std::shared_ptr<model::Wave> wave   = nullptr;
 };
 
 /* reset
