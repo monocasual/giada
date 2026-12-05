@@ -134,10 +134,10 @@ void Renderer::render(mcl::AudioBuffer& out, const mcl::AudioBuffer& in, model::
 
 	out.clear();
 
-	const model::ModelView    view   = model.readRealtime();
-	const model::Document&    doc    = view.getDocument();
-	const model::Assets&      assets = view.getAssets();
-	const model::Parameters&  params = view.getParameters();
+	const model::ModelView   view   = model.readRealtime();
+	const model::Document&   doc    = view.getDocument();
+	const model::Assets&     assets = view.getAssets();
+	const model::Parameters& params = view.getParameters();
 
 	/* Mixer disabled or Kernel Audio not ready: nothing to do here. */
 
@@ -237,10 +237,11 @@ void Renderer::advanceTracks(
 
 /* -------------------------------------------------------------------------- */
 
-RenderInfo Renderer::advanceChannel(const model::ChannelView& channelView,
-    const Sequencer::EventBuffer&                             events,
-    FrameRange                                                block,
-    Frame                                                     quantizerStep) const
+RenderInfo Renderer::advanceChannel(
+    const model::ChannelView&     channelView,
+    const Sequencer::EventBuffer& events,
+    FrameRange                    block,
+    Frame                         quantizerStep) const
 {
 	const model::Channel& ch = channelView.getChannel();
 
