@@ -39,7 +39,7 @@ namespace giada::m::rendering
 {
 void advanceMidiChannel(
     const model::ChannelView&,
-    const Sequencer::Event&,
+    const Sequencer::EventBuffer&,
     KernelMidi&);
 } // namespace giada::m::rendering
 

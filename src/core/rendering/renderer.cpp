@@ -249,17 +249,12 @@ RenderInfo Renderer::advanceChannel(
 	// if (ch.shared->quantizer)
 	//	ch.shared->quantizer->advance(block, quantizerStep);
 
-	RenderInfo info = {RenderInfo::Mode::NONE};
+	if (ch.type == ChannelType::MIDI)
+		advanceMidiChannel(channelView, events, m_kernelMidi);
+	else if (ch.type == ChannelType::SAMPLE)
+		return advanceSampleChannel(channelView, events);
 
-	for (const Sequencer::Event& e : events)
-	{
-		if (ch.type == ChannelType::MIDI)
-			advanceMidiChannel(channelView, e, m_kernelMidi);
-		else if (ch.type == ChannelType::SAMPLE)
-			info = advanceSampleChannel(channelView, e);
-	}
-
-	return info;
+	return {RenderInfo::Mode::NONE};
 }
 
 /* -------------------------------------------------------------------------- */

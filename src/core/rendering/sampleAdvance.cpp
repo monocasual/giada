@@ -165,13 +165,10 @@ RenderInfo parseAction_(
 		return {RenderInfo::Mode::NONE};
 	}
 }
-} // namespace
 
 /* -------------------------------------------------------------------------- */
-/* -------------------------------------------------------------------------- */
-/* -------------------------------------------------------------------------- */
 
-RenderInfo advanceSampleChannel(
+RenderInfo advanceSampleEvent_(
     const model::ChannelView& channelView,
     const Sequencer::Event&   e)
 {
@@ -198,5 +195,20 @@ RenderInfo advanceSampleChannel(
 	default:
 		return {RenderInfo::Mode::NONE};
 	}
+}
+} // namespace
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+
+RenderInfo advanceSampleChannel(
+    const model::ChannelView&     channelView,
+    const Sequencer::EventBuffer& events)
+{
+	RenderInfo info = {RenderInfo::Mode::NONE};
+	for (const Sequencer::Event& e : events)
+		info = advanceSampleEvent_(channelView, e);
+	return info;
 }
 } // namespace giada::m::rendering

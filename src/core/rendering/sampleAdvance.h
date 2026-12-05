@@ -34,7 +34,7 @@ namespace giada::m::rendering
 {
 RenderInfo advanceSampleChannel(
     const model::ChannelView&,
-    const Sequencer::Event&);
+    const Sequencer::EventBuffer&);
 } // namespace giada::m::rendering
 
 #endif

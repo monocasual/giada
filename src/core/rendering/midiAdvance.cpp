@@ -32,22 +32,25 @@
 namespace giada::m::rendering
 {
 void advanceMidiChannel(const model::ChannelView& channelView,
-    const Sequencer::Event&                       e,
+    const Sequencer::EventBuffer&                 events,
     KernelMidi&                                   kernelMidi)
 {
-	switch (e.type)
+	for (const Sequencer::Event& e : events)
 	{
-	case Sequencer::EventType::FIRST_BEAT:
-		rewindMidiChannel(channelView);
-		break;
+		switch (e.type)
+		{
+		case Sequencer::EventType::FIRST_BEAT:
+			rewindMidiChannel(channelView);
+			break;
 
-	case Sequencer::EventType::ACTIONS:
-		if (channelView.getParameters().isPlaying())
-			sendMidiFromAction(channelView, e.scene, e.action, e.delta, kernelMidi);
-		break;
+		case Sequencer::EventType::ACTIONS:
+			if (channelView.getParameters().isPlaying())
+				sendMidiFromAction(channelView, e.scene, e.action, e.delta, kernelMidi);
+			break;
 
-	default:
-		break;
+		default:
+			break;
+		}
 	}
 }
 } // namespace giada::m::rendering
