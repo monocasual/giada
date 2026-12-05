@@ -97,6 +97,7 @@ public:
 		void                        pushMidiEvent(MidiEvent e) const;
 		const juce::MidiBuffer&     prepareMidiBuffer() const;
 		const mcl::AudioBuffer&     getAudioBuffer() const;
+		Quantizer&                  getQuantizer() const;
 		rendering::RenderInfo::Mode getPendingRenderMode() const;
 		void                        setPendingRenderMode(rendering::RenderInfo::Mode) const;
 		void                        setAudioBufferSize(int) const;
@@ -161,6 +162,9 @@ public:
 		mutable mcl::AudioBuffer m_audioBuffer;
 		mutable juce::MidiBuffer m_midiBuffer;
 		mutable MidiQueue        m_midiQueue{/*size=*/32, 0, /*num_threads=*/8}; // TODO - maximum 8 MIDI threads for now
+
+		/* m_quantizer
+		Optional quantizer for sample-based channels. */
 
 		mutable std::optional<Quantizer> m_quantizer;
 

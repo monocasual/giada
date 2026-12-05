@@ -73,6 +73,16 @@ RenderInfo findRenderInfo_(const RenderCommands& commands, ID channelId)
 
 /* -------------------------------------------------------------------------- */
 
+void clearQuantizers_(const model::ModelView& view)
+{
+	for (const model::Track& track : view.getDocument().tracks.getAll())
+		for (const model::Channel& channel : track.getChannels().getAll())
+			if (channel.type == ChannelType::SAMPLE)
+				view.makeChannelView(channel).getRendering().getQuantizer().clear();
+}
+
+/* -------------------------------------------------------------------------- */
+
 juce::AudioPlayHead::PositionInfo makePluginPositionInfo_(
     const model::Sequencer& sequencer,
     Frame                   blockStart,
@@ -161,17 +171,19 @@ void Renderer::render(mcl::AudioBuffer& out, const mcl::AudioBuffer& in, model::
 
 	if (doc.sequencer.isRunning())
 	{
-		const int        quantizerStep = m_sequencer.getQuantizerStep();            // TODO pass this to m_sequencer.advance - or better, Advancer class
-		const FrameRange renderRange   = {currentFrame, currentFrame + bufferSize}; // TODO pass this to m_sequencer.advance - or better, Advancer class
+		const FrameRange renderRange = {currentFrame, currentFrame + bufferSize};
 
 		const Sequencer::EventBuffer& events = m_sequencer.advance(doc.sequencer, params.sequencer, doc.actions, bufferSize);
-		advanceTracks(events, view, renderRange, quantizerStep, m_renderCommands);
+		advanceTracks(events, view, renderRange, m_renderCommands);
 
 		if (doc.sequencer.metronome)
 			m_sequencer.render(out);
 	}
 	else
+	{
 		m_renderCommands.clear(); // Don't reuse stale commands from the previous block
+		clearQuantizers_(view);
+	}
 
 	/* Then render Mixer, channels and finalize output. */
 
@@ -218,7 +230,6 @@ void Renderer::advanceTracks(
     const Sequencer::EventBuffer& events,
     const model::ModelView&       view,
     FrameRange                    block,
-    Frame                         quantizerStep,
     RenderCommands&               renderCommands) const
 {
 	renderCommands.clear(); // Keeps the capacity, no reallocation
@@ -230,7 +241,9 @@ void Renderer::advanceTracks(
 			if (c.isInternal())
 				continue;
 			const model::ChannelView channelView = view.makeChannelView(c);
-			renderCommands.push_back({c.id, advanceChannel(channelView, events, block, quantizerStep)});
+			const auto&              sequencer   = view.getDocument().sequencer;
+			const int                sampleRate  = view.getDocument().kernelAudio.samplerate;
+			renderCommands.push_back({c.id, advanceChannel(channelView, events, block, sequencer, sampleRate)});
 		}
 	}
 }
@@ -241,18 +254,15 @@ RenderInfo Renderer::advanceChannel(
     const model::ChannelView&     channelView,
     const Sequencer::EventBuffer& events,
     FrameRange                    block,
-    Frame                         quantizerStep) const
+    const model::Sequencer&       sequencer,
+    int                           sampleRate) const
 {
 	const model::Channel& ch = channelView.getChannel();
-
-	// TODO
-	// if (ch.shared->quantizer)
-	//	ch.shared->quantizer->advance(block, quantizerStep);
 
 	if (ch.type == ChannelType::MIDI)
 		advanceMidiChannel(channelView, events, m_kernelMidi);
 	else if (ch.type == ChannelType::SAMPLE)
-		return advanceSampleChannel(channelView, events);
+		return advanceSampleChannel(channelView, events, block, sequencer, sampleRate);
 
 	return {RenderInfo::Mode::NONE};
 }

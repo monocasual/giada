@@ -26,6 +26,8 @@
 
 #include "src/core/rendering/sampleAdvance.h"
 #include "src/core/rendering/sampleReactions.h"
+#include <cassert>
+#include <optional>
 
 namespace giada::m::rendering
 {
@@ -196,6 +198,48 @@ RenderInfo advanceSampleEvent_(
 		return {RenderInfo::Mode::NONE};
 	}
 }
+
+/* -------------------------------------------------------------------------- */
+
+std::optional<RenderInfo> advanceQuantizer_(
+    const model::ChannelView& channelView,
+    FrameRange                block,
+    const model::Sequencer&   sequencer,
+    int                       sampleRate)
+{
+	/* If the quantizer is disabled, clear its pending actions. */
+
+	auto& quantizer = channelView.getRendering().getQuantizer();
+	if (sequencer.quantize == 0)
+	{
+		quantizer.clear();
+		return {};
+	}
+
+	/* Fetch the quantized action. If it falls in the current block, process it. */
+
+	const auto action = quantizer.advance(block, sequencer.getTicksInLoop(),
+	    sampleRate, sequencer.getBpm(), sequencer.quantize);
+
+	if (action)
+	{
+		switch (action->type)
+		{
+		case Quantizer::ActionType::SAMPLE_START:
+			channelView.getParameters().setVolumeInternal(action->velocity);
+			return play_(channelView, action->offset);
+
+		case Quantizer::ActionType::SAMPLE_RETRIGGER:
+			return rewind_(action->offset);
+
+		case Quantizer::ActionType::SEQUENCER_REWIND:
+			assert(false && "Unexpected sequencer action in sample channel");
+			break;
+		}
+	}
+
+	return {};
+}
 } // namespace
 
 /* -------------------------------------------------------------------------- */
@@ -204,11 +248,22 @@ RenderInfo advanceSampleEvent_(
 
 RenderInfo advanceSampleChannel(
     const model::ChannelView&     channelView,
-    const Sequencer::EventBuffer& events)
+    const Sequencer::EventBuffer& events,
+    FrameRange                    block,
+    const model::Sequencer&       sequencer,
+    int                           sampleRate)
 {
 	RenderInfo info = {RenderInfo::Mode::NONE};
 	for (const Sequencer::Event& e : events)
 		info = advanceSampleEvent_(channelView, e);
+
+	/* A quantized action overrides the RenderInfo from sequencer events.
+	For now, we accept that a sequencer command may be lost: live input and
+	recorded actions on the same channel are unlikely to overlap. */
+
+	if (const auto quantized = advanceQuantizer_(channelView, block, sequencer, sampleRate))
+		info = *quantized;
+
 	return info;
 }
 } // namespace giada::m::rendering

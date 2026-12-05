@@ -32,11 +32,6 @@ namespace giada::m::rendering
 {
 namespace
 {
-constexpr int Q_ACTION_PLAY   = 0;
-constexpr int Q_ACTION_REWIND = 10000; // Avoid clash with Q_ACTION_PLAY + channelId
-
-/* -------------------------------------------------------------------------- */
-
 void record_(ID channelId, Scene scene, int note, Tick currentTickQuantized, ActionManager& actionRecorder)
 {
 	actionRecorder.liveRec(channelId, scene, MidiEvent::makeFrom3Bytes(note, 0, 0), currentTickQuantized);
@@ -80,25 +75,24 @@ void stopReadActions_(const model::Channel::Parameters& params, ChannelStatus cu
 /* -------------------------------------------------------------------------- */
 
 ChannelStatus pressWhileOff_(
-    const model::Channel::Parameters& params,
-    float                             velocity,
-    bool                              canQuantize,
-    bool                              velocityAsVol)
+    const model::ChannelView& channelView,
+    float                     velocity,
+    bool                      canQuantize,
+    bool                      velocityAsVol)
 {
+	const float volume = velocityAsVol ? velocity : 1.0f;
+	if (canQuantize)
+	{
+		channelView.getRendering().getQuantizer().enqueue({Quantizer::ActionType::SAMPLE_START, volume});
+		return ChannelStatus::OFF;
+	}
+
 	/* Reset internal volume to default (1.0) if no velocity as volume. This is
 	important in case the channel has actions and some of them have velocity
 	less than 1.0: without reset you would play the channel with that velocity
 	value. */
 
-	params.setVolumeInternal(velocityAsVol ? velocity : 1.0f);
-
-	// if (canQuantize)
-	//{
-	//  TODO
-	//  shared.quantizer->trigger(Q_ACTION_PLAY + channelId.getValue());
-	//  return ChannelStatus::OFF;
-	//}
-	// else
+	channelView.getParameters().setVolumeInternal(volume);
 	return ChannelStatus::PLAY;
 }
 
@@ -112,11 +106,10 @@ ChannelStatus pressWhilePlay_(
 	switch (mode)
 	{
 	case SamplePlayerMode::SINGLE_RETRIG:
-		// TODO
-		// if (canQuantize)
-		//	shared.quantizer->trigger(Q_ACTION_REWIND + channelId.getValue());
-		// else
-		rewindSampleChannel(channelView, /*localFrame=*/0);
+		if (canQuantize)
+			channelView.getRendering().getQuantizer().enqueue({Quantizer::ActionType::SAMPLE_RETRIGGER});
+		else
+			rewindSampleChannel(channelView, /*localFrame=*/0);
 		return ChannelStatus::PLAY;
 
 	case SamplePlayerMode::SINGLE_ENDLESS:
@@ -246,7 +239,7 @@ void pressSampleChannel(
 		if (isLoop)
 			playStatus = ChannelStatus::WAIT;
 		else
-			playStatus = pressWhileOff_(params, velocity, canQuantize, velocityAsVol);
+			playStatus = pressWhileOff_(channelView, velocity, canQuantize, velocityAsVol);
 		break;
 
 	case ChannelStatus::PLAY:

@@ -125,6 +125,14 @@ const mcl::AudioBuffer& Channel::Rendering::getAudioBuffer() const { return m_au
 
 /* -------------------------------------------------------------------------- */
 
+Quantizer& Channel::Rendering::getQuantizer() const
+{
+	assert(m_quantizer);
+	return *m_quantizer;
+}
+
+/* -------------------------------------------------------------------------- */
+
 rendering::RenderInfo::Mode Channel::Rendering::getPendingRenderMode() const
 {
 	return m_pendingRenderMode.exchange(rendering::RenderInfo::Mode::NONE);

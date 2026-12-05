@@ -80,14 +80,14 @@ private:
 	    const Sequencer::EventBuffer&,
 	    const model::ModelView&,
 	    FrameRange range,
-	    Frame      quantizerStep,
 	    RenderCommands&) const;
 
 	RenderInfo advanceChannel(
 	    const model::ChannelView&,
 	    const Sequencer::EventBuffer&,
 	    FrameRange,
-	    Frame quantizerStep) const;
+	    const model::Sequencer&,
+	    int sampleRate) const;
 
 	void renderTracks(
 	    const model::ModelView&,
