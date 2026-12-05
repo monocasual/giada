@@ -27,49 +27,58 @@
 #ifndef G_QUANTIZER_H
 #define G_QUANTIZER_H
 
-#include "src/core/weakAtomic.h"
-#include "src/deps/geompp/src/range.hpp"
+#include "src/deps/concurrentqueue/concurrentqueue.h"
 #include "src/types.h"
-#include <functional>
-#include <map>
+#include <optional>
 
 namespace giada::m
 {
+/* Quantizer
+Aligns actions to the sequencer grid. */
+
 class Quantizer
 {
 public:
-	/* schedule
-	Schedules a function in slot 'id' to be called at the right time. The
-	function has a 'delta' parameter for the buffer offset. */
+	enum class ActionType
+	{
+		SAMPLE_START = 1, // Start a sample
+		SAMPLE_RETRIGGER, // Restart a playing sample
+		SEQUENCER_REWIND  // Rewind the sequencer
+	};
 
-	void schedule(int id, std::function<void(Frame)>);
+	struct Action
+	{
+		ActionType type;
+		float      velocity = 1.0f;
+		Frame      offset   = 0;
+	};
 
-	/* trigger
-	Triggers the function in slot 'id'. Might start right away, or at the end
-	of the quantization step. */
+	/* enqueue
+	Adds an action to the queue. Logs an error if it cannot be added. */
 
-	void trigger(int id);
+	void enqueue(Action);
 
 	/* advance
-	Computes the internal state. Wants a range of frames [currentFrame,
-	currentFrame + bufferSize) and a quantization step. Call this function
-	on each block. */
+	Keeps the first queued action pending and discards subsequent actions.
+	block starts at the sequencer frame and spans the current audio buffer;
+	loopLength is in ticks. Value selects the grid: 0 is disabled, 1-4 are beat
+	divisors, 5 selects 1/6 and 6 selects 1/8. Returns the action when its grid
+	line is in the block, otherwise returns an empty optional. */
 
-	void advance(FrameRange block, Frame quantizerStep) const;
+	std::optional<Action> advance(FrameRange block, Tick loopLength, int sampleRate, float bpm, int value);
 
 	/* clear
-	Disables quantized operations in progress, if any. */
+	Discards the pending action and empties the queue. Call from the audio thread. */
 
 	void clear();
 
-	/* hasBeenTriggered
-	True if a quantizer function has been triggered(). */
-
-	bool hasBeenTriggered() const;
-
 private:
-	std::map<int, std::function<void(Frame)>> m_callbacks;
-	mutable WeakAtomic<int>                   m_performId = -1;
+	static constexpr int QUEUE_MIN_CAPACITY     = 32;
+	static constexpr int MAX_EXPLICIT_PRODUCERS = 0;
+	static constexpr int MAX_IMPLICIT_PRODUCERS = 2;
+
+	moodycamel::ConcurrentQueue<Action> m_queue{QUEUE_MIN_CAPACITY, MAX_EXPLICIT_PRODUCERS, MAX_IMPLICIT_PRODUCERS};
+	std::optional<Action>               m_pending;
 };
 } // namespace giada::m
 

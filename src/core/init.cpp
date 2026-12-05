@@ -45,6 +45,7 @@
 #include "tests/midiLightningEmitter.cpp"
 #include "tests/model.cpp"
 #include "tests/patch.cpp"
+#include "tests/quantizer.cpp"
 #include "tests/sampleRendering.cpp"
 #include "tests/version.cpp"
 #include "tests/waveFactory.cpp"
