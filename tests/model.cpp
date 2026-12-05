@@ -1,4 +1,5 @@
 #include "src/core/model/model.h"
+#include "src/core/rendering/sampleAdvance.h"
 #include "src/core/rendering/sampleReactions.h"
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
@@ -138,7 +139,7 @@ TEST_CASE("Model", "[model]")
 	}
 }
 
-TEST_CASE("Sample press applies velocity as volume", "[sampleReactions]")
+TEST_CASE("Sample press handles playback and quantization", "[sampleReactions]")
 {
 	using namespace giada;
 	using namespace giada::m;
@@ -167,5 +168,127 @@ TEST_CASE("Sample press applies velocity as volume", "[sampleReactions]")
 		    0.5f, false, false, false);
 		REQUIRE(params.getVolumeInternal() == 1.0f);
 		REQUIRE(params.getPlayStatus() == ChannelStatus::PLAY);
+	}
+
+	SECTION("quantized start defers state and keeps the first velocity")
+	{
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.5f, true, false, true);
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.9f, true, false, true);
+		REQUIRE(params.getPlayStatus() == ChannelStatus::OFF);
+		REQUIRE(params.getVolumeInternal() == 0.25f);
+
+		const auto action = channelView.getRendering().getQuantizer().advance(
+		    {900, 1100}, Tick{3840}, 1000, 60.0f, 1);
+		REQUIRE(action);
+		CHECK(action->type == Quantizer::ActionType::SAMPLE_START);
+		CHECK(action->velocity == 0.5f);
+	}
+
+	SECTION("quantized start uses default volume when velocity is disabled")
+	{
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.5f, true, false, false);
+		const auto action = channelView.getRendering().getQuantizer().advance(
+		    {900, 1100}, Tick{3840}, 1000, 60.0f, 1);
+		REQUIRE(action);
+		CHECK(action->velocity == 1.0f);
+		CHECK(params.getVolumeInternal() == 0.25f);
+	}
+
+	SECTION("quantized retrigger defers rewind")
+	{
+		params.setPlayStatus(ChannelStatus::PLAY);
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_RETRIG,
+		    0.5f, true, false, true);
+		REQUIRE(params.getPlayStatus() == ChannelStatus::PLAY);
+		REQUIRE(channelView.getRendering().getPendingRenderMode() == rendering::RenderInfo::Mode::NONE);
+		const auto action = channelView.getRendering().getQuantizer().advance(
+		    {900, 1100}, Tick{3840}, 1000, 60.0f, 1);
+		REQUIRE(action);
+		CHECK(action->type == Quantizer::ActionType::SAMPLE_RETRIGGER);
+	}
+
+	SECTION("unquantized retrigger rewinds immediately")
+	{
+		params.setPlayStatus(ChannelStatus::PLAY);
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_RETRIG,
+		    0.5f, false, false, true);
+		REQUIRE(channelView.getRendering().getPendingRenderMode() == rendering::RenderInfo::Mode::REWIND);
+		CHECK_FALSE(channelView.getRendering().getQuantizer().advance(
+		    {900, 1100}, Tick{3840}, 1000, 60.0f, 1));
+	}
+
+	SECTION("loop starts retain their existing waiting behavior")
+	{
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.5f, true, true, true);
+		REQUIRE(params.getPlayStatus() == ChannelStatus::WAIT);
+		CHECK_FALSE(channelView.getRendering().getQuantizer().advance(
+		    {900, 1100}, Tick{3840}, 1000, 60.0f, 1));
+	}
+
+	SECTION("advance starts the quantized sample at the grid offset")
+	{
+		model::Sequencer sequencer;
+		sequencer.setBpm(60.0f);
+		sequencer.quantize = 1;
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.5f, true, false, true);
+		const Sequencer::EventBuffer events;
+		const auto beforeGrid = rendering::advanceSampleChannel(
+		    channelView, events, {200, 900}, sequencer, 1000);
+		REQUIRE(beforeGrid.mode == rendering::RenderInfo::Mode::NONE);
+		REQUIRE(params.getPlayStatus() == ChannelStatus::OFF);
+		REQUIRE(params.getVolumeInternal() == 0.25f);
+
+		const auto onGrid = rendering::advanceSampleChannel(
+		    channelView, events, {900, 1100}, sequencer, 1000);
+		CHECK(onGrid.mode == rendering::RenderInfo::Mode::NORMAL);
+		CHECK(onGrid.offset == 100);
+		CHECK(params.getPlayStatus() == ChannelStatus::PLAY);
+		CHECK(params.getVolumeInternal() == 0.5f);
+	}
+
+	SECTION("advance retriggers the quantized sample at the grid offset")
+	{
+		model::Sequencer sequencer;
+		sequencer.setBpm(60.0f);
+		sequencer.quantize = 1;
+		params.setPlayStatus(ChannelStatus::PLAY);
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_RETRIG,
+		    0.5f, true, false, true);
+		const Sequencer::EventBuffer events;
+		const auto info = rendering::advanceSampleChannel(
+		    channelView, events, {900, 1100}, sequencer, 1000);
+		CHECK(info.mode == rendering::RenderInfo::Mode::REWIND);
+		CHECK(info.offset == 100);
+		CHECK(params.getPlayStatus() == ChannelStatus::PLAY);
+		CHECK(params.getVolumeInternal() == 0.25f);
+	}
+
+	SECTION("disabling quantization clears pending and queued sample actions")
+	{
+		model::Sequencer sequencer;
+		sequencer.setBpm(60.0f);
+		sequencer.quantize = 1;
+		const Sequencer::EventBuffer events;
+
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.5f, true, false, true);
+		const auto beforeGrid = rendering::advanceSampleChannel(
+		    channelView, events, {200, 300}, sequencer, 1000);
+		REQUIRE(beforeGrid.mode == rendering::RenderInfo::Mode::NONE);
+		rendering::pressSampleChannel(channelView, SamplePlayerMode::SINGLE_BASIC,
+		    0.9f, true, false, true);
+
+		sequencer.quantize = 0;
+		rendering::advanceSampleChannel(channelView, events, {300, 400}, sequencer, 1000);
+		sequencer.quantize = 1;
+		const auto onGrid = rendering::advanceSampleChannel(
+		    channelView, events, {900, 1100}, sequencer, 1000);
+		CHECK(onGrid.mode == rendering::RenderInfo::Mode::NONE);
+		CHECK(params.getPlayStatus() == ChannelStatus::OFF);
 	}
 }
