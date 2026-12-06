@@ -101,7 +101,7 @@ void copyChannelToScene_(model::Channel& ch, model::Assets& assets,
 	ch.sampleChannel->loadSample(sample, dstScene);
 	ch.setName(ch.getName(srcScene), dstScene);
 
-	assets.waves.set(wave->id, std::move(wave));
+	assets.waves.set(wave->id, wave);
 }
 } // namespace
 
