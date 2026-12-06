@@ -9,6 +9,9 @@ jobs:
   linux:
     name: Linux CI
     runs-on: ubuntu-24.04
+    env:
+      CC: gcc-14
+      CXX: g++-14
     timeout-minutes: 60
     steps:
       - name: Download repository
