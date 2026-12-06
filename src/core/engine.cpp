@@ -270,7 +270,8 @@ void Engine::init(const Conf& conf)
 	m_model.load(conf);
 	m_model.flush();
 
-	const model::Document& document = m_model.read().getDocument();
+	const model::ModelView& modelView = m_model.read();
+	const model::Document& document  = modelView.getDocument();
 
 	m_kernelAudio.init();
 
