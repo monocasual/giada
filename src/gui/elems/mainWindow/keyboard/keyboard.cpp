@@ -267,8 +267,8 @@ void geKeyboard::refresh()
 {
 	if (m_channelDragger.isDragging())
 		return;
-	for (geTrack* c : m_tracks)
-		c->refresh();
+	for (geTrack* track : m_tracks)
+		track->refresh();
 }
 
 /* -------------------------------------------------------------------------- */
