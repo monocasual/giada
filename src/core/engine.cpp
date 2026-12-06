@@ -355,6 +355,7 @@ bool Engine::suspend()
 	}
 
 	m_mixer.disable();
+	m_eventDispatcher.stop();
 	return true;
 }
 
@@ -370,6 +371,7 @@ bool Engine::resume()
 	}
 
 	m_renderGate.resume(); // Allow rendering once the stream is running
+	m_eventDispatcher.start();
 	return true;
 }
 
