@@ -414,15 +414,8 @@ bool Channel::canSendMidi() const
 
 /* -------------------------------------------------------------------------- */
 
-void Channel::setMute(bool v)
-{
-	m_mute = v;
-}
-
-void Channel::setSolo(bool v)
-{
-	m_solo = v;
-}
+void Channel::setMute(bool v){	m_mute = v;}
+void Channel::setSolo(bool v){	m_solo = v;}
 
 /* -------------------------------------------------------------------------- */
 
