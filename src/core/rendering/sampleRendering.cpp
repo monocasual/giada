@@ -87,6 +87,9 @@ ReadResult readCopy_(
 	Frame                            used      = rendering.getAudioBuffer().countFrames() - offset;
 	if (used > sample.range.getB() - start)
 		used = sample.range.getB() - start;
+	/* AudioBuffer treats zero frames as "copy all". Return before an empty range reaches it. */
+	if (used <= 0)
+		return {0, 0, true};
 
 	rendering.copyToAudioBufferFrom(wave.getBuffer(), used, start, offset);
 
