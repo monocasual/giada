@@ -45,7 +45,6 @@ geChannelButton::geChannelButton(const c::channel::Channel& c)
 
 void geChannelButton::refresh()
 {
-#if 0
 	switch (m_channel.getPlayStatus())
 	{
 	case ChannelStatus::OFF:
@@ -69,7 +68,6 @@ void geChannelButton::refresh()
 	default:
 		break;
 	}
-#endif
 }
 
 /* -------------------------------------------------------------------------- */
