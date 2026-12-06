@@ -317,10 +317,18 @@ void geSampleChannel::refresh()
 			arm->activate();
 	}
 #endif
+}
+
+/* -------------------------------------------------------------------------- */
+
+void geSampleChannel::update()
+{
+	geChannel::update();
+
 	if (m_channel.hasActions)
 	{
 		readActionsBtn->activate();
-		// readActionsBtn->setValue(m_channel_DEPR_.getReadActions());
+		readActionsBtn->setValue(m_channel.getReadActions());
 	}
 	else
 		readActionsBtn->deactivate();

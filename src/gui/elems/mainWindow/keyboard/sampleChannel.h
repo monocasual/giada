@@ -43,6 +43,7 @@ public:
 	void draw() override;
 
 	void refresh() override;
+	void update() override;
 
 	geSampleChannelMode* modeBox;
 	geImageButton*       readActionsBtn;

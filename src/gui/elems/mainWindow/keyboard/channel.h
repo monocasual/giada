@@ -57,7 +57,7 @@ public:
 	/* update
 	Update widgets state, without hard rebuild. */
 
-	void update();
+	virtual void update();
 
 	/* getTrackIndex
 	Returns the index of the track this channel resides in. */
