@@ -105,6 +105,7 @@ public:
 	ChannelStatus getPlayStatus() const;
 	ChannelStatus getRecStatus() const;
 	bool          getReadActions() const;
+	bool          isActive() const;
 
 	ID              id;
 	std::size_t     trackIndex;
@@ -119,7 +120,6 @@ public:
 	bool            mute;
 	bool            solo;
 	bool            armed;
-	bool            active;
 	bool            hasActions;
 	bool            sendToMaster;
 	std::size_t     extraOutputsCount;

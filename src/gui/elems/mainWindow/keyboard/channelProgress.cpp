@@ -53,7 +53,7 @@ void geChannelProgress::draw()
 
 	drawRectf(bounds, G_COLOR_GREY_2); // reset background
 
-	if (m_channel.active)
+	if (m_channel.isActive())
 	{
 		drawRectf(bounds.withW(pos), G_COLOR_LIGHT_1);
 		drawRect(bounds, G_COLOR_LIGHT_1);

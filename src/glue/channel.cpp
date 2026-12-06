@@ -188,7 +188,6 @@ void Channel::update(const m::model::Channel& c, Scene scene)
 	mute              = c.isMuted();
 	solo              = c.isSoloed();
 	armed             = c.armed;
-	active            = m_params->isActive();
 	hasActions        = g_engine->getChannelsApi().hasActions(c.id);
 	sendToMaster      = c.sendToMaster;
 	extraOutputsCount = c.extraOutputs.size();
@@ -214,6 +213,11 @@ ChannelStatus Channel::getRecStatus() const
 bool Channel::getReadActions() const
 {
 	return m_params ? m_params->getReadActions() : false;
+}
+
+bool Channel::isActive() const
+{
+	return m_params ? m_params->isActive() : false;
 }
 
 /* -------------------------------------------------------------------------- */
