@@ -60,12 +60,12 @@ geSampleChannelButton::geSampleChannelButton(const c::channel::Channel& c)
 void geSampleChannelButton::refresh()
 {
 	geChannelButton::refresh();
-#if 0
-	if (m_channel.isRecordingInput() && m_channel.isArmed())
+
+	if (m_channel.isRecordingInput && m_channel.armed)
 		setInputRecordState();
-	else if (m_channel.isRecordingActions() && m_channel.sample->waveId.isValid() && !m_channel.sample->isLoop)
+	else if (m_channel.isRecordingActions && m_channel.sampleChannel->waveId.isValid() && !m_channel.sampleChannel->isLoop)
 		setActionRecordState();
-#endif
+
 	redraw();
 }
 

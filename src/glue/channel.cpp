@@ -71,13 +71,14 @@ Channel makeChannel_(
     ID                                                   channelId,
     std::shared_ptr<const m::model::Channel::Parameters> params,
     const m::model::Track&                               track,
+    const m::model::Mixer&                               mixer,
     Scene                                                scene)
 {
 	const std::size_t channelIndex = track.getChannelIndex(channelId);
 	const std::size_t trackIndex   = track.getIndex();
 	const auto        channel      = track.findChannel(channelId);
 	assert(channel != nullptr);
-	return Channel(*channel, params, scene, trackIndex, channelIndex);
+	return Channel(*channel, mixer, params, scene, trackIndex, channelIndex);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -85,12 +86,13 @@ Channel makeChannel_(
 Track makeTrack_(
     const m::model::Track&  modelTrack,
     const m::model::Assets& assets,
+    const m::model::Mixer&  mixer,
     Scene                   scene)
 {
 	Track track{modelTrack.getIndex(), modelTrack.width, {}};
 
 	for (const m::model::Channel& channel : modelTrack.getChannels().getAll())
-		track.channels.push_back(makeChannel_(channel.id, assets.channelsParameters.find(channel.id), modelTrack, scene));
+		track.channels.push_back(makeChannel_(channel.id, assets.channelsParameters.find(channel.id), modelTrack, mixer, scene));
 
 	return track;
 }
@@ -152,6 +154,7 @@ void MidiChannel::update(const m::model::Channel& c)
 
 Channel::Channel(
     const m::model::Channel&                             c,
+    const m::model::Mixer&                               mixer,
     std::shared_ptr<const m::model::Channel::Parameters> params,
     Scene                                                scene,
     std::size_t                                          trackIndex,
@@ -167,30 +170,32 @@ Channel::Channel(
 	else if (type == ChannelType::MIDI)
 		midiChannel.emplace(c);
 
-	update(c, scene);
+	update(c, mixer, scene);
 }
 
 /* -------------------------------------------------------------------------- */
 
-void Channel::update(const m::model::Channel& c, Scene scene)
+void Channel::update(const m::model::Channel& c, const m::model::Mixer& mixer, Scene scene)
 {
 	/* Make sure we are updating the right channel: same Id and type. */
 
 	assert(id == c.id);
 	assert(type == c.type);
 
-	plugins           = c.plugins;
-	height            = c.height;
-	name              = c.getName(scene);
-	volume            = c.volume;
-	pan               = c.pan.asFloat();
-	key               = c.key;
-	mute              = c.isMuted();
-	solo              = c.isSoloed();
-	armed             = c.armed;
-	hasActions        = g_engine->getChannelsApi().hasActions(c.id);
-	sendToMaster      = c.sendToMaster;
-	extraOutputsCount = c.extraOutputs.size();
+	plugins            = c.plugins;
+	height             = c.height;
+	name               = c.getName(scene);
+	volume             = c.volume;
+	pan                = c.pan.asFloat();
+	key                = c.key;
+	mute               = c.isMuted();
+	solo               = c.isSoloed();
+	armed              = c.armed;
+	isRecordingInput   = mixer.isRecordingInput;
+	isRecordingActions = mixer.isRecordingActions;
+	hasActions         = g_engine->getChannelsApi().hasActions(c.id);
+	sendToMaster       = c.sendToMaster;
+	extraOutputsCount  = c.extraOutputs.size();
 
 	if (sampleChannel)
 		sampleChannel->update(c, scene);
@@ -224,7 +229,7 @@ bool Channel::isActive() const
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-void Track::update(const m::model::Track& track, Scene scene)
+void Track::update(const m::model::Track& track, const m::model::Mixer& mixer, Scene scene)
 {
 	assert(index == track.getIndex());
 
@@ -233,7 +238,7 @@ void Track::update(const m::model::Track& track, Scene scene)
 
 	width = track.width;
 	for (std::size_t i = 0; i < channels.size(); ++i)
-		channels[i].update(modelChannels[i], scene);
+		channels[i].update(modelChannels[i], mixer, scene);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -278,7 +283,7 @@ std::vector<Track> getTracks(
 	std::vector<Track> out;
 	for (const m::model::Track& modelTrack : doc.tracks.getAll())
 		if (!modelTrack.isInternal())
-			out.push_back(makeTrack_(modelTrack, assets, scene));
+			out.push_back(makeTrack_(modelTrack, assets, doc.mixer, scene));
 	return out;
 }
 

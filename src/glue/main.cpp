@@ -133,7 +133,7 @@ void Main::update(const m::model::ModelView& view)
 	sequencer.update(view);
 
 	for (channel::Track& track : tracks)
-		track.update(view.getDocument().tracks.get(track.index), scene);
+		track.update(view.getDocument().tracks.get(track.index), view.getDocument().mixer, scene);
 }
 
 /* -------------------------------------------------------------------------- */

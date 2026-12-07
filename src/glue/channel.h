@@ -47,6 +47,7 @@ class MidiEvent;
 
 namespace giada::m::model
 {
+class Mixer;
 class Track;
 struct Document;
 struct Parameters;
@@ -95,12 +96,13 @@ class Channel
 public:
 	Channel(
 	    const m::model::Channel&,
+	    const m::model::Mixer&,
 	    std::shared_ptr<const m::model::Channel::Parameters>,
 	    Scene,
 	    std::size_t trackIndex,
 	    std::size_t channelIndex);
 
-	void update(const m::model::Channel&, Scene);
+	void update(const m::model::Channel&, const m::model::Mixer&, Scene);
 
 	ChannelStatus getPlayStatus() const;
 	ChannelStatus getRecStatus() const;
@@ -120,6 +122,8 @@ public:
 	bool            mute;
 	bool            solo;
 	bool            armed;
+	bool            isRecordingInput;
+	bool            isRecordingActions;
 	bool            hasActions;
 	bool            sendToMaster;
 	std::size_t     extraOutputsCount;
@@ -134,7 +138,7 @@ private:
 class Track
 {
 public:
-	void update(const m::model::Track&, Scene);
+	void update(const m::model::Track&, const m::model::Mixer&, Scene);
 
 	std::size_t          index;
 	int                  width;
