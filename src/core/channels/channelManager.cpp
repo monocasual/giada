@@ -45,13 +45,19 @@ namespace giada::m
 {
 namespace
 {
-void loadSampleChannel_(model::Channel& ch, model::Wave* w, const std::string& wavePath, Scene scene)
+Sample makeSample_(const model::Wave& wave, const std::string& wavePath)
 {
-	const ID         waveId    = w != nullptr ? w->id : ID{};
-	const auto       waveName  = w != nullptr ? utils::fs::stripExt(utils::fs::basename(wavePath)) : "";
-	const FrameRange waveRange = w != nullptr ? FrameRange{0, w->getBuffer().countFrames()} : FrameRange{};
-	ch.loadSample({waveId, wavePath, waveRange}, scene);
-	ch.setName(waveName, scene);
+	return {wave.id, wavePath, FrameRange{0, wave.getBuffer().countFrames()}};
+}
+
+/* -------------------------------------------------------------------------- */
+
+void loadSampleChannel_(model::Channel& ch, const model::Channel::Parameters& params,
+    const Sample& sample, Scene scene)
+{
+	ch.loadSample(sample, scene);
+	params.setTracker(0);
+	params.setPlayStatus(ch.sampleChannel->hasWaves() ? ChannelStatus::OFF : ChannelStatus::EMPTY);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -60,6 +66,7 @@ void freeSampleChannel_(model::Channel& ch, model::Assets& assets, Scene sceneTo
 {
 	assert(ch.sampleChannel);
 
+	const auto      params = assets.channelsParameters.get(ch.id);
 	std::vector<ID> wavesToRemove;
 	for (const std::size_t sceneIndex : utils::container::range(G_MAX_NUM_SCENES))
 	{
@@ -69,7 +76,8 @@ void freeSampleChannel_(model::Channel& ch, model::Assets& assets, Scene sceneTo
 		if (!waveId.isValid())
 			continue;
 		wavesToRemove.push_back(waveId);
-		loadSampleChannel_(ch, nullptr, "", Scene{sceneIndex});
+		loadSampleChannel_(ch, *params, {}, Scene{sceneIndex});
+		ch.setName("", Scene{sceneIndex});
 	}
 
 	for (const ID waveId : wavesToRemove)
@@ -268,8 +276,10 @@ void ChannelManager::loadSampleChannel(ID channelId, std::shared_ptr<model::Wave
 		model::Document& doc       = edit.getDocument();
 		model::Assets&   assets    = edit.getAssets();
 		model::Channel&  channel   = doc.tracks.getChannel(channelId);
+		const auto       params    = assets.channelsParameters.get(channelId);
 		const ID         oldWaveId = channel.sampleChannel->getWaveId(scene);
-		loadSampleChannel_(channel, newWave.get(), wavePath, scene);
+		loadSampleChannel_(channel, *params, makeSample_(*newWave, wavePath), scene);
+		channel.setName(utils::fs::stripExt(utils::fs::basename(wavePath)), scene);
 		assets.waves.set(newWave->id, newWave);
 		assets.waves.remove(oldWaveId);
 	});
@@ -322,7 +332,8 @@ void ChannelManager::cloneChannel(
 			auto          oldWave     = assets.waves.get(oldWaveId);
 			auto          newWave     = waveFactory::createFromWave(*oldWave);
 			assets.waves.set(newWave->id, newWave);
-			newChannelData.channel.loadSample({newWave->id, oldWavePath, oldRange, oldShift}, scene);
+			loadSampleChannel_(newChannelData.channel, *newChannelData.parameters,
+			    {newWave->id, oldWavePath, oldRange, oldShift}, scene);
 		}
 
 		doc.tracks.addChannel(std::move(newChannelData.channel), trackIndex);
@@ -702,14 +713,15 @@ void ChannelManager::loadWaveInPreviewChannel(ID channelId, Scene scene)
 {
 	m_model.write(model::SwapType::SOFT, [channelId, scene](model::DocumentEdit& edit)
 	{
-		model::Document&      doc       = edit.get();
-		model::Channel&       previewCh = doc.tracks.getChannel(PREVIEW_CHANNEL_ID);
-		const model::Channel& sourceCh  = doc.tracks.getChannel(channelId);
+		model::Document&      doc            = edit.get();
+		model::Channel&       previewCh      = doc.tracks.getChannel(PREVIEW_CHANNEL_ID);
+		const model::Channel& sourceCh       = doc.tracks.getChannel(channelId);
+		const auto            sourceChParams = edit.view().getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID);
 
 		assert(previewCh.sampleChannel);
 		assert(sourceCh.sampleChannel);
 
-		previewCh.loadSample(sourceCh.sampleChannel->getSample(scene), Scene{0});
+		loadSampleChannel_(previewCh, *sourceChParams, sourceCh.sampleChannel->getSample(scene), Scene{0});
 		previewCh.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC_PAUSE;
 		previewCh.sampleChannel->setRange(sourceCh.sampleChannel->getRange(scene), Scene{0});
 		previewCh.sampleChannel->setPitch(sourceCh.sampleChannel->getPitch(scene), Scene{0});
@@ -724,8 +736,9 @@ void ChannelManager::freeWaveInPreviewChannel()
 {
 	m_model.write(model::SwapType::SOFT, [](model::DocumentEdit& edit)
 	{
-		model::Document& doc = edit.get();
-		doc.tracks.getChannel(PREVIEW_CHANNEL_ID).loadSample({}, Scene{0});
+		model::Document& doc    = edit.get();
+		const auto       params = edit.view().getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID);
+		loadSampleChannel_(doc.tracks.getChannel(PREVIEW_CHANNEL_ID), *params, Sample{}, Scene{0});
 		doc.mixer.renderPreview = false;
 	});
 }
@@ -838,7 +851,8 @@ void ChannelManager::recordChannel(
 		const auto       params  = assets.channelsParameters.get(channelId);
 		const ID         waveId  = wave->id;
 
-		loadSampleChannel_(channel, wave.get(), "", scene);
+		loadSampleChannel_(channel, *params, makeSample_(*wave, ""), scene);
+		channel.setName("", scene);
 		assets.waves.set(waveId, std::move(wave));
 
 		setupChannelPostRecording(channel, *params, currentFrame);

@@ -428,7 +428,5 @@ void Channel::loadSample(const Sample& s, Scene scene)
 	assert(sampleChannel);
 
 	sampleChannel->loadSample(s, scene);
-	// shared->tracker.store(0);
-	// shared->playStatus.store(sampleChannel->hasWaves() ? ChannelStatus::OFF : ChannelStatus::EMPTY);
 }
 } // namespace giada::m::model
