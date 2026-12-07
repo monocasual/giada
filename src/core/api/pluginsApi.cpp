@@ -71,20 +71,24 @@ int PluginsApi::countAvailablePlugins() const
 
 void PluginsApi::add(const std::string& juceId, ID channelId)
 {
-	m_model.write(model::SwapType::HARD,
-	    [this, juceId, channelId](model::ModelEdit& edit)
-	{
-		model::Document& doc        = edit.getDocument();
-		model::Assets&   assets     = edit.getAssets();
-		const int        sampleRate = doc.kernelAudio.samplerate;
-		const int        bufferSize = doc.kernelAudio.buffersize;
+	const auto view       = m_model.read();
+	const int  sampleRate = view.getDocument().kernelAudio.samplerate;
+	const int  bufferSize = view.getDocument().kernelAudio.buffersize;
 
-		std::shared_ptr<m::model::Plugin> plugin   = m_pluginManager.makePlugin(juceId, sampleRate, bufferSize);
-		const ID                          pluginId = plugin->id;
+	/* Plug-ins must be created on the main thread. */
+
+	auto     plugin   = m_pluginManager.makePlugin(juceId, sampleRate, bufferSize);
+	const ID pluginId = plugin->id;
+
+	m_model.write(model::SwapType::HARD, [channelId, pluginId, plugin](model::ModelEdit& edit)
+	{
+		auto& doc    = edit.getDocument();
+		auto& assets = edit.getAssets();
+
 		if (pluginId.isValid())
 		{
 			doc.pluginMidiMapping.init(*plugin);
-			assets.plugins.set(pluginId, std::move(plugin));
+			assets.plugins.set(pluginId, plugin);
 		}
 
 		doc.tracks.getChannel(channelId).plugins.push_back(pluginId);
