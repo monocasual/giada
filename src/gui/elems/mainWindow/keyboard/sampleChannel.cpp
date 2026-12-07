@@ -169,8 +169,8 @@ void geSampleChannel::openMenu()
 	/* If you're recording (input or actions) no menu is allowed; you can't do
 	anything, especially deallocate the channel. */
 
-	// if (m_channel_DEPR_.isRecordingActions() || m_channel_DEPR_.isRecordingInput())
-	//	return;
+	if (m_channel.isRecordingActions || m_channel.isRecordingInput)
+		return;
 
 	geMenu menu;
 
@@ -215,8 +215,8 @@ void geSampleChannel::openMenu()
 	menu.addSubMenu(g_ui->getI18Text(LangMap::MAIN_CHANNEL_MENU_FREE), freeChannelSubMenu);
 
 	menu.addItem(ID{Menu::DELETE_CHANNEL}, g_ui->getI18Text(LangMap::MAIN_CHANNEL_MENU_DELETE));
-#if 0
-	if (!m_channel_DEPR_.sample->waveId.isValid())
+
+	if (!m_channel.sampleChannel->waveId.isValid())
 	{
 		menu.setEnabled(ID{Menu::EDIT_SAMPLE}, false);
 		menu.setEnabled(ID{Menu::RENAME_CHANNEL_THIS_SCENE}, false);
@@ -225,12 +225,12 @@ void geSampleChannel::openMenu()
 		menu.setEnabled(ID{Menu::FREE_CHANNEL_ALL_SCENES}, false);
 	}
 
-	if (!m_channel_DEPR_.hasActions)
+	if (!m_channel.hasActions)
 	{
 		menu.setEnabled(ID{Menu::CLEAR_ACTIONS_ALL_SCENES}, false);
 		menu.setEnabled(ID{Menu::CLEAR_ACTIONS_THIS_SCENE}, false);
 	}
-#endif
+
 	menu.onSelect = [&channel = m_channel](ID id)
 	{
 		if (id == Menu::INPUT_MONITOR)
