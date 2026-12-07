@@ -1,3 +1,5 @@
+#include "src/const.h"
+#include "src/core/channels/channelManager.h"
 #include "src/core/model/model.h"
 #include "src/core/rendering/sampleAdvance.h"
 #include "src/core/rendering/sampleReactions.h"
@@ -5,6 +7,98 @@
 #include <filesystem>
 #include <memory>
 #include <utility>
+
+TEST_CASE("Sample loading resets channel playback", "[channel-manager]")
+{
+	using namespace giada;
+	using namespace giada::m;
+
+	model::Model model;
+	ChannelManager manager(model);
+	manager.onChannelsAltered = [] {};
+	const ID channelId{42};
+	auto params = std::make_shared<model::Channel::Parameters>();
+	auto previewParams = std::make_shared<model::Channel::Parameters>();
+
+	model.write(model::SwapType::HARD, [&](model::ModelEdit& edit)
+	{
+		auto& track = edit.getDocument().tracks.add(100, false);
+		track.addChannel(model::Channel(ChannelType::SAMPLE, channelId));
+		track.addChannel(model::Channel(ChannelType::PREVIEW, PREVIEW_CHANNEL_ID));
+		edit.getAssets().channelsParameters.set(channelId, params);
+		edit.getAssets().channelsParameters.set(PREVIEW_CHANNEL_ID, previewParams);
+	});
+	model.flush();
+
+	SECTION("loading and freeing samples across scenes")
+	{
+		params->setTracker(123);
+		params->setPlayStatus(ChannelStatus::PLAY);
+		manager.loadSampleChannel(channelId, std::make_shared<model::Wave>(ID{10}), "a.wav", Scene{0});
+		REQUIRE(params->getTracker() == 0);
+		REQUIRE(params->getPlayStatus() == ChannelStatus::OFF);
+
+		manager.loadSampleChannel(channelId, std::make_shared<model::Wave>(ID{11}), "b.wav", Scene{1});
+		params->setTracker(123);
+		params->setPlayStatus(ChannelStatus::PLAY);
+		manager.freeSampleChannel(channelId, Scene{0});
+		REQUIRE(params->getTracker() == 0);
+		REQUIRE(params->getPlayStatus() == ChannelStatus::OFF);
+
+		params->setTracker(123);
+		manager.freeSampleChannel(channelId, Scene{1});
+		REQUIRE(params->getTracker() == 0);
+		REQUIRE(params->getPlayStatus() == ChannelStatus::EMPTY);
+	}
+
+	SECTION("loading and freeing a preview")
+	{
+		manager.loadSampleChannel(channelId, std::make_shared<model::Wave>(ID{10}), "a.wav", Scene{0});
+		previewParams->setTracker(123);
+		previewParams->setPlayStatus(ChannelStatus::PLAY);
+		manager.loadWaveInPreviewChannel(channelId, Scene{0});
+		REQUIRE(previewParams->getTracker() == 0);
+		REQUIRE(previewParams->getPlayStatus() == ChannelStatus::OFF);
+
+		manager.setPreviewTracker(25);
+		model.flush();
+		REQUIRE(previewParams->getTracker() == 25);
+
+		previewParams->setTracker(123);
+		previewParams->setPlayStatus(ChannelStatus::PLAY);
+		manager.freeWaveInPreviewChannel();
+		model.flush();
+		REQUIRE(previewParams->getTracker() == 0);
+		REQUIRE(previewParams->getPlayStatus() == ChannelStatus::EMPTY);
+	}
+
+	SECTION("a recorded loop starts at the current frame")
+	{
+		model.write(model::SwapType::HARD, [channelId](model::DocumentEdit& edit)
+		{
+			auto& channel = edit.get().tracks.getChannel(channelId);
+			channel.armed = true;
+			channel.sampleChannel->mode = SamplePlayerMode::LOOP_BASIC;
+			channel.sampleChannel->overdubProtection = true;
+		});
+		model.flush();
+
+		manager.onChannelRecorded = [](Frame frames)
+		{
+			auto wave = std::make_shared<model::Wave>(ID{10});
+			wave->alloc(frames, 2, 44100, 16);
+			return wave;
+		};
+		mcl::AudioBuffer buffer;
+		buffer.alloc(64, 2);
+		params->setTracker(123);
+		params->setPlayStatus(ChannelStatus::EMPTY);
+		manager.finalizeInputRec(buffer, 64, 32, Scene{0});
+		model.flush();
+		REQUIRE(params->getTracker() == 32);
+		REQUIRE(params->getPlayStatus() == ChannelStatus::PLAY);
+	}
+}
 
 TEST_CASE("Model", "[model]")
 {
