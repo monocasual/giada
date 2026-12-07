@@ -247,7 +247,7 @@ Frame Mixer::stopInputRec()
 
 void Mixer::startActionRec()
 {
-	m_model.write(model::SwapType::NONE, [](model::DocumentEdit& edit)
+	m_model.write(model::SwapType::SOFT, [](model::DocumentEdit& edit)
 	{
 		edit.get().mixer.isRecordingActions = true;
 	});
@@ -255,7 +255,7 @@ void Mixer::startActionRec()
 
 void Mixer::stopActionRec()
 {
-	m_model.write(model::SwapType::NONE, [](model::DocumentEdit& edit)
+	m_model.write(model::SwapType::SOFT, [](model::DocumentEdit& edit)
 	{
 		edit.get().mixer.isRecordingActions = false;
 	});
