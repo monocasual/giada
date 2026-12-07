@@ -175,6 +175,13 @@ void Ui::shutdown(m::Conf& conf)
 	model.store(conf);
 
 	mainWindow.reset();
+
+	/* Subwindows are only scheduled for deletion by FLTK. Destroy them now,
+	otherwise they keep their shared_ptrs (e.g. plug-ins) alive, which will fuck
+	with the proper model cleanup. */
+
+	Fl::do_widget_deletion();
+
 	m_updater.stop();
 
 	stopJuceDispatchLoop();

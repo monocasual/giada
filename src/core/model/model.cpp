@@ -94,8 +94,9 @@ LoadState Model::load(
 	});
 	flush();
 
-	/* Load assets. JUCE wants plug-ins to be created on the main thread (this
-	one). */
+	/* Load assets. Plug-ins are created here, on the main thread (JUCE's message
+	thread), because some of their setup (e.g. VST3 prepareToPlay) must not run
+	on the model writer thread. */
 
 	std::vector<std::shared_ptr<Plugin>> plugins;
 	for (const Patch::Plugin& pplugin : patch.plugins)
@@ -225,6 +226,13 @@ ModelView Model::readRealtime()
 void Model::flush()
 {
 	m_realtimeModel.flush();
+}
+
+/* -------------------------------------------------------------------------- */
+
+void Model::clearAssets()
+{
+	m_realtimeModel.clearAssets();
 }
 
 /* -------------------------------------------------------------------------- */

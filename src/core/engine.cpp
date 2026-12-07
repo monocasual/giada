@@ -341,6 +341,11 @@ void Engine::shutdown(Conf& conf)
 	m_pluginHost.freeAllPlugins();
 
 	m_model.flush();
+
+	/* The stopped audio thread still holds the last assets, plug-ins included.
+	Release them here, on the main thread, while JUCE is still alive. */
+
+	m_model.clearAssets();
 }
 
 /* -------------------------------------------------------------------------- */

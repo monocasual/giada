@@ -105,12 +105,29 @@ Plugin::~Plugin()
 	if (!valid)
 		return;
 
-	juce::AudioProcessorEditor* e = m_plugin->getActiveEditor();
-	if (e != nullptr)
-		e->removeComponentListener(this);
+	/* The JUCE instance must be cleaned up and destroyed on the message thread
+	(i.e. the main thread in JUCE's jargon), but this destructor usually runs on
+	the model writer thread. So we ask JUCE's MessageManager to perform this
+	task for us on the main thread. */
 
-	m_plugin->suspendProcessing(true);
-	m_plugin->releaseResources();
+	/* Why the shared_ptr silliness: callAsync() needs a copyable callable, and
+	a unique_ptr (m_plugin) is not copyable. That's why the instance is wrapped
+	in a shared_ptr. The lambda is its only owner though, so the message thread
+	is the one that destroys it. */
+
+	auto cleanup = [instance = std::shared_ptr<juce::AudioPluginInstance>(std::move(m_plugin))]() mutable
+	{
+		instance->suspendProcessing(true);
+		instance->releaseResources();
+		instance.reset();
+	};
+
+	auto* mm = juce::MessageManager::getInstanceWithoutCreating();
+
+	if (mm == nullptr || mm->isThisTheMessageThread())
+		cleanup();
+	else
+		juce::MessageManager::callAsync(std::move(cleanup));
 }
 
 /* -------------------------------------------------------------------------- */

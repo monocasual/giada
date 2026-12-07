@@ -102,6 +102,11 @@ public:
 
 	void flush();
 
+	/* Releases all assets (plug-ins included) from every internal buffer. Call
+	it only with the audio thread stopped, after flush(). */
+
+	void clearAssets();
+
 	/* Call only from the GUI thread. */
 
 	SwapType pollDocumentChanges();
