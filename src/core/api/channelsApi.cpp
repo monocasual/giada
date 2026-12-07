@@ -388,7 +388,7 @@ std::vector<ID> ChannelsApi::cloneChannelPlugins(ID channelId)
 		for (const auto& plugin : clonedPlugins)
 		{
 			const ID id = plugin->id;
-			e.get().plugins.set(id, std::move(plugin));
+			e.get().plugins.set(id, plugin);
 		}
 	});
 	m_model.flush();
