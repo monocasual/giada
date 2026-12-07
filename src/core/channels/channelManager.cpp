@@ -132,9 +132,9 @@ void ChannelManager::reset(int sampleRate, Frame framesInBuffer)
 	channelFactory::Data masterOutData = channelFactory::create(MASTER_OUT_CHANNEL_ID,
 	    ChannelType::MASTER, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
 	channelFactory::Data masterInData  = channelFactory::create(MASTER_IN_CHANNEL_ID,
-	    ChannelType::MASTER, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
+	     ChannelType::MASTER, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
 	channelFactory::Data previewData   = channelFactory::create(PREVIEW_CHANNEL_ID,
-	    ChannelType::PREVIEW, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
+	      ChannelType::PREVIEW, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
 
 	m_model.write(model::SwapType::HARD,
 	    [masterOutData, masterInData, previewData](model::ModelEdit& edit) mutable
@@ -182,7 +182,7 @@ void ChannelManager::addTrack(int sampleRate, Frame bufferSize)
 	const bool               overdubProtection = false;
 	const Resampler::Quality rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
 	channelFactory::Data     groupData         = channelFactory::create(/*id=*/{}, ChannelType::GROUP, sampleRate,
-	    bufferSize, rsmpQuality, overdubProtection);
+        bufferSize, rsmpQuality, overdubProtection);
 
 	m_model.write(mcl::SwapType::HARD, [groupData](model::ModelEdit& edit) mutable
 	{
@@ -231,7 +231,7 @@ ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
 	const Resampler::Quality rsmpQuality                = m_model.read().getDocument().kernelAudio.rsmpQuality;
 
 	channelFactory::Data data      = channelFactory::create(/*id=*/{}, type, sampleRate,
-	    bufferSize, rsmpQuality, overdubProtectionDefaultOn);
+        bufferSize, rsmpQuality, overdubProtectionDefaultOn);
 	const ID             channelId = data.channel.id;
 
 	m_model.write(model::SwapType::HARD,
