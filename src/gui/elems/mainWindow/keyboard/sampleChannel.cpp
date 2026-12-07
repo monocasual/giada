@@ -308,15 +308,6 @@ void geSampleChannel::refresh()
 	geChannel::refresh();
 
 	progress->redraw();
-#if 0
-	if (!m_channel_DEPR_.sample->waveId.isValid())
-	{
-		if (m_channel_DEPR_.sample->overdubProtection)
-			arm->deactivate();
-		else
-			arm->activate();
-	}
-#endif
 }
 
 /* -------------------------------------------------------------------------- */
@@ -332,6 +323,14 @@ void geSampleChannel::update()
 	}
 	else
 		readActionsBtn->deactivate();
+
+	if (!m_channel.sampleChannel->waveId.isValid())
+	{
+		if (m_channel.sampleChannel->overdubProtection)
+			arm->deactivate();
+		else
+			arm->activate();
+	}
 }
 
 /* -------------------------------------------------------------------------- */
