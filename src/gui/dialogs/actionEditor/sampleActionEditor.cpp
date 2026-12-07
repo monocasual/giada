@@ -124,10 +124,16 @@ bool gdSampleActionEditor::canChangeActionType()
 void gdSampleActionEditor::rebuild(const c::actionEditor::Data& data)
 {
 	m_data.emplace(data);
+	rebuildWidgets();
+}
 
+/* -------------------------------------------------------------------------- */
+
+void gdSampleActionEditor::rebuildWidgets()
+{
 	canChangeActionType() ? m_actionType->activate() : m_actionType->deactivate();
-	computeWidth(data.ticksInSeq, data.ticksInLoop);
-	updateTitleWithScene(data.scene);
+	computeWidth(m_data->ticksInSeq, m_data->ticksInLoop);
+	updateTitleWithScene(m_data->scene);
 
 	m_sampleActionEditor->rebuild(m_data.value());
 	m_velocityEditor->rebuild(m_data.value());

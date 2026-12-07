@@ -42,6 +42,8 @@ public:
 	void rebuild(const c::actionEditor::Data&) override;
 
 private:
+	void rebuildWidgets() override;
+
 	gePianoRoll*      m_pianoRoll;
 	geVelocityEditor* m_velocityEditor;
 };

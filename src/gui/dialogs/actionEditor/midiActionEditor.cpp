@@ -126,7 +126,13 @@ gdMidiActionEditor::~gdMidiActionEditor()
 void gdMidiActionEditor::rebuild(const c::actionEditor::Data& data)
 {
 	m_data.emplace(data);
+	rebuildWidgets();
+}
 
+/* -------------------------------------------------------------------------- */
+
+void gdMidiActionEditor::rebuildWidgets()
+{
 	computeWidth(m_data->ticksInSeq, m_data->ticksInLoop);
 	updateTitleWithScene(m_data->scene);
 

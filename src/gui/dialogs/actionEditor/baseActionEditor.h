@@ -79,6 +79,11 @@ protected:
 
 	gdBaseActionEditor(const c::actionEditor::Data&, const Model&);
 
+	/* Rebuilds the widgets from the cached data without replacing it, so zoom
+	can update their positions and sizes safely. */
+
+	virtual void rebuildWidgets() = 0;
+
 	/* getMouseOverContent
 	Returns mouse x-position relative to the viewport content. */
 
