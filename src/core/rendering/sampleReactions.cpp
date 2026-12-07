@@ -34,7 +34,7 @@ namespace
 {
 void record_(ID channelId, Scene scene, int note, Tick currentTickQuantized, ActionManager& actionRecorder)
 {
-	actionRecorder.liveRec(channelId, scene, MidiEvent::makeFrom3Bytes(note, 0, 0), currentTickQuantized);
+	actionRecorder.liveRec(channelId, scene, MidiEvent::makeFrom3Bytes(note, 0, G_MAX_VELOCITY), currentTickQuantized);
 }
 
 /* -------------------------------------------------------------------------- */
