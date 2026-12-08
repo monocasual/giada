@@ -237,7 +237,13 @@ void gdSampleEditor::rebuild(const c::sampleEditor::Data& data)
 	m_shiftTool->rebuild();
 
 	updateTitleWithScene(m_data->scene);
+	updateToolStates();
+}
 
+/* -------------------------------------------------------------------------- */
+
+void gdSampleEditor::updateToolStates()
+{
 	if (!m_data->isValid())
 	{
 		m_rangeTool->deactivate();
@@ -263,6 +269,21 @@ void gdSampleEditor::refresh()
 {
 	m_waveTools->refresh();
 	m_play->setValue(m_data->getPreviewStatus() == ChannelStatus::PLAY);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void gdSampleEditor::update()
+{
+	c::sampleEditor::update(*m_data);
+
+	const Sample sample = m_data->getSample();
+	m_rangeTool->update(sample.range);
+	m_shiftTool->update(sample.shift);
+	m_pitchTool->refresh();
+
+	updateTitleWithScene(m_data->scene);
+	updateToolStates();
 }
 
 /* -------------------------------------------------------------------------- */

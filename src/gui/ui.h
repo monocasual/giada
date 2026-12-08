@@ -103,6 +103,7 @@ public:
 	void updateMidiInputChannelWindow();
 	void updateMidiInputMasterWindow();
 	void updateMidiOutputChannelWindow();
+	void updateSampleEditorWindow();
 
 	/* [rebuild|refresh]SubWindow
 	Rebuilds or refreshes subwindow with ID 'wid' if it exists, i.e. if it's open. */

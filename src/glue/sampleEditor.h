@@ -34,6 +34,7 @@
 #include "src/deps/geompp/src/range.hpp"
 #include "src/scene.h"
 #include "src/types.h"
+#include <optional>
 #include <string>
 
 /* giada::c::sampleEditor
@@ -76,15 +77,24 @@ struct Data
 	bool        isLogical;
 
 private:
-	m::model::ModelView         m_view;
-	m::model::SampleChannelView m_sampleChannelView;
-	m::model::SampleChannelView m_previewChannelView;
+	friend void update(Data&);
+
+	void update(const m::model::ModelView&);
+
+	std::optional<m::model::ModelView>         m_view;
+	std::optional<m::model::SampleChannelView> m_sampleChannelView;
+	std::optional<m::model::SampleChannelView> m_previewChannelView;
 };
 
 /* getData
 Returns a Data object filled with data from a channel. */
 
 Data getData(ID channelId);
+
+/* update
+Updates an existing Data object with current model data. */
+
+void update(Data&);
 
 /* getWindow
 Returns a pointer to the Sample Editor window. Null if window is not visible. */

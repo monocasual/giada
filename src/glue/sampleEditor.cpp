@@ -38,31 +38,52 @@ namespace giada::c::sampleEditor
 {
 Data::Data(const m::model::ModelView& view, ID channelId)
 : channelId(channelId)
-, scene(view.getParameters().sequencer.getCurrentScene())
-, name(view.getDocument().tracks.getChannel(channelId).getName(scene))
-, volume(view.getDocument().tracks.getChannel(channelId).volume)
-, pan(view.getDocument().tracks.getChannel(channelId).pan.asFloat())
+, scene()
+, name()
+, volume(0.0f)
+, pan(0.0f)
 , waveSize(0)
 , waveBits(0)
 , waveDuration(0.0f)
 , waveRate(0)
 , isLogical(false)
-, m_view(view)
-, m_sampleChannelView(m_view.makeSampleChannelView(
-      m_view.getDocument().tracks.getChannel(channelId), scene))
-, m_previewChannelView(m_view.makeSampleChannelView(
-      m_view.getDocument().tracks.getChannel(PREVIEW_CHANNEL_ID), scene))
 {
-	if (!m_sampleChannelView.hasWave())
+	update(view);
+}
+
+void Data::update(const m::model::ModelView& view)
+{
+	m_previewChannelView.reset();
+	m_sampleChannelView.reset();
+	m_view.emplace(view);
+
+	scene = m_view->getParameters().sequencer.getCurrentScene();
+	const auto& channel = m_view->getDocument().tracks.getChannel(channelId);
+	name                = channel.getName(scene);
+	volume              = channel.volume;
+	pan                 = channel.pan.asFloat();
+
+	m_sampleChannelView.emplace(m_view->makeSampleChannelView(channel, scene));
+	m_previewChannelView.emplace(m_view->makeSampleChannelView(
+	    m_view->getDocument().tracks.getChannel(PREVIEW_CHANNEL_ID), scene));
+
+	waveSize     = 0;
+	waveBits     = 0;
+	waveDuration = 0.0f;
+	waveRate     = 0;
+	wavePath.clear();
+	isLogical = false;
+
+	if (!m_sampleChannelView->hasWave())
 		return;
 
-	const m::model::Wave* wave = m_sampleChannelView.getWave();
+	const m::model::Wave* wave = m_sampleChannelView->getWave();
 
 	waveSize     = wave->getBuffer().countFrames();
 	waveBits     = wave->getBits();
 	waveDuration = wave->getDuration();
 	waveRate     = wave->getRate();
-	wavePath     = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
+	wavePath     = channel.sampleChannel->getWavePath(scene);
 	isLogical    = wave->isLogical();
 }
 
@@ -73,17 +94,17 @@ bool Data::isValid() const
 
 ChannelStatus Data::getPreviewStatus() const
 {
-	return m_previewChannelView.getParameters().getPlayStatus();
+	return m_previewChannelView->getParameters().getPlayStatus();
 }
 
 Frame Data::getPreviewTracker() const
 {
-	return m_previewChannelView.getParameters().getTracker();
+	return m_previewChannelView->getParameters().getTracker();
 }
 
 Frame Data::getFramesInBar() const
 {
-	const auto& document  = m_view.getDocument();
+	const auto& document  = m_view->getDocument();
 	const auto& sequencer = document.sequencer;
 	return u::time::tickToFrame(sequencer.getTicksInBar(), document.kernelAudio.samplerate,
 	    sequencer.getBpm());
@@ -91,7 +112,7 @@ Frame Data::getFramesInBar() const
 
 Frame Data::getFramesInLoop() const
 {
-	const auto& document  = m_view.getDocument();
+	const auto& document  = m_view->getDocument();
 	const auto& sequencer = document.sequencer;
 	return u::time::tickToFrame(sequencer.getTicksInLoop(), document.kernelAudio.samplerate,
 	    sequencer.getBpm());
@@ -99,12 +120,12 @@ Frame Data::getFramesInLoop() const
 
 Sample Data::getSample() const
 {
-	return m_sampleChannelView.getSample();
+	return m_sampleChannelView->getSample();
 }
 
 const m::model::Wave* Data::getWave() const
 {
-	return m_sampleChannelView.getWave();
+	return m_sampleChannelView->getWave();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -115,6 +136,14 @@ Data getData(ID channelId)
 {
 	const auto view = g_engine->readModel();
 	return Data(view, channelId);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void update(Data& data)
+{
+	const auto view = g_engine->readModel();
+	data.update(view);
 }
 
 /* -------------------------------------------------------------------------- */

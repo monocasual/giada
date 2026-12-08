@@ -52,6 +52,7 @@ public:
 
 	void rebuild(const c::sampleEditor::Data&);
 	void refresh();
+	void update();
 
 	ID getChannelId() const;
 
@@ -62,6 +63,7 @@ private:
 	Updates window title with the current scene being edited. */
 
 	void updateTitleWithScene(Scene);
+	void updateToolStates();
 
 	geTextButton*  m_infoBtn;
 	geChoice*      m_grid;

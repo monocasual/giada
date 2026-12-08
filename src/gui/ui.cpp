@@ -274,6 +274,7 @@ void Ui::update()
 	updateMidiInputChannelWindow();
 	updateMidiInputMasterWindow();
 	updateMidiOutputChannelWindow();
+	updateSampleEditorWindow();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -315,6 +316,15 @@ void Ui::updateMidiInputMasterWindow()
 void Ui::updateMidiOutputChannelWindow()
 {
 	auto* w = static_cast<gdMidiOutputBase*>(getSubwindow(WID_MIDI_OUTPUT));
+	if (w != nullptr)
+		w->update();
+}
+
+/* -------------------------------------------------------------------------- */
+
+void Ui::updateSampleEditorWindow()
+{
+	auto* w = static_cast<gdSampleEditor*>(getSubwindow(WID_SAMPLE_EDITOR));
 	if (w != nullptr)
 		w->update();
 }
