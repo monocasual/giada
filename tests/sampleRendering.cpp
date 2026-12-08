@@ -1,7 +1,9 @@
 #include "src/core/model/assets.h"
 #include "src/core/model/channel.h"
 #include "src/core/model/channelView.h"
+#include "src/core/model/sequencer.h"
 #include "src/core/model/wave.h"
+#include "src/core/rendering/sampleAdvance.h"
 #include "src/core/rendering/sampleRendering.h"
 #include "src/deps/mcl-audio-buffer/src/audioBuffer.hpp"
 #include <catch2/catch_test_macros.hpp>
@@ -74,6 +76,80 @@ TEST_CASE("rendering::sampleRendering")
 	{
 		m::model::Channel channel(ChannelType::SAMPLE, ID{1});
 		REQUIRE_FALSE(channel.sampleChannel->hasWave(Scene{0}));
+	}
+
+	SECTION("advancing preserves commands across unrelated actions")
+	{
+		using EventType = m::Sequencer::EventType;
+		using Mode      = m::rendering::RenderInfo::Mode;
+
+		sampleRenderingTest::Fixture fixture;
+		const auto view = m::model::makeChannelView(fixture.channel, fixture.assets);
+		m::model::Sequencer sequencer;
+		sequencer.quantize = 0;
+		const FrameRange block{0, sampleRenderingTest::BUFFER_SIZE};
+		const auto noteOn  = m::MidiEvent::makeFrom3Bytes(m::MidiEvent::CHANNEL_NOTE_ON, 60, 127);
+		const auto noteOff = m::MidiEvent::makeFrom3Bytes(m::MidiEvent::CHANNEL_NOTE_OFF, 60, 0);
+		const m::model::Action otherAction{{}, ID{99}, sampleRenderingTest::SCENE, {}, noteOn};
+		const m::model::Action stopAction{{}, sampleRenderingTest::CHANNEL_ID, sampleRenderingTest::SCENE, {}, noteOff};
+		const m::model::Action startAction{{}, sampleRenderingTest::CHANNEL_ID, sampleRenderingTest::SCENE, {}, noteOn};
+
+		SECTION("an action on another channel does not erase a loop rewind")
+		{
+			fixture.channel.sampleChannel->mode = SamplePlayerMode::LOOP_BASIC;
+			view.getParameters().setPlayStatus(ChannelStatus::PLAY);
+			view.getParameters().setTracker(256);
+			const m::Sequencer::EventBuffer events{
+			    {EventType::FIRST_BEAT, 0, 0},
+			    {EventType::ACTIONS, 0, 0, otherAction, sampleRenderingTest::SCENE}};
+
+			const auto info = m::rendering::advanceSampleChannel(view, events, block, sequencer, sampleRenderingTest::SAMPLE_RATE);
+			REQUIRE(info.mode == Mode::REWIND);
+			REQUIRE(info.offset == 0);
+			m::rendering::renderSampleChannel(fixture.view(), info, true);
+			REQUIRE(view.getRendering().getAudioBuffer().at(0, 0) == 1.0f);
+		}
+
+		SECTION("an action on another channel does not erase a stop")
+		{
+			fixture.channel.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC;
+			view.getParameters().setPlayStatus(ChannelStatus::PLAY);
+			view.getParameters().setReadActions(true);
+			const m::Sequencer::EventBuffer events{
+			    {EventType::ACTIONS, 0, 100, stopAction, sampleRenderingTest::SCENE},
+			    {EventType::ACTIONS, 0, 200, otherAction, sampleRenderingTest::SCENE}};
+
+			const auto info = m::rendering::advanceSampleChannel(view, events, block, sequencer, sampleRenderingTest::SAMPLE_RATE);
+			REQUIRE(info.mode == Mode::STOP);
+			REQUIRE(info.offset == 100);
+		}
+
+		SECTION("an action on another channel does not erase a start offset")
+		{
+			fixture.channel.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC;
+			view.getParameters().setReadActions(true);
+			const m::Sequencer::EventBuffer events{
+			    {EventType::ACTIONS, 0, 100, startAction, sampleRenderingTest::SCENE},
+			    {EventType::ACTIONS, 0, 200, otherAction, sampleRenderingTest::SCENE}};
+
+			const auto info = m::rendering::advanceSampleChannel(view, events, block, sequencer, sampleRenderingTest::SAMPLE_RATE);
+			REQUIRE(info.mode == Mode::NORMAL);
+			REQUIRE(info.offset == 100);
+		}
+
+		SECTION("a later command for the channel still overrides an earlier command")
+		{
+			fixture.channel.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC;
+			view.getParameters().setReadActions(true);
+			const m::Sequencer::EventBuffer events{
+			    {EventType::ACTIONS, 0, 100, startAction, sampleRenderingTest::SCENE},
+			    {EventType::ACTIONS, 0, 200, stopAction, sampleRenderingTest::SCENE},
+			    {EventType::ACTIONS, 0, 300, otherAction, sampleRenderingTest::SCENE}};
+
+			const auto info = m::rendering::advanceSampleChannel(view, events, block, sequencer, sampleRenderingTest::SAMPLE_RATE);
+			REQUIRE(info.mode == Mode::STOP);
+			REQUIRE(info.offset == 200);
+		}
 	}
 
 	SECTION("loading a sample initializes its range and playback state")

@@ -255,7 +255,14 @@ RenderInfo advanceSampleChannel(
 {
 	RenderInfo info = {RenderInfo::Mode::NONE};
 	for (const Sequencer::Event& e : events)
-		info = advanceSampleEvent_(channelView, e);
+	{
+		const RenderInfo next = advanceSampleEvent_(channelView, e);
+		/* All channels receive the same events, so an action for another channel
+		can return NONE. Do not let it erase an earlier command, such as a global
+		rewind from the sequencer. */
+		if (next.mode != RenderInfo::Mode::NONE)
+			info = next;
+	}
 
 	/* A quantized action overrides the RenderInfo from sequencer events.
 	For now, we accept that a sequencer command may be lost: live input and
