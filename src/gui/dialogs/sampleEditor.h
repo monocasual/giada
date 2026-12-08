@@ -56,14 +56,12 @@ public:
 
 	ID getChannelId() const;
 
-	void refreshPitch();
-
 private:
 	/* updateTitleWithScene
 	Updates window title with the current scene being edited. */
 
 	void updateTitleWithScene(Scene);
-	void updateToolStates();
+	void updateControls();
 
 	geTextButton*  m_infoBtn;
 	geChoice*      m_grid;

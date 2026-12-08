@@ -46,7 +46,7 @@ class gePitchTool : public geFlex
 public:
 	gePitchTool(const c::sampleEditor::Data& d);
 
-	void rebuild();
+	void update();
 	void refresh();
 
 private:

@@ -232,18 +232,20 @@ void gdSampleEditor::rebuild(const c::sampleEditor::Data& data)
 	c::sampleEditor::preparePreview(m_data->channelId);
 
 	m_waveTools->rebuild();
-	m_pitchTool->rebuild();
-	m_rangeTool->rebuild();
-	m_shiftTool->rebuild();
-
-	updateTitleWithScene(m_data->scene);
-	updateToolStates();
+	updateControls();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gdSampleEditor::updateToolStates()
+void gdSampleEditor::updateControls()
 {
+	const Sample sample = m_data->getSample();
+	m_rangeTool->update(sample.range);
+	m_shiftTool->update(sample.shift);
+	m_pitchTool->update();
+
+	updateTitleWithScene(m_data->scene);
+
 	if (!m_data->isValid())
 	{
 		m_rangeTool->deactivate();
@@ -276,26 +278,12 @@ void gdSampleEditor::refresh()
 void gdSampleEditor::update()
 {
 	c::sampleEditor::update(*m_data);
-
-	const Sample sample = m_data->getSample();
-	m_rangeTool->update(sample.range);
-	m_shiftTool->update(sample.shift);
-	m_pitchTool->refresh();
-
-	updateTitleWithScene(m_data->scene);
-	updateToolStates();
+	updateControls();
 }
 
 /* -------------------------------------------------------------------------- */
 
 ID gdSampleEditor::getChannelId() const { return m_data->channelId; }
-
-/* -------------------------------------------------------------------------- */
-
-void gdSampleEditor::refreshPitch()
-{
-	m_pitchTool->refresh();
-}
 
 /* -------------------------------------------------------------------------- */
 

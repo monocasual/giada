@@ -139,12 +139,12 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 		c::channel::setChannelTime(m_data.channelId, utils::string::toFloat(val));
 	};
 
-	rebuild();
+	update();
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gePitchTool::rebuild()
+void gePitchTool::update()
 {
 	m_playbackMode->showItem(static_cast<int>(m_data.getSample().playbackMode));
 	m_pitch->setValue(fmt::format("{:.4f}", m_data.getSample().pitch)); // 4 digits
