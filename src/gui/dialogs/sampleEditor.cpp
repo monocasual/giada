@@ -242,7 +242,7 @@ void gdSampleEditor::updateControls()
 	const Sample sample = m_data->getSample();
 	m_rangeTool->update(sample.range);
 	m_shiftTool->update(sample.shift);
-	m_pitchTool->update();
+	m_pitchTool->update(sample);
 
 	updateTitleWithScene(m_data->scene);
 

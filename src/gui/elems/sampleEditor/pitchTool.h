@@ -29,6 +29,7 @@
 
 #include "src/aliases.h"
 #include "src/gui/elems/basics/flex.h"
+#include "src/types.h"
 
 namespace giada::c::sampleEditor
 {
@@ -46,8 +47,7 @@ class gePitchTool : public geFlex
 public:
 	gePitchTool(const c::sampleEditor::Data& d);
 
-	void update();
-	void refresh();
+	void update(const Sample&);
 
 private:
 	void updateInputStates();

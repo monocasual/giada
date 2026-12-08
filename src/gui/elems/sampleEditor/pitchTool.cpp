@@ -139,25 +139,17 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 		c::channel::setChannelTime(m_data.channelId, utils::string::toFloat(val));
 	};
 
-	update();
+	update(m_data.getSample());
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gePitchTool::update()
+void gePitchTool::update(const Sample& sample)
 {
-	m_playbackMode->showItem(static_cast<int>(m_data.getSample().playbackMode));
-	m_pitch->setValue(fmt::format("{:.4f}", m_data.getSample().pitch)); // 4 digits
-	m_time->setValue(fmt::format("{:.4f}", m_data.getSample().time));   // 4 digits
+	m_playbackMode->showItem(static_cast<int>(sample.playbackMode));
+	m_pitch->setValue(fmt::format("{:.4f}", sample.pitch)); // 4 digits
+	m_time->setValue(fmt::format("{:.4f}", sample.time));   // 4 digits
 	updateInputStates();
-}
-
-/* -------------------------------------------------------------------------- */
-
-void gePitchTool::refresh()
-{
-	m_pitch->setValue(fmt::format("{:.4f}", m_data.getSample().pitch)); // 4 digits
-	m_time->setValue(fmt::format("{:.4f}", m_data.getSample().time));   // 4 digits
 }
 
 /* -------------------------------------------------------------------------- */
