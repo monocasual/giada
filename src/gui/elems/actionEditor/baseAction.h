@@ -28,13 +28,10 @@
 #define GE_BASE_ACTION_H
 
 #include "src/aliases.h"
+#include "src/glue/actionEditor.h"
 #include "src/gui/elems/basics/box.h"
 #include "src/gui/types.h"
-
-namespace giada::c::actionEditor
-{
-class Action;
-}
+#include <optional>
 
 namespace giada::v
 {
@@ -66,8 +63,8 @@ public:
 	bool  altered;
 	Pixel pick;
 
-	const c::actionEditor::Action& a1;
-	const c::actionEditor::Action* a2;
+	c::actionEditor::Action                a1;
+	std::optional<c::actionEditor::Action> a2;
 
 protected:
 	bool m_resizable;

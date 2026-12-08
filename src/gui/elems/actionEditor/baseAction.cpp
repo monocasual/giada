@@ -40,7 +40,7 @@ geBaseAction::geBaseAction(Pixel X, Pixel Y, Pixel W, Pixel H, bool resizable,
 , altered(false)
 , pick(0)
 , a1(a1)
-, a2(a2)
+, a2(a2 ? std::make_optional(*a2) : std::nullopt)
 , m_resizable(resizable)
 {
 	if (w() < MIN_WIDTH)
@@ -129,7 +129,7 @@ bool geBaseAction::isOnEdges() const
 
 TickRange geBaseAction::getTickRange() const
 {
-	if (a2 == nullptr)
+	if (!a2.has_value())
 		return {};
 	return {a1.tick, a2->tick};
 }

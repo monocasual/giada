@@ -40,7 +40,7 @@ class gePianoItem : public geBaseAction
 {
 public:
 	gePianoItem(int x, int y, int w, int h, const c::actionEditor::Action& a1,
-	    const c::actionEditor::Action& a2);
+	    const c::actionEditor::Action* a2);
 
 	void draw() override;
 

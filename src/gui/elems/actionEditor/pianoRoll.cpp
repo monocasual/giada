@@ -115,6 +115,9 @@ void gePianoRoll::onDeleteAction()
 
 void gePianoRoll::onMoveAction()
 {
+	if (!m_action->a2 || !m_action->a2->isValid)
+		return;
+
 	/* Y computation:  - (CELL_H/2) is wrong: we should need the y pick value as
 	done with x. Let's change this when vertical piano zoom will be available. */
 
@@ -159,6 +162,9 @@ void gePianoRoll::onResizeAction()
 
 void gePianoRoll::onRefreshAction()
 {
+	if (!m_action->a2 || !m_action->a2->isValid)
+		return;
+
 	const Pixel p1       = m_action->x() - x();
 	const Pixel p2       = m_action->x() + m_action->w() - x();
 	const int   note     = yToNote(m_action->y() - y());
@@ -205,13 +211,13 @@ Pixel gePianoRoll::snapToY(Pixel p) const
 	return math::quantize(p, CELL_H);
 }
 
-Pixel gePianoRoll::getPianoItemW(Pixel px, const c::actionEditor::Action& a1, const c::actionEditor::Action& a2) const
+Pixel gePianoRoll::getPianoItemW(Pixel px, const c::actionEditor::Action& a1, const c::actionEditor::Action* a2) const
 {
-	if (a2.isValid)
+	if (a2 && a2->isValid)
 	{                          // Regular
-		if (a1.tick > a2.tick) // Ring-loop
+		if (a1.tick > a2->tick) // Ring-loop
 			return m_base->loopWidth - (px - x());
-		return m_base->tickToPixel(a2.tick - a1.tick);
+		return m_base->tickToPixel(a2->tick - a1.tick);
 	}
 	return geBaseAction::MIN_WIDTH; // Orphaned
 }
@@ -231,18 +237,17 @@ void gePianoRoll::rebuild(const c::actionEditor::Data& data)
 		if (a1.event.getStatus() == m::MidiEvent::CHANNEL_NOTE_OFF)
 			continue;
 
-		assert(a1.isValid); // a2 might be null if orphaned
+		assert(a1.isValid);
 
 		const std::optional<c::actionEditor::Action> a2 = c::actionEditor::findAction(a1.nextId);
-
-		assert(a2.has_value());
+		const c::actionEditor::Action* a2Ptr = a2 ? &*a2 : nullptr;
 
 		Pixel px = x() + m_base->tickToPixel(a1.tick);
 		Pixel py = y() + noteToY(a1.event.getNote());
 		Pixel ph = CELL_H;
-		Pixel pw = getPianoItemW(px, a1, a2.value());
+		Pixel pw = getPianoItemW(px, a1, a2Ptr);
 
-		add(new gePianoItem(px, py, pw, ph, a1, a2.value()));
+		add(new gePianoItem(px, py, pw, ph, a1, a2Ptr));
 	}
 
 	redraw();
