@@ -52,6 +52,9 @@ public:
 	class Parameters final
 	{
 	public:
+		Parameters() = default;
+		Parameters(const Patch::Channel&);
+
 		bool isPlaying() const;
 		bool isReadingActions() const;
 

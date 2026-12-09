@@ -55,7 +55,7 @@ LoadState Assets::load(
 
 	for (const Patch::Channel& pchannel : patch.channels)
 	{
-		channelsParameters.set(pchannel.id, std::make_shared<model::Channel::Parameters>());
+		channelsParameters.set(pchannel.id, std::make_shared<model::Channel::Parameters>(pchannel));
 		channelsRendering.set(pchannel.id, std::make_shared<model::Channel::Rendering>(pchannel.type, sampleRate, bufferSize, rsmpQuality));
 	}
 

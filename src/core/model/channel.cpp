@@ -34,6 +34,14 @@
 
 namespace giada::m::model
 {
+Channel::Parameters::Parameters(const Patch::Channel& pch)
+{
+	m_readActions.store(pch.readActions);
+	m_recStatus.store(pch.readActions ? ChannelStatus::PLAY : ChannelStatus::OFF);
+}
+
+/* -------------------------------------------------------------------------- */
+
 bool Channel::Parameters::isPlaying() const
 {
 	ChannelStatus s = m_playStatus.load();
@@ -291,9 +299,6 @@ Channel::Channel(const Patch::Channel& p, float samplerateRatio, const SceneArra
 , m_solo(p.solo)
 , m_names(p.names)
 {
-	// shared->readActions.store(p.readActions);
-	// shared->recStatus.store(p.readActions ? ChannelStatus::PLAY : ChannelStatus::OFF);
-
 	switch (type)
 	{
 	case ChannelType::SAMPLE:
