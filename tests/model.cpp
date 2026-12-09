@@ -8,6 +8,17 @@
 #include <memory>
 #include <utility>
 
+namespace
+{
+// Samples need a non-empty range, so the wave must have some frames
+std::shared_ptr<giada::m::model::Wave> makeWave(giada::ID id)
+{
+	auto wave = std::make_shared<giada::m::model::Wave>(id);
+	wave->alloc(64, 2, 44100, 16);
+	return wave;
+}
+} // namespace
+
 TEST_CASE("Sample loading resets channel playback", "[channel-manager]")
 {
 	using namespace giada;
@@ -34,11 +45,11 @@ TEST_CASE("Sample loading resets channel playback", "[channel-manager]")
 	{
 		params->setTracker(123);
 		params->setPlayStatus(ChannelStatus::PLAY);
-		manager.loadSampleChannel(channelId, std::make_shared<model::Wave>(ID{10}), "a.wav", Scene{0});
+		manager.loadSampleChannel(channelId, makeWave(ID{10}), "a.wav", Scene{0});
 		REQUIRE(params->getTracker() == 0);
 		REQUIRE(params->getPlayStatus() == ChannelStatus::OFF);
 
-		manager.loadSampleChannel(channelId, std::make_shared<model::Wave>(ID{11}), "b.wav", Scene{1});
+		manager.loadSampleChannel(channelId, makeWave(ID{11}), "b.wav", Scene{1});
 		params->setTracker(123);
 		params->setPlayStatus(ChannelStatus::PLAY);
 		manager.freeSampleChannel(channelId, Scene{0});
@@ -53,7 +64,7 @@ TEST_CASE("Sample loading resets channel playback", "[channel-manager]")
 
 	SECTION("loading and freeing a preview")
 	{
-		manager.loadSampleChannel(channelId, std::make_shared<model::Wave>(ID{10}), "a.wav", Scene{0});
+		manager.loadSampleChannel(channelId, makeWave(ID{10}), "a.wav", Scene{0});
 		previewParams->setTracker(123);
 		previewParams->setPlayStatus(ChannelStatus::PLAY);
 		manager.loadWaveInPreviewChannel(channelId, Scene{0});
@@ -201,8 +212,8 @@ TEST_CASE("Model", "[model]")
 		model.write(SwapType::HARD, [&](ModelEdit& edit)
 		{
 			model::Channel channel(ChannelType::SAMPLE, channelId);
-			channel.loadSample({waveId, wavePath}, Scene{0});
-			channel.loadSample({cloneId, wavePath}, Scene{1});
+			channel.loadSample({waveId, wavePath, FrameRange{0, 64}}, Scene{0});
+			channel.loadSample({cloneId, wavePath, FrameRange{0, 64}}, Scene{1});
 			edit.getDocument().tracks.add(100, false).addChannel(std::move(channel));
 			edit.getAssets().waves.set(waveId, std::make_shared<giada::m::model::Wave>(waveId));
 			edit.getAssets().waves.set(cloneId, std::make_shared<giada::m::model::Wave>(cloneId));
