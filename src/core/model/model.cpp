@@ -181,8 +181,8 @@ void Model::write(SwapType type, DocumentWriteCallback callback)
 {
 	m_realtimeModel.writeDocument(type, [this, callback = std::move(callback)](Document& document)
 	{
-		const auto      assets = m_realtimeModel.getCurrentAssets();
-		const ModelView view(document, *assets, m_realtimeModel.getParameters());
+		const auto      snapshot = m_realtimeModel.getSnapshot();
+		const ModelView view(document, snapshot.getAssets(), snapshot.getParameters());
 		DocumentEdit    edit(document, view);
 		callback(edit);
 	});
@@ -194,8 +194,8 @@ void Model::write(SwapType type, AssetsWriteCallback callback)
 {
 	m_realtimeModel.writeAssets(type, [this, callback = std::move(callback)](Assets& assets)
 	{
-		const auto      document = m_realtimeModel.getCurrentDocument();
-		const ModelView view(*document, assets, m_realtimeModel.getParameters());
+		const auto      snapshot = m_realtimeModel.getSnapshot();
+		const ModelView view(snapshot.getDocument(), assets, snapshot.getParameters());
 		AssetsEdit      edit(assets, view);
 		callback(edit);
 	});
