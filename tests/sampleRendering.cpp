@@ -90,9 +90,9 @@ TEST_CASE("rendering::sampleRendering")
 		const FrameRange block{0, sampleRenderingTest::BUFFER_SIZE};
 		const auto noteOn  = m::MidiEvent::makeFrom3Bytes(m::MidiEvent::CHANNEL_NOTE_ON, 60, 127);
 		const auto noteOff = m::MidiEvent::makeFrom3Bytes(m::MidiEvent::CHANNEL_NOTE_OFF, 60, 0);
-		const m::model::Action otherAction{{}, ID{99}, sampleRenderingTest::SCENE, {}, noteOn};
-		const m::model::Action stopAction{{}, sampleRenderingTest::CHANNEL_ID, sampleRenderingTest::SCENE, {}, noteOff};
-		const m::model::Action startAction{{}, sampleRenderingTest::CHANNEL_ID, sampleRenderingTest::SCENE, {}, noteOn};
+		const m::model::Action otherAction{{}, ID{99}, sampleRenderingTest::SCENE, {}, noteOn, {}};
+		const m::model::Action stopAction{{}, sampleRenderingTest::CHANNEL_ID, sampleRenderingTest::SCENE, {}, noteOff, {}};
+		const m::model::Action startAction{{}, sampleRenderingTest::CHANNEL_ID, sampleRenderingTest::SCENE, {}, noteOn, {}};
 
 		SECTION("an action on another channel does not erase a loop rewind")
 		{
@@ -115,6 +115,7 @@ TEST_CASE("rendering::sampleRendering")
 			fixture.channel.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC;
 			view.getParameters().setPlayStatus(ChannelStatus::PLAY);
 			view.getParameters().setReadActions(true);
+			view.getParameters().setRecStatus(ChannelStatus::PLAY);
 			const m::Sequencer::EventBuffer events{
 			    {EventType::ACTIONS, 0, 100, stopAction, sampleRenderingTest::SCENE},
 			    {EventType::ACTIONS, 0, 200, otherAction, sampleRenderingTest::SCENE}};
@@ -128,6 +129,7 @@ TEST_CASE("rendering::sampleRendering")
 		{
 			fixture.channel.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC;
 			view.getParameters().setReadActions(true);
+			view.getParameters().setRecStatus(ChannelStatus::PLAY);
 			const m::Sequencer::EventBuffer events{
 			    {EventType::ACTIONS, 0, 100, startAction, sampleRenderingTest::SCENE},
 			    {EventType::ACTIONS, 0, 200, otherAction, sampleRenderingTest::SCENE}};
@@ -141,6 +143,7 @@ TEST_CASE("rendering::sampleRendering")
 		{
 			fixture.channel.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC;
 			view.getParameters().setReadActions(true);
+			view.getParameters().setRecStatus(ChannelStatus::PLAY);
 			const m::Sequencer::EventBuffer events{
 			    {EventType::ACTIONS, 0, 100, startAction, sampleRenderingTest::SCENE},
 			    {EventType::ACTIONS, 0, 200, stopAction, sampleRenderingTest::SCENE},
