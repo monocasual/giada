@@ -68,6 +68,7 @@ TEST_CASE("Sample loading resets channel playback", "[channel-manager]")
 		previewParams->setTracker(123);
 		previewParams->setPlayStatus(ChannelStatus::PLAY);
 		manager.loadWaveInPreviewChannel(channelId, Scene{0});
+		model.flush();
 		REQUIRE(previewParams->getTracker() == 0);
 		REQUIRE(previewParams->getPlayStatus() == ChannelStatus::OFF);
 
