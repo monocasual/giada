@@ -33,7 +33,7 @@ namespace giada::m
 {
 namespace
 {
-RubberBand::RubberBandStretcher::Options toRubberBandOptions_(Stretcher::Quality q)
+RubberBand::RubberBandStretcher::Options toRubberBandOptions_(StretcherQuality q)
 {
 	using Option = RubberBand::RubberBandStretcher::Option;
 
@@ -47,13 +47,13 @@ RubberBand::RubberBandStretcher::Options toRubberBandOptions_(Stretcher::Quality
 
 	switch (q)
 	{
-	case Stretcher::Quality::FAST:
+	case StretcherQuality::FAST:
 		return base | Option::OptionEngineFaster | Option::OptionPitchHighSpeed;
-	case Stretcher::Quality::NORMAL:
+	case StretcherQuality::NORMAL:
 		return base | Option::OptionEngineFaster | Option::OptionPitchHighConsistency;
-	case Stretcher::Quality::HIGH:
+	case StretcherQuality::HIGH:
 		return base | Option::OptionEngineFiner | Option::OptionPitchHighConsistency;
-	case Stretcher::Quality::BEST:
+	case StretcherQuality::BEST:
 		return base | Option::OptionEngineFiner | Option::OptionPitchHighQuality;
 	default:
 		assert(false);
@@ -65,7 +65,7 @@ RubberBand::RubberBandStretcher::Options toRubberBandOptions_(Stretcher::Quality
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-Stretcher::Stretcher(int sampleRate, Quality quality)
+Stretcher::Stretcher(int sampleRate, StretcherQuality quality)
 : m_stretcher(RubberBand::RubberBandStretcher(
       sampleRate, G_MAX_IO_CHANS, toRubberBandOptions_(quality)))
 {

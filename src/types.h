@@ -67,6 +67,14 @@ enum class PlaybackMode
 	ELASTIC
 };
 
+enum class StretcherQuality
+{
+	FAST = 1, // Cheapest pitch mode, lowest CPU, for scrubbing/preview only
+	NORMAL,   // Safe for live pitch changes, good realtime default
+	HIGH,     // Safe for live pitch changes, higher quality, more CPU
+	BEST      // Max quality, assumes pitch is held steady during a given stretch
+};
+
 struct PluginSortMode
 {
 	PluginSortMethod method;
