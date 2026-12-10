@@ -64,17 +64,18 @@ struct Data
 	Sample                getSample() const;
 	const m::model::Wave* getWave() const;
 
-	ID          channelId;
-	Scene       scene;
-	std::string name;
-	float       volume;
-	float       pan;
-	Frame       waveSize;
-	int         waveBits;
-	float       waveDuration;
-	int         waveRate;
-	std::string wavePath;
-	bool        isLogical;
+	ID               channelId;
+	Scene            scene;
+	std::string      name;
+	float            volume;
+	float            pan;
+	StretcherQuality stretcherQuality;
+	Frame            waveSize;
+	int              waveBits;
+	float            waveDuration;
+	int              waveRate;
+	std::string      wavePath;
+	bool             isLogical;
 
 private:
 	friend void update(Data&);
@@ -118,6 +119,7 @@ void fade(ID channelId, Frame a, Frame b, m::wfx::Fade type);
 void smoothEdges(ID channelId, Frame a, Frame b);
 void shift(ID channelId, Frame offset);
 void reload(ID channelId);
+void setStretcherQuality(ID channelId, StretcherQuality);
 
 void setLoop(bool);
 void preparePreview(ID channelId);

@@ -317,4 +317,12 @@ void SampleEditorApi::reload(ID channelId)
 	m_channelManager.loadSampleChannel(channelId, wavePath, sampleRate, rsmpQuality, scene);
 	loadPreviewChannel(channelId); // Refresh preview channel properties
 }
+
+/* -------------------------------------------------------------------------- */
+
+void SampleEditorApi::setStretcherQuality(ID channelId, StretcherQuality q)
+{
+	const int sampleRate = m_model.read().getDocument().kernelAudio.samplerate;
+	m_channelManager.setStretcherQuality(channelId, sampleRate, q);
+}
 } // namespace giada::m

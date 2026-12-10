@@ -159,6 +159,8 @@ public:
 
 		void notifyLastChunk() const;
 
+		void setStretcherQuality(int sampleRate, StretcherQuality) const;
+
 	private:
 		using MidiQueue = moodycamel::ConcurrentQueue<MidiEvent>;
 

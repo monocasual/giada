@@ -752,6 +752,21 @@ void ChannelManager::setPreviewTracker(Frame f)
 
 /* -------------------------------------------------------------------------- */
 
+void ChannelManager::setStretcherQuality(ID channelId, int sampleRate, StretcherQuality quality)
+{
+	m_model.write(model::SwapType::SOFT, [channelId, sampleRate, quality](model::ModelEdit& e)
+	{
+		model::Assets&   assets    = e.getAssets();
+		model::Document& doc       = e.getDocument();
+		auto             rendering = assets.channelsRendering.get(channelId);
+
+		doc.tracks.getChannel(channelId).sampleChannel->stretcherQuality = quality;
+		rendering->setStretcherQuality(sampleRate, quality);
+	});
+}
+
+/* -------------------------------------------------------------------------- */
+
 void ChannelManager::finalizeActionRec(const std::unordered_set<ID>& ids)
 {
 	m_model.write(model::SwapType::HARD, [ids](model::ModelEdit& edit)

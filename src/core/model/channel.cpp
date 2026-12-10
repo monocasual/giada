@@ -249,6 +249,13 @@ void Channel::Rendering::notifyLastChunk() const
 }
 
 /* -------------------------------------------------------------------------- */
+
+void Channel::Rendering::setStretcherQuality(int sampleRate, StretcherQuality quality) const
+{
+	m_stretcher.emplace(sampleRate, quality);
+}
+
+/* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 

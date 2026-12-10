@@ -36,6 +36,7 @@ SampleChannel::SampleChannel()
 : inputMonitor(false)
 , overdubProtection(false)
 , mode(SamplePlayerMode::SINGLE_BASIC)
+, stretcherQuality(StretcherQuality::FAST)
 , velocityAsVol(false)
 {
 }
@@ -46,6 +47,7 @@ SampleChannel::SampleChannel(const Patch::Channel& p, const SceneArray<Sample>& 
 : inputMonitor(p.inputMonitor)
 , overdubProtection(p.overdubProtection)
 , mode(p.mode)
+, stretcherQuality(p.stretcherQuality)
 , velocityAsVol(p.midiInVeloAsVol)
 {
 	std::size_t sceneIndex = 0;

@@ -73,6 +73,7 @@ public:
 	bool             inputMonitor;
 	bool             overdubProtection;
 	SamplePlayerMode mode;
+	StretcherQuality stretcherQuality;
 	bool             velocityAsVol; // Velocity drives volume
 
 private:

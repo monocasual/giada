@@ -108,6 +108,7 @@ struct Patch
 		// sample channel
 		SceneArray<Sample> samples           = {};
 		SamplePlayerMode   mode              = SamplePlayerMode::SINGLE_BASIC;
+		StretcherQuality   stretcherQuality  = StretcherQuality::FAST;
 		bool               readActions       = false;
 		bool               inputMonitor      = false;
 		bool               overdubProtection = false;

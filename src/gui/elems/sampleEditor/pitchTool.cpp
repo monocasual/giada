@@ -69,6 +69,7 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 {
 	m_playbackModeLabel = new geBox("Mode", FL_ALIGN_CENTER);
 	m_playbackMode      = new geChoice();
+	m_quality           = new geChoice();
 	m_pitchLabel        = new geBox(g_ui->getI18Text(LangMap::SAMPLEEDITOR_PITCH), FL_ALIGN_CENTER);
 	m_pitch             = new geInput();
 	m_timeLabel         = new geBox("Time", FL_ALIGN_CENTER);
@@ -77,6 +78,8 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 
 	addWidget(m_playbackModeLabel, 50);
 	addWidget(m_playbackMode, 70);
+	addWidget(new geBox("Quality", FL_ALIGN_CENTER), 50);
+	addWidget(m_quality, 70);
 	addWidget(m_pitchLabel, 50);
 	addWidget(m_pitch, 70);
 	addWidget(m_timeLabel, 50);
@@ -132,6 +135,16 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 		updateInputStates();
 	};
 
+	m_quality->addItem("Fast", static_cast<int>(StretcherQuality::FAST));
+	m_quality->addItem("Normal", static_cast<int>(StretcherQuality::NORMAL));
+	m_quality->addItem("High", static_cast<int>(StretcherQuality::HIGH));
+	m_quality->addItem("Best", static_cast<int>(StretcherQuality::BEST));
+	m_quality->onChange = [this](int id)
+	{
+		c::channel::setStretcherQuality(m_data.channelId, static_cast<StretcherQuality>(id));
+		updateInputStates();
+	};
+
 	m_time->setType(FL_FLOAT_INPUT);
 	m_time->setWhen(FL_WHEN_RELEASE | FL_WHEN_ENTER_KEY); // on focus lost or enter key
 	m_time->onChange = [this](const std::string& val)
@@ -139,14 +152,16 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 		c::channel::setChannelTime(m_data.channelId, utils::string::toFloat(val));
 	};
 
-	update(m_data.getSample());
+	update(m_data);
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gePitchTool::update(const Sample& sample)
+void gePitchTool::update(const c::sampleEditor::Data& data)
 {
+	const Sample& sample = data.getSample();
 	m_playbackMode->showItem(static_cast<int>(sample.playbackMode));
+	m_quality->showItem(static_cast<int>(data.stretcherQuality));
 	m_pitch->setValue(fmt::format("{:.4f}", sample.pitch)); // 4 digits
 	m_time->setValue(fmt::format("{:.4f}", sample.time));   // 4 digits
 	updateInputStates();
@@ -158,6 +173,7 @@ void gePitchTool::updateInputStates()
 {
 	const auto currentPlaybackMode = static_cast<PlaybackMode>(m_playbackMode->getSelectedId());
 	u::gui::setActive(m_time, currentPlaybackMode == PlaybackMode::ELASTIC);
+	u::gui::setActive(m_quality, currentPlaybackMode == PlaybackMode::ELASTIC);
 }
 
 /* -------------------------------------------------------------------------- */

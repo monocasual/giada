@@ -76,6 +76,7 @@ public:
 	void setRange(ID channelId, FrameRange);
 	void resetRange(ID channelId);
 	void reload(ID channelId);
+	void setStretcherQuality(ID channelId, StretcherQuality);
 
 private:
 	model::Model&       m_model;
