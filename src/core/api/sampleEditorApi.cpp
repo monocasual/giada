@@ -46,12 +46,12 @@ void editWave_(model::Model& model, ID channelId, Edit edit)
 	model.write(model::SwapType::HARD,
 	    [channelId, scene, edit = std::move(edit)](model::ModelEdit& modelEdit)
 	{
-		model::Document& doc    = modelEdit.getDocument();
-		model::Assets&   assets = modelEdit.getAssets();
-		model::Channel& channel      = doc.tracks.getChannel(channelId);
-		const ID        waveId       = channel.sampleChannel->getWaveId(scene);
-		const auto      originalWave = assets.waves.get(waveId);
-		auto            editedWave   = std::make_shared<model::Wave>(*originalWave);
+		model::Document& doc          = modelEdit.getDocument();
+		model::Assets&   assets       = modelEdit.getAssets();
+		model::Channel&  channel      = doc.tracks.getChannel(channelId);
+		const ID         waveId       = channel.sampleChannel->getWaveId(scene);
+		const auto       originalWave = assets.waves.get(waveId);
+		auto             editedWave   = std::make_shared<model::Wave>(*originalWave);
 
 		edit(*editedWave);
 
@@ -250,8 +250,8 @@ void SampleEditorApi::trim(ID channelId, Frame a, Frame b)
 
 void SampleEditorApi::shift(ID channelId, Frame offset)
 {
-	const auto  view     = m_model.read();
-	const auto& channel  = view.getDocument().tracks.getChannel(channelId);
+	const auto  view    = m_model.read();
+	const auto& channel = view.getDocument().tracks.getChannel(channelId);
 
 	assert(channel.sampleChannel);
 

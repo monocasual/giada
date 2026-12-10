@@ -38,11 +38,11 @@ RubberBand::RubberBandStretcher::Options toRubberBandOptions_(Stretcher::Quality
 	using Option = RubberBand::RubberBandStretcher::Option;
 
 	/* Rationale for the base options:
-		- OptionProcessRealTime: Run the stretcher in real-time mode;
-		- OptionChannelsTogether: Channels are handled for higher synchronisation.
-		  The Stretcher input will be treaded as a stereo pair to maximise clarity
-		  at the centre and preserve mono compatibility. The counterpart
-		  'OptionChannelsApart' tends to generate an unnatural increase in "width". */
+	    - OptionProcessRealTime: Run the stretcher in real-time mode;
+	    - OptionChannelsTogether: Channels are handled for higher synchronisation.
+	      The Stretcher input will be treaded as a stereo pair to maximise clarity
+	      at the centre and preserve mono compatibility. The counterpart
+	      'OptionChannelsApart' tends to generate an unnatural increase in "width". */
 	const auto base = Option::OptionProcessRealTime | Option::OptionChannelsTogether;
 
 	switch (q)
