@@ -93,14 +93,16 @@ void Channel::Parameters::kickIn(Frame f) const
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-Channel::Rendering::Rendering(ChannelType type, int sampleRate, int bufferSize, Resampler::Quality quality)
+Channel::Rendering::Rendering(ChannelType type, int sampleRate, int bufferSize,
+    Resampler::Quality resamplerQuality, StretcherQuality stretcherQuality)
 : m_audioBuffer(bufferSize, G_MAX_IO_CHANS)
+, m_resamplerQuality(resamplerQuality)
 {
 	if (type == ChannelType::SAMPLE || type == ChannelType::PREVIEW)
 	{
 		m_quantizer.emplace();
-		m_resampler.emplace(quality);
-		m_stretcher.emplace(sampleRate);
+		m_resampler.emplace(resamplerQuality);
+		m_stretcher.emplace(sampleRate, stretcherQuality);
 	}
 }
 
@@ -130,6 +132,10 @@ const juce::MidiBuffer& Channel::Rendering::prepareMidiBuffer() const
 /* -------------------------------------------------------------------------- */
 
 const mcl::AudioBuffer& Channel::Rendering::getAudioBuffer() const { return m_audioBuffer; }
+
+/* -------------------------------------------------------------------------- */
+
+Resampler::Quality Channel::Rendering::getResamplerQuality() const { return m_resamplerQuality; }
 
 /* -------------------------------------------------------------------------- */
 
@@ -246,13 +252,6 @@ void Channel::Rendering::notifyLastChunk() const
 	assert(m_stretcher && m_resampler);
 	m_resampler->last();
 	m_stretcher->last();
-}
-
-/* -------------------------------------------------------------------------- */
-
-void Channel::Rendering::setStretcherQuality(int sampleRate, StretcherQuality quality) const
-{
-	m_stretcher.emplace(sampleRate, quality);
 }
 
 /* -------------------------------------------------------------------------- */

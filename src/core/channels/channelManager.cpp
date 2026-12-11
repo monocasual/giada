@@ -752,16 +752,29 @@ void ChannelManager::setPreviewTracker(Frame f)
 
 /* -------------------------------------------------------------------------- */
 
-void ChannelManager::setStretcherQuality(ID channelId, int sampleRate, StretcherQuality quality)
+void ChannelManager::setStretcherQuality(ID channelId, StretcherQuality quality)
 {
-	m_model.write(model::SwapType::SOFT, [channelId, sampleRate, quality](model::ModelEdit& e)
+	m_model.write(model::SwapType::SOFT, [channelId, quality](model::ModelEdit& e)
 	{
-		model::Assets&   assets    = e.getAssets();
-		model::Document& doc       = e.getDocument();
-		auto             rendering = assets.channelsRendering.get(channelId);
+		model::Assets&   assets  = e.getAssets();
+		model::Document& doc     = e.getDocument();
+		model::Channel&  channel = doc.tracks.getChannel(channelId);
 
-		doc.tracks.getChannel(channelId).sampleChannel->stretcherQuality = quality;
-		rendering->setStretcherQuality(sampleRate, quality);
+		assert(channel.sampleChannel);
+
+		if (channel.sampleChannel->stretcherQuality == quality)
+			return;
+
+		/* We replace the whole Channel::Rendering object. Drastic move, but it's
+		correct and thread-safe. */
+
+		const auto curRendering = assets.channelsRendering.get(channelId);
+		auto       newRendering = std::make_shared<model::Channel::Rendering>(
+            channel.type, doc.kernelAudio.samplerate, curRendering->getAudioBuffer().countFrames(),
+            curRendering->getResamplerQuality(), quality);
+
+		assets.channelsRendering.set(channelId, std::move(newRendering));
+		channel.sampleChannel->stretcherQuality = quality;
 	});
 }
 

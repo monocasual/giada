@@ -95,11 +95,13 @@ public:
 	class Rendering final
 	{
 	public:
-		Rendering(ChannelType, int sampleRate, int bufferSize, Resampler::Quality);
+		Rendering(ChannelType, int sampleRate, int bufferSize, Resampler::Quality,
+		    StretcherQuality = StretcherQuality::FAST);
 
 		void                        pushMidiEvent(MidiEvent e) const;
 		const juce::MidiBuffer&     prepareMidiBuffer() const;
 		const mcl::AudioBuffer&     getAudioBuffer() const;
+		Resampler::Quality          getResamplerQuality() const;
 		Quantizer&                  getQuantizer() const;
 		rendering::RenderInfo::Mode getPendingRenderMode() const;
 		void                        setPendingRenderMode(rendering::RenderInfo::Mode) const;
@@ -159,8 +161,6 @@ public:
 
 		void notifyLastChunk() const;
 
-		void setStretcherQuality(int sampleRate, StretcherQuality) const;
-
 	private:
 		using MidiQueue = moodycamel::ConcurrentQueue<MidiEvent>;
 
@@ -187,6 +187,8 @@ public:
 		changes by the RealtimeModel mechanism). Let's put it in the shared state
 		here. Same applies for the Stretcher, too. */
 
+		/* The quality in use may differ from the current global configuration. */
+		const Resampler::Quality         m_resamplerQuality;
 		mutable std::optional<Resampler> m_resampler;
 		mutable std::optional<Stretcher> m_stretcher;
 	};

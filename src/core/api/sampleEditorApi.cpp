@@ -322,7 +322,6 @@ void SampleEditorApi::reload(ID channelId)
 
 void SampleEditorApi::setStretcherQuality(ID channelId, StretcherQuality q)
 {
-	const int sampleRate = m_model.read().getDocument().kernelAudio.samplerate;
-	m_channelManager.setStretcherQuality(channelId, sampleRate, q);
+	m_channelManager.setStretcherQuality(channelId, q);
 }
 } // namespace giada::m
