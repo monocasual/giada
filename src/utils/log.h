@@ -33,6 +33,7 @@
 #include "src/core/const.h"
 #include "src/utils/fs.h"
 #include <fmt/core.h>
+#include <fmt/format.h>
 #include <fmt/ostream.h>
 #include <fstream>
 #include <string>
