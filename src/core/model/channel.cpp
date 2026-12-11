@@ -30,6 +30,7 @@
 #if G_DEBUG_MODE
 #include "src/utils/string.h"
 #include <fmt/core.h>
+#include <fmt/format.h>
 #endif
 
 namespace giada::m::model

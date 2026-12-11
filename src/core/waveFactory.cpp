@@ -36,6 +36,7 @@
 #include "src/utils/log.h"
 #include <cmath>
 #include <fmt/core.h>
+#include <fmt/format.h>
 #include <memory>
 #include <samplerate.h>
 
