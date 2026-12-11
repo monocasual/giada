@@ -94,7 +94,7 @@ void Channel::Parameters::kickIn(Frame f) const
 /* -------------------------------------------------------------------------- */
 
 Channel::Rendering::Rendering(ChannelType type, int sampleRate, int bufferSize,
-    Resampler::Quality resamplerQuality, StretcherQuality stretcherQuality)
+    ResamplerQuality resamplerQuality, StretcherQuality stretcherQuality)
 : m_audioBuffer(bufferSize, G_MAX_IO_CHANS)
 , m_resamplerQuality(resamplerQuality)
 {
@@ -135,7 +135,7 @@ const mcl::AudioBuffer& Channel::Rendering::getAudioBuffer() const { return m_au
 
 /* -------------------------------------------------------------------------- */
 
-Resampler::Quality Channel::Rendering::getResamplerQuality() const { return m_resamplerQuality; }
+ResamplerQuality Channel::Rendering::getResamplerQuality() const { return m_resamplerQuality; }
 
 /* -------------------------------------------------------------------------- */
 

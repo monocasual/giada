@@ -47,7 +47,7 @@ Resampler::MonoResampler::MonoResampler()
 
 /* -------------------------------------------------------------------------- */
 
-Resampler::MonoResampler::MonoResampler(Resampler::Quality quality)
+Resampler::MonoResampler::MonoResampler(ResamplerQuality quality)
 : MonoResampler()
 {
 	alloc(quality);
@@ -97,7 +97,7 @@ long Resampler::MonoResampler::callback(float** audio)
 
 /* -------------------------------------------------------------------------- */
 
-void Resampler::MonoResampler::alloc(Quality quality)
+void Resampler::MonoResampler::alloc(ResamplerQuality quality)
 {
 	if (m_state != nullptr)
 		src_delete(m_state);
@@ -145,7 +145,7 @@ Resampler::Resampler()
 
 /* -------------------------------------------------------------------------- */
 
-Resampler::Resampler(Quality quality)
+Resampler::Resampler(ResamplerQuality quality)
 : Resampler()
 {
 	m_left.alloc(quality);

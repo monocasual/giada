@@ -7,6 +7,7 @@
 #include <unordered_set>
 
 using namespace giada::m;
+using giada::ResamplerQuality;
 
 TEST_CASE("waveFactory")
 {
@@ -18,7 +19,7 @@ TEST_CASE("waveFactory")
 	SECTION("test creation")
 	{
 		waveFactory::Result res = waveFactory::createFromFile(TEST_WAV_PATH,
-		    /*ID=*/{}, /*sampleRate=*/SAMPLE_RATE, Resampler::Quality::LINEAR);
+		    /*ID=*/{}, /*sampleRate=*/SAMPLE_RATE, ResamplerQuality::LINEAR);
 
 		REQUIRE(res.status == G_RES_OK);
 		REQUIRE(res.wave->getRate() == SAMPLE_RATE);
@@ -42,10 +43,10 @@ TEST_CASE("waveFactory")
 	SECTION("test resampling")
 	{
 		waveFactory::Result res = waveFactory::createFromFile(TEST_WAV_PATH,
-		    /*ID=*/{}, /*sampleRate=*/SAMPLE_RATE, Resampler::Quality::LINEAR);
+		    /*ID=*/{}, /*sampleRate=*/SAMPLE_RATE, ResamplerQuality::LINEAR);
 
 		int oldSize = res.wave->getBuffer().countFrames();
-		waveFactory::resample(*res.wave.get(), Resampler::Quality::LINEAR, SAMPLE_RATE * 2);
+		waveFactory::resample(*res.wave.get(), ResamplerQuality::LINEAR, SAMPLE_RATE * 2);
 
 		REQUIRE(res.wave->getRate() == SAMPLE_RATE * 2);
 		REQUIRE(res.wave->getBuffer().countFrames() == oldSize * 2);

@@ -82,7 +82,7 @@ LoadState Model::load(
     PluginManager&     pluginManager,
     int                sampleRate,
     int                bufferSize,
-    Resampler::Quality rsmpQuality)
+    ResamplerQuality rsmpQuality)
 {
 	const float sampleRateRatio = sampleRate / static_cast<float>(patch.samplerate);
 

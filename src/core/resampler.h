@@ -27,6 +27,7 @@
 #ifndef G_RESAMPLER_H
 #define G_RESAMPLER_H
 
+#include "src/types.h"
 #include <cstddef>
 #include <samplerate.h>
 
@@ -40,15 +41,6 @@ namespace giada::m
 class Resampler final
 {
 public:
-	enum class Quality
-	{
-		SINC_BEST       = 0,
-		SINC_MEDIUM     = 1,
-		SINC_FASTEST    = 2,
-		ZERO_ORDER_HOLD = 3,
-		LINEAR          = 4
-	};
-
 	/* Result
 	A Result object is returned by the process() function below, containing the
 	number of frames used from input and generated to output. */
@@ -60,7 +52,7 @@ public:
 	};
 
 	Resampler(); // Invalid
-	Resampler(Quality quality);
+	Resampler(ResamplerQuality quality);
 	Resampler(const Resampler& o)          = delete;
 	Resampler(Resampler&&)                 = delete;
 	Resampler& operator=(const Resampler&) = delete;
@@ -95,7 +87,7 @@ private:
 	{
 	public:
 		MonoResampler(); // Invalid
-		MonoResampler(Quality quality);
+		MonoResampler(ResamplerQuality quality);
 		MonoResampler(const Resampler& o)          = delete;
 		MonoResampler(Resampler&&)                 = delete;
 		MonoResampler& operator=(const Resampler&) = delete;
@@ -119,7 +111,7 @@ private:
 
 		void last() const;
 
-		void alloc(Quality quality);
+		void alloc(ResamplerQuality quality);
 
 	private:
 		static long callback(void* self, float** audio);
@@ -131,7 +123,7 @@ private:
 		static constexpr int CHUNK_LEN = 256;
 
 		SRC_STATE*          m_state;
-		Quality             m_quality;
+		ResamplerQuality    m_quality;
 		mutable float*      m_input;       // Pointer to input data
 		mutable std::size_t m_inputPos;    // Where to read from input
 		mutable std::size_t m_inputLength; // Total number of frames in input data

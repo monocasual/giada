@@ -67,6 +67,15 @@ enum class PlaybackMode
 	ELASTIC
 };
 
+enum class ResamplerQuality
+{
+	SINC_BEST       = 0,
+	SINC_MEDIUM     = 1,
+	SINC_FASTEST    = 2,
+	ZERO_ORDER_HOLD = 3,
+	LINEAR          = 4
+};
+
 enum class StretcherQuality
 {
 	FAST = 0, // Cheapest pitch mode, lowest CPU, for scrubbing/preview only

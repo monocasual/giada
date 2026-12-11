@@ -52,7 +52,7 @@ struct Assets
 	    std::vector<std::shared_ptr<Plugin>>& plugins,
 	    int                                   sampleRate,
 	    int                                   bufferSize,
-	    Resampler::Quality);
+	    ResamplerQuality);
 
 	void store(Patch&, const Tracks&) const;
 

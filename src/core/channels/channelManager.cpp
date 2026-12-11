@@ -127,7 +127,7 @@ ChannelManager::ChannelManager(model::Model& model)
 void ChannelManager::reset(int sampleRate, Frame framesInBuffer)
 {
 	const bool               overdubProtection = false;
-	const Resampler::Quality rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	const ResamplerQuality   rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
 
 	channelFactory::Data masterOutData = channelFactory::create(MASTER_OUT_CHANNEL_ID,
 	    ChannelType::MASTER, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
@@ -180,7 +180,7 @@ void ChannelManager::setBufferSize(int bufferSize)
 void ChannelManager::addTrack(int sampleRate, Frame bufferSize)
 {
 	const bool               overdubProtection = false;
-	const Resampler::Quality rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	const ResamplerQuality   rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
 	channelFactory::Data     groupData         = channelFactory::create(/*id=*/{}, ChannelType::GROUP, sampleRate,
         bufferSize, rsmpQuality, overdubProtection);
 
@@ -228,7 +228,7 @@ ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
     int sampleRate, int bufferSize)
 {
 	const bool               overdubProtectionDefaultOn = m_model.read().getDocument().behaviors.overdubProtectionDefaultOn;
-	const Resampler::Quality rsmpQuality                = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	const ResamplerQuality   rsmpQuality                = m_model.read().getDocument().kernelAudio.rsmpQuality;
 
 	channelFactory::Data data      = channelFactory::create(/*id=*/{}, type, sampleRate,
         bufferSize, rsmpQuality, overdubProtectionDefaultOn);
@@ -254,7 +254,7 @@ ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
 /* -------------------------------------------------------------------------- */
 
 int ChannelManager::loadSampleChannel(ID channelId, const std::string& fname, int sampleRate,
-    Resampler::Quality quality, Scene scene)
+    ResamplerQuality quality, Scene scene)
 {
 	waveFactory::Result res = waveFactory::createFromFile(fname, /*id=*/{}, sampleRate, quality);
 	if (res.status != G_RES_OK)
@@ -305,7 +305,7 @@ void ChannelManager::cloneChannel(
 		model::Assets&           assets         = edit.getAssets();
 		const model::Channel&    oldChannel     = doc.tracks.getChannel(channelId);
 		const std::size_t        trackIndex     = doc.tracks.getByChannel(channelId).getIndex();
-		const Resampler::Quality rsmpQuality    = doc.kernelAudio.rsmpQuality;
+		const ResamplerQuality   rsmpQuality    = doc.kernelAudio.rsmpQuality;
 		channelFactory::Data     newChannelData = channelFactory::create(oldChannel, sampleRate, bufferSize, rsmpQuality);
 		const ID                 newChannelId   = newChannelData.channel.id;
 

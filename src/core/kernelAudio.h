@@ -94,7 +94,7 @@ public:
 	bool                isInputEnabled() const;
 	bool                isLimitOutput() const;
 	float               getRecTriggerLevel() const;
-	Resampler::Quality  getResamplerQuality() const;
+	ResamplerQuality    getResamplerQuality() const;
 	unsigned int        getBufferSize() const;
 	int                 getSampleRate() const;
 	int                 getChannelsOutCount() const;

@@ -67,7 +67,7 @@ public:
 	Loads data from a Patch object. */
 
 	LoadState load(const Patch&, PluginManager&, int sampleRate, int bufferSize,
-	    Resampler::Quality);
+	    ResamplerQuality);
 
 	/* store
 	Stores current data into a Conf object. */

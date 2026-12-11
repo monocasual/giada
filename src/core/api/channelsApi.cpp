@@ -117,7 +117,7 @@ int ChannelsApi::loadSampleChannel(ID channelId, const std::string& filePath)
 {
 	const Scene              scene       = m_sequencer.getCurrentScene();
 	const int                sampleRate  = m_kernelAudio.getSampleRate();
-	const Resampler::Quality rsmpQuality = m_kernelAudio.getResamplerQuality();
+	const ResamplerQuality   rsmpQuality = m_kernelAudio.getResamplerQuality();
 	return m_channelManager.loadSampleChannel(channelId, filePath, sampleRate, rsmpQuality, scene);
 }
 

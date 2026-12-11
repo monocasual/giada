@@ -45,11 +45,11 @@ IdManager channelId_;
 std::tuple<
     std::shared_ptr<model::Channel::Parameters>,
     std::shared_ptr<model::Channel::Rendering>>
-makeShared_(ChannelType type, int sampleRate, int bufferSize, Resampler::Quality quality,
+makeShared_(ChannelType type, int sampleRate, int bufferSize, ResamplerQuality resamplerQuality,
     StretcherQuality stretcherQuality)
 {
 	auto parameters = std::make_shared<model::Channel::Parameters>();
-	auto rendering  = std::make_shared<model::Channel::Rendering>(type, sampleRate, bufferSize, quality, stretcherQuality);
+	auto rendering  = std::make_shared<model::Channel::Rendering>(type, sampleRate, bufferSize, resamplerQuality, stretcherQuality);
 
 	return {parameters, rendering};
 }
@@ -74,14 +74,13 @@ void reset()
 /* -------------------------------------------------------------------------- */
 
 Data create(ID channelId, ChannelType type, int sampleRate, int bufferSize,
-    Resampler::Quality quality, bool overdubProtection)
+    ResamplerQuality resamplerQuality, bool overdubProtection)
 {
 	channelId = channelId_.generate(channelId);
 
-	model::Channel ch = model::Channel(type, channelId);
-	const StretcherQuality stretcherQuality = ch.sampleChannel
-	    ? ch.sampleChannel->stretcherQuality : StretcherQuality::FAST;
-	auto [parameters, rendering] = makeShared_(type, sampleRate, bufferSize, quality, stretcherQuality);
+	model::Channel         ch               = model::Channel(type, channelId);
+	const StretcherQuality stretcherQuality = ch.sampleChannel ? ch.sampleChannel->stretcherQuality : StretcherQuality::FAST;
+	auto [parameters, rendering]            = makeShared_(type, sampleRate, bufferSize, resamplerQuality, stretcherQuality);
 
 	if (ch.sampleChannel)
 		ch.sampleChannel->overdubProtection = overdubProtection;
@@ -91,12 +90,11 @@ Data create(ID channelId, ChannelType type, int sampleRate, int bufferSize,
 
 /* -------------------------------------------------------------------------- */
 
-Data create(const model::Channel& o, int sampleRate, int bufferSize, Resampler::Quality quality)
+Data create(const model::Channel& o, int sampleRate, int bufferSize, ResamplerQuality resamplerQuality)
 {
-	const StretcherQuality stretcherQuality = o.sampleChannel
-	    ? o.sampleChannel->stretcherQuality : StretcherQuality::FAST;
-	auto [parameters, rendering] = makeShared_(o.type, sampleRate, bufferSize, quality, stretcherQuality);
-	model::Channel ch            = model::Channel(o);
+	const StretcherQuality stretcherQuality = o.sampleChannel ? o.sampleChannel->stretcherQuality : StretcherQuality::FAST;
+	auto [parameters, rendering]            = makeShared_(o.type, sampleRate, bufferSize, resamplerQuality, stretcherQuality);
+	model::Channel ch                       = model::Channel(o);
 
 	ch.id = channelId_.generate();
 

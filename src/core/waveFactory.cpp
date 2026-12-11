@@ -104,7 +104,7 @@ void reset()
 
 /* -------------------------------------------------------------------------- */
 
-Result createFromFile(const std::string& path, ID id, int samplerate, Resampler::Quality quality)
+Result createFromFile(const std::string& path, ID id, int samplerate, ResamplerQuality quality)
 {
 	auto result = audioFileIO::read(path);
 	if (!result)
@@ -171,7 +171,7 @@ std::shared_ptr<model::Wave> createFromWave(const model::Wave& src, int a, int b
 
 /* -------------------------------------------------------------------------- */
 
-std::shared_ptr<model::Wave> deserializeWave(const Patch::Wave& w, int samplerate, Resampler::Quality quality)
+std::shared_ptr<model::Wave> deserializeWave(const Patch::Wave& w, int samplerate, ResamplerQuality quality)
 {
 	return createFromFile(w.path, w.id, samplerate, quality).wave;
 }
@@ -183,7 +183,7 @@ const Patch::Wave serializeWave(const ID waveId, const std::string& wavePath)
 
 /* -------------------------------------------------------------------------- */
 
-int resample(model::Wave& w, Resampler::Quality quality, int samplerate)
+int resample(model::Wave& w, ResamplerQuality quality, int samplerate)
 {
 	float ratio         = samplerate / (float)w.getRate();
 	int   newSizeFrames = static_cast<int>(ceil(w.getBuffer().countFrames() * ratio));

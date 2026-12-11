@@ -95,13 +95,13 @@ public:
 	class Rendering final
 	{
 	public:
-		Rendering(ChannelType, int sampleRate, int bufferSize, Resampler::Quality,
+		Rendering(ChannelType, int sampleRate, int bufferSize, ResamplerQuality,
 		    StretcherQuality = StretcherQuality::FAST);
 
 		void                        pushMidiEvent(MidiEvent e) const;
 		const juce::MidiBuffer&     prepareMidiBuffer() const;
 		const mcl::AudioBuffer&     getAudioBuffer() const;
-		Resampler::Quality          getResamplerQuality() const;
+		ResamplerQuality            getResamplerQuality() const;
 		Quantizer&                  getQuantizer() const;
 		rendering::RenderInfo::Mode getPendingRenderMode() const;
 		void                        setPendingRenderMode(rendering::RenderInfo::Mode) const;
@@ -188,7 +188,7 @@ public:
 		here. Same applies for the Stretcher, too. */
 
 		/* The quality in use may differ from the current global configuration. */
-		const Resampler::Quality         m_resamplerQuality;
+		const ResamplerQuality           m_resamplerQuality;
 		mutable std::optional<Resampler> m_resampler;
 		mutable std::optional<Stretcher> m_stretcher;
 	};

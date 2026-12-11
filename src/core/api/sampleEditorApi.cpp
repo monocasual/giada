@@ -310,7 +310,7 @@ void SampleEditorApi::reload(ID channelId)
 	const auto view = m_model.read();
 
 	const int                sampleRate  = view.getDocument().kernelAudio.samplerate;
-	const Resampler::Quality rsmpQuality = view.getDocument().kernelAudio.rsmpQuality;
+	const ResamplerQuality   rsmpQuality = view.getDocument().kernelAudio.rsmpQuality;
 	const Scene              scene       = view.getParameters().sequencer.getCurrentScene();
 	const std::string        wavePath    = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
 	// TODO - error checking

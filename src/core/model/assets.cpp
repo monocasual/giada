@@ -47,7 +47,7 @@ LoadState Assets::load(
     std::vector<std::shared_ptr<Plugin>>& pluginsPtrs,
     int                                   sampleRate,
     int                                   bufferSize,
-    Resampler::Quality                    rsmpQuality)
+    ResamplerQuality                      rsmpQuality)
 {
 	init();
 

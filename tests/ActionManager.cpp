@@ -20,8 +20,8 @@ TEST_CASE("ActionRecorder")
 
 	model.reset();
 
-	channelFactory::Data channel1 = channelFactory::create(channelID1, ChannelType::SAMPLE, 44100, 1024, Resampler::Quality::LINEAR, false);
-	channelFactory::Data channel2 = channelFactory::create(channelID2, ChannelType::SAMPLE, 44100, 1024, Resampler::Quality::LINEAR, false);
+	channelFactory::Data channel1 = channelFactory::create(channelID1, ChannelType::SAMPLE, 44100, 1024, ResamplerQuality::LINEAR, false);
+	channelFactory::Data channel2 = channelFactory::create(channelID2, ChannelType::SAMPLE, 44100, 1024, ResamplerQuality::LINEAR, false);
 
 	model.get().tracks.add(0, false);
 	model.get().tracks.get(0).getChannels().getAll() = {channel1.channel, channel2.channel};
