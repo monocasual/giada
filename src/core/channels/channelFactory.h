@@ -56,13 +56,12 @@ Creates a new channel. If channelId == 0 generates a new ID, reuse the one
 passed in otherwise. */
 
 Data create(ID channelId, ChannelType type, int sampleRate, int bufferSize,
-    ResamplerQuality, bool overdubProtection);
+    bool overdubProtection);
 
 /* create (2)
 Creates a new channel given an existing one (i.e. clone). */
 
-Data create(const model::Channel& ch, int sampleRate, int bufferSize,
-    ResamplerQuality);
+Data create(const model::Channel& ch, int sampleRate, int bufferSize);
 
 /* (de)deserializeChannel
 Creates a new channel given the patch raw data and vice versa. */

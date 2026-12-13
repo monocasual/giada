@@ -16,7 +16,6 @@ TEST_CASE("channelFactory")
 		    ChannelType::SAMPLE,
 		    /*sampleRate=*/44100,
 		    /*bufferSize=*/1024,
-		    ResamplerQuality::LINEAR,
 		    /*overdubProtection=*/false);
 
 		REQUIRE(data.channel.id.isValid()); // Id must be auto-generated if passed {} (invalid) in channelFactory::create
@@ -25,7 +24,7 @@ TEST_CASE("channelFactory")
 		SECTION("test clone")
 		{
 			channelFactory::Data clone = channelFactory::create(data.channel, /*sampleRate=*/44100,
-			    /*bufferSize=*/1024, ResamplerQuality::LINEAR);
+			    /*bufferSize=*/1024);
 
 			REQUIRE(clone.channel.id != data.channel.id); // Clone must have new ID
 			REQUIRE(clone.channel.type == data.channel.type);
