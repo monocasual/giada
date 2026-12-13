@@ -311,6 +311,7 @@ LangMap::LangMap()
 	m_data[CONFIG_AUDIO_RECTHRESHOLD]          = "Rec threshold (dB)";
 	m_data[CONFIG_AUDIO_ENABLEINPUT]           = "Enable Input";
 	m_data[CONFIG_AUDIO_RESAMPLING]            = "Resampling";
+	m_data[CONFIG_AUDIO_RESAMPLING_LABEL]      = "Controls the quality used when an imported sample's rate doesn't match the project's.";
 	m_data[CONFIG_AUDIO_RESAMPLING_SINCBEST]   = "Sinc best quality (very slow)";
 	m_data[CONFIG_AUDIO_RESAMPLING_SINCMEDIUM] = "Sinc medium quality (slow)";
 	m_data[CONFIG_AUDIO_RESAMPLING_SINCBASIC]  = "Sinc basic quality (medium)";

@@ -310,6 +310,7 @@ geTabAudio::geTabAudio(geompp::Rect<int> bounds)
 	m_bufferSize->onChange = [this](int id)
 	{ m_data.selectedBufferSize = id; };
 
+	m_rsmpQuality->copy_tooltip(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_LABEL));
 	m_rsmpQuality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCBEST), 0);
 	m_rsmpQuality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCMEDIUM), 1);
 	m_rsmpQuality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCBASIC), 2);

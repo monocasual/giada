@@ -305,6 +305,7 @@ public:
 	static constexpr auto CONFIG_AUDIO_RECTHRESHOLD          = "config_audio_recThreshold";
 	static constexpr auto CONFIG_AUDIO_ENABLEINPUT           = "config_audio_enableInput";
 	static constexpr auto CONFIG_AUDIO_RESAMPLING            = "config_audio_reseampling";
+	static constexpr auto CONFIG_AUDIO_RESAMPLING_LABEL      = "config_audio_reseampling_label";
 	static constexpr auto CONFIG_AUDIO_RESAMPLING_SINCBEST   = "config_audio_reseampling_sincBest";
 	static constexpr auto CONFIG_AUDIO_RESAMPLING_SINCMEDIUM = "config_audio_reseampling_sincMedium";
 	static constexpr auto CONFIG_AUDIO_RESAMPLING_SINCBASIC  = "config_audio_reseampling_sincBasic";
