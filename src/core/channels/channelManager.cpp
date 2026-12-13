@@ -552,9 +552,9 @@ void ChannelManager::setTime(ID channelId, float value, Scene scene)
 
 /* -------------------------------------------------------------------------- */
 
-void ChannelManager::setPlaybackMode(ID channelId, PlaybackMode playbackMode, Scene scene)
+void ChannelManager::setPlaybackMode(ID channelId, PlaybackMode playbackMode)
 {
-	m_model.write(model::SwapType::SOFT, [channelId, playbackMode, scene](model::DocumentEdit& edit)
+	m_model.write(model::SwapType::SOFT, [channelId, playbackMode](model::DocumentEdit& edit)
 	{
 		model::Document& doc     = edit.get();
 		model::Channel&  ch      = doc.tracks.getChannel(channelId);
@@ -562,8 +562,8 @@ void ChannelManager::setPlaybackMode(ID channelId, PlaybackMode playbackMode, Sc
 
 		assert(ch.sampleChannel);
 
-		ch.sampleChannel->setPlaybackMode(playbackMode, scene);
-		preview.sampleChannel->setPlaybackMode(playbackMode, Scene{0});
+		ch.sampleChannel->playbackMode      = playbackMode;
+		preview.sampleChannel->playbackMode = playbackMode;
 	});
 }
 

@@ -69,6 +69,7 @@ struct Data
 	std::string      name;
 	float            volume;
 	float            pan;
+	PlaybackMode     playbackMode;
 	StretcherQuality stretcherQuality;
 	Frame            waveSize;
 	int              waveBits;

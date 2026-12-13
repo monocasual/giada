@@ -160,7 +160,7 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 void gePitchTool::update(const c::sampleEditor::Data& data)
 {
 	const Sample& sample = data.getSample();
-	m_playbackMode->showItem(static_cast<int>(sample.playbackMode));
+	m_playbackMode->showItem(static_cast<int>(data.playbackMode));
 	m_quality->showItem(static_cast<int>(data.stretcherQuality));
 	m_pitch->setValue(fmt::format("{:.4f}", sample.pitch)); // 4 digits
 	m_time->setValue(fmt::format("{:.4f}", sample.time));   // 4 digits

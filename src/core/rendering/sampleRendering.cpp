@@ -277,15 +277,16 @@ ReadResult readWave(
 {
 	assert(view.hasWave());
 
-	const model::Channel::Rendering& rendering = view.getRendering();
-	const model::Wave&               wave      = *view.getWave();
-	const Sample&                    sample    = view.getSample();
+	const model::Channel::Rendering& rendering    = view.getRendering();
+	const model::Wave&               wave         = *view.getWave();
+	const Sample&                    sample       = view.getSample();
+	const PlaybackMode               playbackMode = view.getChannel().sampleChannel->playbackMode;
 
 	assert(start >= 0);
 	assert(sample.range.getB() <= wave.getBuffer().countFrames());
 	assert(offset < rendering.getAudioBuffer().countFrames());
 
-	if (sample.playbackMode == PlaybackMode::TAPE)
+	if (playbackMode == PlaybackMode::TAPE)
 	{
 		if (sample.pitch == 1.0f)
 			return readCopy_(view, start, offset);

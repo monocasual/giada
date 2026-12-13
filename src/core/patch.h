@@ -69,14 +69,13 @@ struct Patch
 
 	struct Sample
 	{
-		ID           waveId;
-		FrameRange   range;
-		Frame        shift        = 0;
-		float        pitch        = G_DEFAULT_PITCH;
-		float        time         = 1.0;
-		PlaybackMode playbackMode = PlaybackMode::TAPE;
+		ID         waveId;
+		FrameRange range;
+		Frame      shift = 0;
+		float      pitch = G_DEFAULT_PITCH;
+		float      time  = 1.0;
 	};
-	NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Sample, waveId, range, shift, pitch, time, playbackMode)
+	NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Sample, waveId, range, shift, pitch, time)
 
 	struct Channel
 	{
@@ -108,6 +107,7 @@ struct Patch
 		// sample channel
 		SceneArray<Sample> samples           = {};
 		SamplePlayerMode   mode              = SamplePlayerMode::SINGLE_BASIC;
+		PlaybackMode       playbackMode      = PlaybackMode::TAPE;
 		StretcherQuality   stretcherQuality  = StretcherQuality::FAST;
 		bool               readActions       = false;
 		bool               inputMonitor      = false;

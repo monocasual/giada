@@ -238,7 +238,7 @@ void ChannelsApi::setTime(ID channelId, float v)
 
 void ChannelsApi::setPlaybackMode(ID channelId, PlaybackMode mode)
 {
-	m_channelManager.setPlaybackMode(channelId, mode, m_sequencer.getCurrentScene());
+	m_channelManager.setPlaybackMode(channelId, mode);
 }
 
 /* -------------------------------------------------------------------------- */

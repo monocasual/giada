@@ -158,8 +158,7 @@ const Patch::Channel serializeChannel(const model::Channel& c)
 			           .range        = sample.range,
 			           .shift        = sample.shift,
 			           .pitch        = sample.pitch,
-			           .time         = sample.time,
-			           .playbackMode = sample.playbackMode};
+			           .time         = sample.time};
 		}
 		pc.mode              = c.sampleChannel->mode;
 		pc.stretcherQuality  = c.sampleChannel->stretcherQuality;

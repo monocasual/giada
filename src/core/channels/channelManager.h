@@ -177,7 +177,7 @@ public:
 	void increasePitchBySemitone(ID channelId, Scene);
 	void decreasePitchBySemitone(ID channelId, Scene);
 	void setTime(ID channelId, float value, Scene);
-	void setPlaybackMode(ID channelId, PlaybackMode, Scene);
+	void setPlaybackMode(ID channelId, PlaybackMode);
 	void setPan(ID channelId, float value);
 	void setRange(ID channelId, FrameRange, Scene);
 	void resetRange(ID channelId, Scene);

@@ -117,13 +117,12 @@ range by default. */
 
 struct Sample
 {
-	ID           waveId;
-	std::string  wavePath;
-	FrameRange   range;
-	Frame        shift        = 0;
-	float        pitch        = 1.0;
-	float        time         = 1.0;
-	PlaybackMode playbackMode = PlaybackMode::TAPE;
+	ID          waveId;
+	std::string wavePath;
+	FrameRange  range;
+	Frame       shift = 0;
+	float       pitch = 1.0;
+	float       time  = 1.0;
 };
 
 struct TimeSignature
