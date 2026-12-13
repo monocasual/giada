@@ -48,9 +48,7 @@ void reset()
 
 model::Action makeAction(ID id, ID channelId, Scene scene, Tick tick, MidiEvent e)
 {
-	model::Action out{actionId_.generate(id), channelId, scene, tick, e, {}, -1};
-	actionId_.set(id);
-	return out;
+	return model::Action{actionId_.generate(id), channelId, scene, tick, e, {}, -1};
 }
 
 model::Action makeAction(const Patch::Action& a)

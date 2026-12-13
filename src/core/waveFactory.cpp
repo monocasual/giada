@@ -113,8 +113,6 @@ Result createFromFile(const std::string& path, ID id, int samplerate, ResamplerQ
 	const audioFileIO::Info info   = audioFileIO::getInfo(path);
 	mcl::AudioBuffer&       buffer = result.value();
 
-	waveId_.set(id);
-
 	std::shared_ptr<model::Wave> wave = std::make_shared<model::Wave>(
 	    waveId_.generate(id), std::move(buffer),
 	    info.sampleRate, info.format);

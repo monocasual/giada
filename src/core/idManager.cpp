@@ -40,7 +40,7 @@ ID IdManager::generate(ID id)
 {
 	if (id.isValid())
 	{
-		m_id = id;
+		set(id); // Never lowers the counter, even if ids arrive out of order
 		return id;
 	}
 	return ++m_id;
