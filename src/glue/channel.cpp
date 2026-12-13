@@ -566,6 +566,13 @@ void setStretcherQuality(ID channelId, StretcherQuality q)
 
 /* -------------------------------------------------------------------------- */
 
+void setResamplerQuality(ID channelId, ResamplerQuality q)
+{
+	g_engine->getSampleEditorApi().setResamplerQuality(channelId, q);
+}
+
+/* -------------------------------------------------------------------------- */
+
 float setChannelPan(ID channelId, float v)
 {
 	g_engine->getChannelsApi().setPan(channelId, v);

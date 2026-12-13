@@ -192,6 +192,7 @@ public:
 	void freeWaveInPreviewChannel();
 	void setPreviewTracker(Frame f);
 	void setStretcherQuality(ID channelId, StretcherQuality);
+	void setResamplerQuality(ID channelId, ResamplerQuality);
 
 	/* onChannelsAltered
 	Fired when something is done on channels (added, removed, loaded, ...). */

@@ -780,6 +780,34 @@ void ChannelManager::setStretcherQuality(ID channelId, StretcherQuality quality)
 
 /* -------------------------------------------------------------------------- */
 
+void ChannelManager::setResamplerQuality(ID channelId, ResamplerQuality quality)
+{
+	m_model.write(model::SwapType::SOFT, [channelId, quality](model::ModelEdit& e)
+	{
+		model::Assets&   assets  = e.getAssets();
+		model::Document& doc     = e.getDocument();
+		model::Channel&  channel = doc.tracks.getChannel(channelId);
+
+		assert(channel.sampleChannel);
+
+		if (channel.sampleChannel->resamplerQuality == quality)
+			return;
+
+		/* We replace the whole Channel::Rendering object. Drastic move, but it's
+		correct and thread-safe. */
+
+		const auto curRendering = assets.channelsRendering.get(channelId);
+		auto       newRendering = std::make_shared<model::Channel::Rendering>(
+            channel.type, doc.kernelAudio.samplerate, curRendering->getAudioBuffer().countFrames(),
+            quality, channel.sampleChannel->stretcherQuality);
+
+		assets.channelsRendering.set(channelId, std::move(newRendering));
+		channel.sampleChannel->resamplerQuality = quality;
+	});
+}
+
+/* -------------------------------------------------------------------------- */
+
 void ChannelManager::finalizeActionRec(const std::unordered_set<ID>& ids)
 {
 	m_model.write(model::SwapType::HARD, [ids](model::ModelEdit& edit)

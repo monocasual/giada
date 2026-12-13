@@ -74,6 +74,7 @@ public:
 	SamplePlayerMode mode;
 	PlaybackMode     playbackMode;
 	StretcherQuality stretcherQuality;
+	ResamplerQuality resamplerQuality;
 	bool             velocityAsVol; // Velocity drives volume
 
 private:

@@ -83,6 +83,7 @@ constexpr auto PATCH_KEY_CHANNEL_SAMPLES              = "samples";
 constexpr auto PATCH_KEY_CHANNEL_MODE                 = "mode";
 constexpr auto PATCH_KEY_CHANNEL_PLAYBACK_MODE        = "playback_mode";
 constexpr auto PATCH_KEY_CHANNEL_STRETCHER_QUALITY    = "stretcher_quality";
+constexpr auto PATCH_KEY_CHANNEL_RESAMPLER_QUALITY    = "resampler_quality";
 constexpr auto PATCH_KEY_CHANNEL_READ_ACTIONS         = "read_actions";
 constexpr auto PATCH_KEY_CHANNEL_INPUT_MONITOR        = "input_monitor";
 constexpr auto PATCH_KEY_CHANNEL_OVERDUB_PROTECTION   = "overdub_protection";
@@ -252,6 +253,7 @@ void readChannels_(Patch& patch, const nlohmann::json& j)
 		c.mode              = static_cast<SamplePlayerMode>(jchannel.value(PATCH_KEY_CHANNEL_MODE, 1));
 		c.playbackMode      = static_cast<PlaybackMode>(jchannel.value(PATCH_KEY_CHANNEL_PLAYBACK_MODE, 1));
 		c.stretcherQuality  = static_cast<StretcherQuality>(jchannel.value(PATCH_KEY_CHANNEL_STRETCHER_QUALITY, 1));
+		c.resamplerQuality  = static_cast<ResamplerQuality>(jchannel.value(PATCH_KEY_CHANNEL_RESAMPLER_QUALITY, 1));
 		c.readActions       = jchannel.value(PATCH_KEY_CHANNEL_READ_ACTIONS, false);
 		c.inputMonitor      = jchannel.value(PATCH_KEY_CHANNEL_INPUT_MONITOR, false);
 		c.overdubProtection = jchannel.value(PATCH_KEY_CHANNEL_OVERDUB_PROTECTION, false);
@@ -410,6 +412,7 @@ void writeChannels_(const Patch& patch, nlohmann::json& j)
 		jchannel[PATCH_KEY_CHANNEL_MODE]                 = static_cast<int>(c.mode);
 		jchannel[PATCH_KEY_CHANNEL_PLAYBACK_MODE]        = static_cast<int>(c.playbackMode);
 		jchannel[PATCH_KEY_CHANNEL_STRETCHER_QUALITY]    = static_cast<int>(c.stretcherQuality);
+		jchannel[PATCH_KEY_CHANNEL_RESAMPLER_QUALITY]    = static_cast<int>(c.resamplerQuality);
 		jchannel[PATCH_KEY_CHANNEL_READ_ACTIONS]         = c.readActions;
 		jchannel[PATCH_KEY_CHANNEL_INPUT_MONITOR]        = c.inputMonitor;
 		jchannel[PATCH_KEY_CHANNEL_OVERDUB_PROTECTION]   = c.overdubProtection;

@@ -44,6 +44,7 @@ Data::Data(const m::model::ModelView& view, ID channelId)
 , pan(0.0f)
 , playbackMode(PlaybackMode::TAPE)
 , stretcherQuality(StretcherQuality::FAST)
+, resamplerQuality(ResamplerQuality::LINEAR)
 , waveSize(0)
 , waveBits(0)
 , waveDuration(0.0f)
@@ -66,6 +67,7 @@ void Data::update(const m::model::ModelView& view)
 	pan                 = channel.pan.asFloat();
 	playbackMode        = channel.sampleChannel->playbackMode;
 	stretcherQuality    = channel.sampleChannel->stretcherQuality;
+	resamplerQuality    = channel.sampleChannel->resamplerQuality;
 
 	m_sampleChannelView.emplace(m_view->makeSampleChannelView(channel, scene));
 	m_previewChannelView.emplace(m_view->makeSampleChannelView(

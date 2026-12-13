@@ -162,6 +162,7 @@ const Patch::Channel serializeChannel(const model::Channel& c)
 		}
 		pc.mode              = c.sampleChannel->mode;
 		pc.stretcherQuality  = c.sampleChannel->stretcherQuality;
+		pc.resamplerQuality  = c.sampleChannel->resamplerQuality;
 		pc.midiInVeloAsVol   = c.sampleChannel->velocityAsVol;
 		pc.inputMonitor      = c.sampleChannel->inputMonitor;
 		pc.overdubProtection = c.sampleChannel->overdubProtection;

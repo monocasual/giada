@@ -324,4 +324,11 @@ void SampleEditorApi::setStretcherQuality(ID channelId, StretcherQuality q)
 {
 	m_channelManager.setStretcherQuality(channelId, q);
 }
+
+/* -------------------------------------------------------------------------- */
+
+void SampleEditorApi::setResamplerQuality(ID channelId, ResamplerQuality q)
+{
+	m_channelManager.setResamplerQuality(channelId, q);
+}
 } // namespace giada::m

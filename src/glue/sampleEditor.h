@@ -71,6 +71,7 @@ struct Data
 	float            pan;
 	PlaybackMode     playbackMode;
 	StretcherQuality stretcherQuality;
+	ResamplerQuality resamplerQuality;
 	Frame            waveSize;
 	int              waveBits;
 	float            waveDuration;

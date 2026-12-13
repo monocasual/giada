@@ -135,13 +135,12 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 		updateInputStates();
 	};
 
-	m_quality->addItem("Fast", static_cast<int>(StretcherQuality::FAST));
-	m_quality->addItem("Normal", static_cast<int>(StretcherQuality::NORMAL));
-	m_quality->addItem("High", static_cast<int>(StretcherQuality::HIGH));
-	m_quality->addItem("Best", static_cast<int>(StretcherQuality::BEST));
 	m_quality->onChange = [this](int id)
 	{
-		c::channel::setStretcherQuality(m_data.channelId, static_cast<StretcherQuality>(id));
+		if (m_data.playbackMode == PlaybackMode::ELASTIC)
+			c::channel::setStretcherQuality(m_data.channelId, static_cast<StretcherQuality>(id));
+		else
+			c::channel::setResamplerQuality(m_data.channelId, static_cast<ResamplerQuality>(id));
 		updateInputStates();
 	};
 
@@ -161,7 +160,26 @@ void gePitchTool::update(const c::sampleEditor::Data& data)
 {
 	const Sample& sample = data.getSample();
 	m_playbackMode->showItem(static_cast<int>(data.playbackMode));
-	m_quality->showItem(static_cast<int>(data.stretcherQuality));
+
+	m_quality->clear();
+	if (data.playbackMode == PlaybackMode::ELASTIC)
+	{
+		m_quality->addItem("Fast", static_cast<int>(StretcherQuality::FAST));
+		m_quality->addItem("Normal", static_cast<int>(StretcherQuality::NORMAL));
+		m_quality->addItem("High", static_cast<int>(StretcherQuality::HIGH));
+		m_quality->addItem("Best", static_cast<int>(StretcherQuality::BEST));
+		m_quality->showItem(static_cast<int>(data.stretcherQuality));
+	}
+	else
+	{
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCBEST), static_cast<int>(ResamplerQuality::SINC_BEST));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCMEDIUM), static_cast<int>(ResamplerQuality::SINC_MEDIUM));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCBASIC), static_cast<int>(ResamplerQuality::SINC_FASTEST));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_ZEROORDER), static_cast<int>(ResamplerQuality::ZERO_ORDER_HOLD));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_LINEAR), static_cast<int>(ResamplerQuality::LINEAR));
+		m_quality->showItem(static_cast<int>(data.resamplerQuality));
+	}
+
 	m_pitch->setValue(fmt::format("{:.4f}", sample.pitch)); // 4 digits
 	m_time->setValue(fmt::format("{:.4f}", sample.time));   // 4 digits
 	updateInputStates();
@@ -173,7 +191,6 @@ void gePitchTool::updateInputStates()
 {
 	const auto currentPlaybackMode = static_cast<PlaybackMode>(m_playbackMode->getSelectedId());
 	u::gui::setActive(m_time, currentPlaybackMode == PlaybackMode::ELASTIC);
-	u::gui::setActive(m_quality, currentPlaybackMode == PlaybackMode::ELASTIC);
 }
 
 /* -------------------------------------------------------------------------- */

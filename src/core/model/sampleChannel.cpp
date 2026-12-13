@@ -38,6 +38,7 @@ SampleChannel::SampleChannel()
 , mode(SamplePlayerMode::SINGLE_BASIC)
 , playbackMode(PlaybackMode::TAPE)
 , stretcherQuality(StretcherQuality::FAST)
+, resamplerQuality(ResamplerQuality::LINEAR)
 , velocityAsVol(false)
 {
 }
@@ -50,6 +51,7 @@ SampleChannel::SampleChannel(const Patch::Channel& p, const SceneArray<Sample>& 
 , mode(p.mode)
 , playbackMode(p.playbackMode)
 , stretcherQuality(p.stretcherQuality)
+, resamplerQuality(p.resamplerQuality)
 , velocityAsVol(p.midiInVeloAsVol)
 {
 	std::size_t sceneIndex = 0;

@@ -77,6 +77,7 @@ public:
 	void resetRange(ID channelId);
 	void reload(ID channelId);
 	void setStretcherQuality(ID channelId, StretcherQuality);
+	void setResamplerQuality(ID channelId, ResamplerQuality);
 
 private:
 	model::Model&       m_model;

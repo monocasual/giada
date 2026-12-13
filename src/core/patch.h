@@ -109,6 +109,7 @@ struct Patch
 		SamplePlayerMode   mode              = SamplePlayerMode::SINGLE_BASIC;
 		PlaybackMode       playbackMode      = PlaybackMode::TAPE;
 		StretcherQuality   stretcherQuality  = StretcherQuality::FAST;
+		ResamplerQuality   resamplerQuality  = ResamplerQuality::LINEAR;
 		bool               readActions       = false;
 		bool               inputMonitor      = false;
 		bool               overdubProtection = false;
