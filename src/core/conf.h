@@ -58,7 +58,7 @@ struct Conf final
 	int                samplerate       = G_DEFAULT_SAMPLERATE;
 	int                buffersize       = G_DEFAULT_BUFSIZE;
 	bool               limitOutput      = false;
-	Resampler::Quality rsmpQuality      = Resampler::Quality::SINC_BEST;
+	ResamplerQuality   rsmpQuality      = ResamplerQuality::SINC_BEST;
 
 	RtMidi::Api           midiSystem = G_DEFAULT_MIDI_API;
 	std::set<std::size_t> midiDevicesOut;

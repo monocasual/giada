@@ -93,14 +93,15 @@ void Channel::Parameters::kickIn(Frame f) const
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-Channel::Rendering::Rendering(ChannelType type, int sampleRate, int bufferSize, Resampler::Quality quality)
+Channel::Rendering::Rendering(ChannelType type, int sampleRate, int bufferSize,
+    ResamplerQuality resamplerQuality, StretcherQuality stretcherQuality)
 : m_audioBuffer(bufferSize, G_MAX_IO_CHANS)
 {
 	if (type == ChannelType::SAMPLE || type == ChannelType::PREVIEW)
 	{
 		m_quantizer.emplace();
-		m_resampler.emplace(quality);
-		m_stretcher.emplace(sampleRate);
+		m_resampler.emplace(resamplerQuality);
+		m_stretcher.emplace(sampleRate, stretcherQuality);
 	}
 }
 

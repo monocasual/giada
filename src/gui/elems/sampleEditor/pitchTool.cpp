@@ -69,6 +69,7 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 {
 	m_playbackModeLabel = new geBox("Mode", FL_ALIGN_CENTER);
 	m_playbackMode      = new geChoice();
+	m_quality           = new geChoice();
 	m_pitchLabel        = new geBox(g_ui->getI18Text(LangMap::SAMPLEEDITOR_PITCH), FL_ALIGN_CENTER);
 	m_pitch             = new geInput();
 	m_timeLabel         = new geBox("Time", FL_ALIGN_CENTER);
@@ -77,6 +78,8 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 
 	addWidget(m_playbackModeLabel, 50);
 	addWidget(m_playbackMode, 70);
+	addWidget(new geBox("Quality", FL_ALIGN_CENTER), 50);
+	addWidget(m_quality, 70);
 	addWidget(m_pitchLabel, 50);
 	addWidget(m_pitch, 70);
 	addWidget(m_timeLabel, 50);
@@ -132,6 +135,15 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 		updateInputStates();
 	};
 
+	m_quality->onChange = [this](int id)
+	{
+		if (m_data.playbackMode == PlaybackMode::ELASTIC)
+			c::channel::setStretcherQuality(m_data.channelId, static_cast<StretcherQuality>(id));
+		else
+			c::channel::setResamplerQuality(m_data.channelId, static_cast<ResamplerQuality>(id));
+		updateInputStates();
+	};
+
 	m_time->setType(FL_FLOAT_INPUT);
 	m_time->setWhen(FL_WHEN_RELEASE | FL_WHEN_ENTER_KEY); // on focus lost or enter key
 	m_time->onChange = [this](const std::string& val)
@@ -139,14 +151,35 @@ gePitchTool::gePitchTool(const c::sampleEditor::Data& d)
 		c::channel::setChannelTime(m_data.channelId, utils::string::toFloat(val));
 	};
 
-	update(m_data.getSample());
+	update(m_data);
 }
 
 /* -------------------------------------------------------------------------- */
 
-void gePitchTool::update(const Sample& sample)
+void gePitchTool::update(const c::sampleEditor::Data& data)
 {
-	m_playbackMode->showItem(static_cast<int>(sample.playbackMode));
+	const Sample& sample = data.getSample();
+	m_playbackMode->showItem(static_cast<int>(data.playbackMode));
+
+	m_quality->clear();
+	if (data.playbackMode == PlaybackMode::ELASTIC)
+	{
+		m_quality->addItem("Fast", static_cast<int>(StretcherQuality::FAST));
+		m_quality->addItem("Normal", static_cast<int>(StretcherQuality::NORMAL));
+		m_quality->addItem("High", static_cast<int>(StretcherQuality::HIGH));
+		m_quality->addItem("Best", static_cast<int>(StretcherQuality::BEST));
+		m_quality->showItem(static_cast<int>(data.stretcherQuality));
+	}
+	else
+	{
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCBEST), static_cast<int>(ResamplerQuality::SINC_BEST));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCMEDIUM), static_cast<int>(ResamplerQuality::SINC_MEDIUM));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_SINCBASIC), static_cast<int>(ResamplerQuality::SINC_FASTEST));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_ZEROORDER), static_cast<int>(ResamplerQuality::ZERO_ORDER_HOLD));
+		m_quality->addItem(g_ui->getI18Text(LangMap::CONFIG_AUDIO_RESAMPLING_LINEAR), static_cast<int>(ResamplerQuality::LINEAR));
+		m_quality->showItem(static_cast<int>(data.resamplerQuality));
+	}
+
 	m_pitch->setValue(fmt::format("{:.4f}", sample.pitch)); // 4 digits
 	m_time->setValue(fmt::format("{:.4f}", sample.time));   // 4 digits
 	updateInputStates();

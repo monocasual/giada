@@ -111,6 +111,25 @@ void copyChannelToScene_(model::Channel& ch, model::Assets& assets,
 
 	assets.waves.set(wave->id, wave);
 }
+
+/* -------------------------------------------------------------------------- */
+
+void setRenderingQuality_(model::ModelEdit& e, model::Channel& channel,
+    ResamplerQuality resamplerQuality, StretcherQuality stretcherQuality)
+{
+	model::Assets&   assets       = e.getAssets();
+	model::Document& doc          = e.getDocument();
+	const auto       curRendering = assets.channelsRendering.get(channel.id);
+
+	/* Replace the whole rendering object to keep the update thread-safe. */
+	auto newRendering = std::make_shared<model::Channel::Rendering>(
+	    channel.type, doc.kernelAudio.samplerate, curRendering->getAudioBuffer().countFrames(),
+	    resamplerQuality, stretcherQuality);
+
+	assets.channelsRendering.set(channel.id, std::move(newRendering));
+	channel.sampleChannel->resamplerQuality = resamplerQuality;
+	channel.sampleChannel->stretcherQuality = stretcherQuality;
+}
 } // namespace
 
 /* -------------------------------------------------------------------------- */
@@ -126,15 +145,14 @@ ChannelManager::ChannelManager(model::Model& model)
 
 void ChannelManager::reset(int sampleRate, Frame framesInBuffer)
 {
-	const bool               overdubProtection = false;
-	const Resampler::Quality rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	const bool overdubProtection = false;
 
 	channelFactory::Data masterOutData = channelFactory::create(MASTER_OUT_CHANNEL_ID,
-	    ChannelType::MASTER, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
+	    ChannelType::MASTER, sampleRate, framesInBuffer, overdubProtection);
 	channelFactory::Data masterInData  = channelFactory::create(MASTER_IN_CHANNEL_ID,
-	     ChannelType::MASTER, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
+	     ChannelType::MASTER, sampleRate, framesInBuffer, overdubProtection);
 	channelFactory::Data previewData   = channelFactory::create(PREVIEW_CHANNEL_ID,
-	      ChannelType::PREVIEW, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
+	      ChannelType::PREVIEW, sampleRate, framesInBuffer, overdubProtection);
 
 	m_model.write(model::SwapType::HARD,
 	    [masterOutData, masterInData, previewData](model::ModelEdit& edit) mutable
@@ -179,10 +197,9 @@ void ChannelManager::setBufferSize(int bufferSize)
 
 void ChannelManager::addTrack(int sampleRate, Frame bufferSize)
 {
-	const bool               overdubProtection = false;
-	const Resampler::Quality rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
-	channelFactory::Data     groupData         = channelFactory::create(/*id=*/{}, ChannelType::GROUP, sampleRate,
-        bufferSize, rsmpQuality, overdubProtection);
+	const bool           overdubProtection = false;
+	channelFactory::Data groupData         = channelFactory::create(/*id=*/{}, ChannelType::GROUP,
+        sampleRate, bufferSize, overdubProtection);
 
 	m_model.write(mcl::SwapType::HARD, [groupData](model::ModelEdit& edit) mutable
 	{
@@ -227,11 +244,10 @@ void ChannelManager::setTrackWidth(std::size_t trackIndex, int width)
 ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
     int sampleRate, int bufferSize)
 {
-	const bool               overdubProtectionDefaultOn = m_model.read().getDocument().behaviors.overdubProtectionDefaultOn;
-	const Resampler::Quality rsmpQuality                = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	const bool overdubProtectionDefaultOn = m_model.read().getDocument().behaviors.overdubProtectionDefaultOn;
 
 	channelFactory::Data data      = channelFactory::create(/*id=*/{}, type, sampleRate,
-        bufferSize, rsmpQuality, overdubProtectionDefaultOn);
+        bufferSize, overdubProtectionDefaultOn);
 	const ID             channelId = data.channel.id;
 
 	m_model.write(model::SwapType::HARD,
@@ -254,7 +270,7 @@ ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
 /* -------------------------------------------------------------------------- */
 
 int ChannelManager::loadSampleChannel(ID channelId, const std::string& fname, int sampleRate,
-    Resampler::Quality quality, Scene scene)
+    ResamplerQuality quality, Scene scene)
 {
 	waveFactory::Result res = waveFactory::createFromFile(fname, /*id=*/{}, sampleRate, quality);
 	if (res.status != G_RES_OK)
@@ -301,13 +317,12 @@ void ChannelManager::cloneChannel(
 	m_model.write(model::SwapType::HARD,
 	    [channelId, scene, sampleRate, bufferSize, clonedPlugins](model::ModelEdit& edit)
 	{
-		model::Document&         doc            = edit.getDocument();
-		model::Assets&           assets         = edit.getAssets();
-		const model::Channel&    oldChannel     = doc.tracks.getChannel(channelId);
-		const std::size_t        trackIndex     = doc.tracks.getByChannel(channelId).getIndex();
-		const Resampler::Quality rsmpQuality    = doc.kernelAudio.rsmpQuality;
-		channelFactory::Data     newChannelData = channelFactory::create(oldChannel, sampleRate, bufferSize, rsmpQuality);
-		const ID                 newChannelId   = newChannelData.channel.id;
+		model::Document&      doc            = edit.getDocument();
+		model::Assets&        assets         = edit.getAssets();
+		const model::Channel& oldChannel     = doc.tracks.getChannel(channelId);
+		const std::size_t     trackIndex     = doc.tracks.getByChannel(channelId).getIndex();
+		channelFactory::Data  newChannelData = channelFactory::create(oldChannel, sampleRate, bufferSize);
+		const ID              newChannelId   = newChannelData.channel.id;
 
 		/* Adjust plug-in IDs to point to newly cloned plug-ins, and copy
 		MIDI mapping. Note: we don't copy the MIDI learning, in order to avoid to
@@ -552,9 +567,9 @@ void ChannelManager::setTime(ID channelId, float value, Scene scene)
 
 /* -------------------------------------------------------------------------- */
 
-void ChannelManager::setPlaybackMode(ID channelId, PlaybackMode playbackMode, Scene scene)
+void ChannelManager::setPlaybackMode(ID channelId, PlaybackMode playbackMode)
 {
-	m_model.write(model::SwapType::SOFT, [channelId, playbackMode, scene](model::DocumentEdit& edit)
+	m_model.write(model::SwapType::SOFT, [channelId, playbackMode](model::DocumentEdit& edit)
 	{
 		model::Document& doc     = edit.get();
 		model::Channel&  ch      = doc.tracks.getChannel(channelId);
@@ -562,8 +577,8 @@ void ChannelManager::setPlaybackMode(ID channelId, PlaybackMode playbackMode, Sc
 
 		assert(ch.sampleChannel);
 
-		ch.sampleChannel->setPlaybackMode(playbackMode, scene);
-		preview.sampleChannel->setPlaybackMode(playbackMode, Scene{0});
+		ch.sampleChannel->playbackMode      = playbackMode;
+		preview.sampleChannel->playbackMode = playbackMode;
 	});
 }
 
@@ -711,18 +726,28 @@ void ChannelManager::removeExtraOutput(ID channelId, std::size_t i)
 
 void ChannelManager::loadWaveInPreviewChannel(ID channelId, Scene scene)
 {
-	m_model.write(model::SwapType::SOFT, [channelId, scene](model::DocumentEdit& edit)
+	m_model.write(model::SwapType::SOFT, [channelId, scene](model::ModelEdit& edit)
 	{
-		model::Document&      doc            = edit.get();
+		model::Document&      doc            = edit.getDocument();
 		model::Channel&       previewCh      = doc.tracks.getChannel(PREVIEW_CHANNEL_ID);
 		const model::Channel& sourceCh       = doc.tracks.getChannel(channelId);
-		const auto            sourceChParams = edit.view().getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID);
+		const auto            sourceChParams = edit.getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID);
 
 		assert(previewCh.sampleChannel);
 		assert(sourceCh.sampleChannel);
 
 		loadSampleChannel_(previewCh, *sourceChParams, sourceCh.sampleChannel->getSample(scene), Scene{0});
-		previewCh.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC_PAUSE;
+
+		if (previewCh.sampleChannel->resamplerQuality != sourceCh.sampleChannel->resamplerQuality ||
+		    previewCh.sampleChannel->stretcherQuality != sourceCh.sampleChannel->stretcherQuality)
+		{
+			setRenderingQuality_(edit, previewCh,
+			    sourceCh.sampleChannel->resamplerQuality,
+			    sourceCh.sampleChannel->stretcherQuality);
+		}
+
+		previewCh.sampleChannel->mode         = SamplePlayerMode::SINGLE_BASIC_PAUSE;
+		previewCh.sampleChannel->playbackMode = sourceCh.sampleChannel->playbackMode;
 		previewCh.sampleChannel->setRange(sourceCh.sampleChannel->getRange(scene), Scene{0});
 		previewCh.sampleChannel->setPitch(sourceCh.sampleChannel->getPitch(scene), Scene{0});
 
@@ -748,6 +773,38 @@ void ChannelManager::freeWaveInPreviewChannel()
 void ChannelManager::setPreviewTracker(Frame f)
 {
 	m_model.read().getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID)->setTracker(f);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void ChannelManager::setStretcherQuality(ID channelId, StretcherQuality quality)
+{
+	m_model.write(model::SwapType::SOFT, [channelId, quality](model::ModelEdit& e)
+	{
+		model::Channel& channel = e.getDocument().tracks.getChannel(channelId);
+		model::Channel& preview = e.getDocument().tracks.getChannel(PREVIEW_CHANNEL_ID);
+		assert(channel.sampleChannel);
+		if (channel.sampleChannel->stretcherQuality == quality)
+			return;
+		setRenderingQuality_(e, channel, channel.sampleChannel->resamplerQuality, quality);
+		setRenderingQuality_(e, preview, channel.sampleChannel->resamplerQuality, quality);
+	});
+}
+
+/* -------------------------------------------------------------------------- */
+
+void ChannelManager::setResamplerQuality(ID channelId, ResamplerQuality quality)
+{
+	m_model.write(model::SwapType::SOFT, [channelId, quality](model::ModelEdit& e)
+	{
+		model::Channel& channel = e.getDocument().tracks.getChannel(channelId);
+		model::Channel& preview = e.getDocument().tracks.getChannel(PREVIEW_CHANNEL_ID);
+		assert(channel.sampleChannel);
+		if (channel.sampleChannel->resamplerQuality == quality)
+			return;
+		setRenderingQuality_(e, channel, quality, channel.sampleChannel->stretcherQuality);
+		setRenderingQuality_(e, preview, quality, channel.sampleChannel->stretcherQuality);
+	});
 }
 
 /* -------------------------------------------------------------------------- */

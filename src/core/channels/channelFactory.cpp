@@ -45,10 +45,11 @@ IdManager channelId_;
 std::tuple<
     std::shared_ptr<model::Channel::Parameters>,
     std::shared_ptr<model::Channel::Rendering>>
-makeShared_(ChannelType type, int sampleRate, int bufferSize, Resampler::Quality quality)
+makeShared_(ChannelType type, int sampleRate, int bufferSize, ResamplerQuality resamplerQuality,
+    StretcherQuality stretcherQuality)
 {
 	auto parameters = std::make_shared<model::Channel::Parameters>();
-	auto rendering  = std::make_shared<model::Channel::Rendering>(type, sampleRate, bufferSize, quality);
+	auto rendering  = std::make_shared<model::Channel::Rendering>(type, sampleRate, bufferSize, resamplerQuality, stretcherQuality);
 
 	return {parameters, rendering};
 }
@@ -73,12 +74,14 @@ void reset()
 /* -------------------------------------------------------------------------- */
 
 Data create(ID channelId, ChannelType type, int sampleRate, int bufferSize,
-    Resampler::Quality quality, bool overdubProtection)
+    bool overdubProtection)
 {
 	channelId = channelId_.generate(channelId);
 
-	auto [parameters, rendering] = makeShared_(type, sampleRate, bufferSize, quality);
-	model::Channel ch            = model::Channel(type, channelId);
+	model::Channel         ch               = model::Channel(type, channelId);
+	const StretcherQuality stretcherQuality = ch.sampleChannel ? ch.sampleChannel->stretcherQuality : StretcherQuality::FAST;
+	const ResamplerQuality resamplerQuality = ch.sampleChannel ? ch.sampleChannel->resamplerQuality : ResamplerQuality::LINEAR;
+	auto [parameters, rendering]            = makeShared_(type, sampleRate, bufferSize, resamplerQuality, stretcherQuality);
 
 	if (ch.sampleChannel)
 		ch.sampleChannel->overdubProtection = overdubProtection;
@@ -88,10 +91,12 @@ Data create(ID channelId, ChannelType type, int sampleRate, int bufferSize,
 
 /* -------------------------------------------------------------------------- */
 
-Data create(const model::Channel& o, int sampleRate, int bufferSize, Resampler::Quality quality)
+Data create(const model::Channel& o, int sampleRate, int bufferSize)
 {
-	auto [parameters, rendering] = makeShared_(o.type, sampleRate, bufferSize, quality);
-	model::Channel ch            = model::Channel(o);
+	const StretcherQuality stretcherQuality = o.sampleChannel ? o.sampleChannel->stretcherQuality : StretcherQuality::FAST;
+	const ResamplerQuality resamplerQuality = o.sampleChannel ? o.sampleChannel->resamplerQuality : ResamplerQuality::LINEAR;
+	auto [parameters, rendering]            = makeShared_(o.type, sampleRate, bufferSize, resamplerQuality, stretcherQuality);
+	model::Channel ch                       = model::Channel(o);
 
 	ch.id = channelId_.generate();
 
@@ -151,14 +156,15 @@ const Patch::Channel serializeChannel(const model::Channel& c)
 		{
 			const Sample& sample = c.sampleChannel->getSample(Scene{i});
 			pc.samples[i]        = {
-			           .waveId       = sample.waveId,
-			           .range        = sample.range,
-			           .shift        = sample.shift,
-			           .pitch        = sample.pitch,
-			           .time         = sample.time,
-			           .playbackMode = sample.playbackMode};
+			           .waveId = sample.waveId,
+			           .range  = sample.range,
+			           .shift  = sample.shift,
+			           .pitch  = sample.pitch,
+			           .time   = sample.time};
 		}
 		pc.mode              = c.sampleChannel->mode;
+		pc.stretcherQuality  = c.sampleChannel->stretcherQuality;
+		pc.resamplerQuality  = c.sampleChannel->resamplerQuality;
 		pc.midiInVeloAsVol   = c.sampleChannel->velocityAsVol;
 		pc.inputMonitor      = c.sampleChannel->inputMonitor;
 		pc.overdubProtection = c.sampleChannel->overdubProtection;

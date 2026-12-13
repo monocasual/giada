@@ -62,7 +62,7 @@ public:
 	unsigned int       samplerate      = G_DEFAULT_SAMPLERATE;
 	unsigned int       buffersize      = G_DEFAULT_BUFSIZE;
 	bool               limitOutput     = false;
-	Resampler::Quality rsmpQuality     = Resampler::Quality::LINEAR;
+	ResamplerQuality   rsmpQuality     = ResamplerQuality::LINEAR;
 	float              recTriggerLevel = 0.0f;
 };
 } // namespace giada::m::model

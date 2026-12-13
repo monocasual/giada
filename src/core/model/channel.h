@@ -95,7 +95,7 @@ public:
 	class Rendering final
 	{
 	public:
-		Rendering(ChannelType, int sampleRate, int bufferSize, Resampler::Quality);
+		Rendering(ChannelType, int sampleRate, int bufferSize, ResamplerQuality, StretcherQuality);
 
 		void                        pushMidiEvent(MidiEvent e) const;
 		const juce::MidiBuffer&     prepareMidiBuffer() const;

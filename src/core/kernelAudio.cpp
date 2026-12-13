@@ -198,7 +198,7 @@ int                KernelAudio::getChannelsInCount() const { return m_model.read
 bool               KernelAudio::isInputEnabled() const { return m_model.read().getDocument().kernelAudio.deviceIn.id != 0; }
 bool               KernelAudio::isLimitOutput() const { return m_model.read().getDocument().kernelAudio.limitOutput; }
 float              KernelAudio::getRecTriggerLevel() const { return m_model.read().getDocument().kernelAudio.recTriggerLevel; }
-Resampler::Quality KernelAudio::getResamplerQuality() const { return m_model.read().getDocument().kernelAudio.rsmpQuality; }
+ResamplerQuality KernelAudio::getResamplerQuality() const { return m_model.read().getDocument().kernelAudio.rsmpQuality; }
 
 /* -------------------------------------------------------------------------- */
 

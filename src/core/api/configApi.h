@@ -53,7 +53,7 @@ public:
 	KernelAudio::Device              audio_getCurrentInDevice() const;
 	bool                             audio_isLimitOutput() const;
 	float                            audio_getRecTriggerLevel() const;
-	Resampler::Quality               audio_getResamplerQuality() const;
+	ResamplerQuality                 audio_getResamplerQuality() const;
 	int                              audio_getSampleRate() const;
 	int                              audio_getBufferSize() const;
 
@@ -65,7 +65,7 @@ public:
 	    unsigned int                      sampleRate,
 	    unsigned int                      bufferSize);
 
-	void audio_storeData(bool limitOutput, Resampler::Quality, float recTriggerLevel);
+	void audio_storeData(bool limitOutput, ResamplerQuality, float recTriggerLevel);
 
 	bool                                midi_hasAPI(RtMidi::Api) const;
 	RtMidi::Api                         midi_getAPI() const;

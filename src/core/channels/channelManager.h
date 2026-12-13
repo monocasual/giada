@@ -113,7 +113,7 @@ public:
 	/* loadSampleChannel (1)
 	Creates a new Wave from a file path and loads it inside a Sample Channel. */
 
-	int loadSampleChannel(ID channelId, const std::string&, int sampleRate, Resampler::Quality, Scene);
+	int loadSampleChannel(ID channelId, const std::string&, int sampleRate, ResamplerQuality, Scene);
 
 	/* loadSampleChannel (2)
 	Loads an existing Wave inside a Sample Channel. */
@@ -177,7 +177,7 @@ public:
 	void increasePitchBySemitone(ID channelId, Scene);
 	void decreasePitchBySemitone(ID channelId, Scene);
 	void setTime(ID channelId, float value, Scene);
-	void setPlaybackMode(ID channelId, PlaybackMode, Scene);
+	void setPlaybackMode(ID channelId, PlaybackMode);
 	void setPan(ID channelId, float value);
 	void setRange(ID channelId, FrameRange, Scene);
 	void resetRange(ID channelId, Scene);
@@ -191,6 +191,8 @@ public:
 	void loadWaveInPreviewChannel(ID sourceChannelId, Scene);
 	void freeWaveInPreviewChannel();
 	void setPreviewTracker(Frame f);
+	void setStretcherQuality(ID channelId, StretcherQuality);
+	void setResamplerQuality(ID channelId, ResamplerQuality);
 
 	/* onChannelsAltered
 	Fired when something is done on channels (added, removed, loaded, ...). */

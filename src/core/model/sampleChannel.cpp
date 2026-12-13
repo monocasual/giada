@@ -36,6 +36,9 @@ SampleChannel::SampleChannel()
 : inputMonitor(false)
 , overdubProtection(false)
 , mode(SamplePlayerMode::SINGLE_BASIC)
+, playbackMode(PlaybackMode::TAPE)
+, stretcherQuality(StretcherQuality::FAST)
+, resamplerQuality(ResamplerQuality::LINEAR)
 , velocityAsVol(false)
 {
 }
@@ -46,6 +49,9 @@ SampleChannel::SampleChannel(const Patch::Channel& p, const SceneArray<Sample>& 
 : inputMonitor(p.inputMonitor)
 , overdubProtection(p.overdubProtection)
 , mode(p.mode)
+, playbackMode(p.playbackMode)
+, stretcherQuality(p.stretcherQuality)
+, resamplerQuality(p.resamplerQuality)
 , velocityAsVol(p.midiInVeloAsVol)
 {
 	std::size_t sceneIndex = 0;
@@ -163,13 +169,6 @@ void SampleChannel::setSample(const Sample& sample, Scene scene, float samplerat
 void SampleChannel::setShift(Frame shift, Scene scene)
 {
 	m_samples[scene.getIndex()].shift = shift;
-}
-
-/* -------------------------------------------------------------------------- */
-
-void SampleChannel::setPlaybackMode(PlaybackMode playbackMode, Scene scene)
-{
-	m_samples[scene.getIndex()].playbackMode = playbackMode;
 }
 
 /* -------------------------------------------------------------------------- */

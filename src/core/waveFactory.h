@@ -57,7 +57,7 @@ Creates a new Wave object with data read from file 'path'. Pass id = 0 to
 auto-generate it. The function converts the Wave sample rate if it doesn't
 match the desired one as specified in 'samplerate'. */
 
-Result createFromFile(const std::string& path, ID id, int samplerate, Resampler::Quality);
+Result createFromFile(const std::string& path, ID id, int samplerate, ResamplerQuality);
 
 /* createEmpty
 Creates a new silent Wave object. */
@@ -73,14 +73,14 @@ std::shared_ptr<model::Wave> createFromWave(const model::Wave& src, int a = -1, 
 /* (de)serializeWave
 Creates a new Wave given the patch raw data and vice versa. */
 
-std::shared_ptr<model::Wave> deserializeWave(const Patch::Wave& w, int samplerate, Resampler::Quality);
+std::shared_ptr<model::Wave> deserializeWave(const Patch::Wave& w, int samplerate, ResamplerQuality);
 const Patch::Wave            serializeWave(const ID waveId, const std::string& wavePath);
 
 /* resample
 Change sample rate of 'w' to the desider value. The 'quality' parameter sets
 the algorithm to use for the conversion. */
 
-int resample(model::Wave&, Resampler::Quality, int samplerate);
+int resample(model::Wave&, ResamplerQuality, int samplerate);
 
 /* getUniqueWavePath
 Returns a wave path inside the project folder that has not already been chosen

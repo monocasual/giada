@@ -42,6 +42,9 @@ Data::Data(const m::model::ModelView& view, ID channelId)
 , name()
 , volume(0.0f)
 , pan(0.0f)
+, playbackMode(PlaybackMode::TAPE)
+, stretcherQuality(StretcherQuality::FAST)
+, resamplerQuality(ResamplerQuality::LINEAR)
 , waveSize(0)
 , waveBits(0)
 , waveDuration(0.0f)
@@ -57,11 +60,14 @@ void Data::update(const m::model::ModelView& view)
 	m_sampleChannelView.reset();
 	m_view.emplace(view);
 
-	scene = m_view->getParameters().sequencer.getCurrentScene();
+	scene               = m_view->getParameters().sequencer.getCurrentScene();
 	const auto& channel = m_view->getDocument().tracks.getChannel(channelId);
 	name                = channel.getName(scene);
 	volume              = channel.volume;
 	pan                 = channel.pan.asFloat();
+	playbackMode        = channel.sampleChannel->playbackMode;
+	stretcherQuality    = channel.sampleChannel->stretcherQuality;
+	resamplerQuality    = channel.sampleChannel->resamplerQuality;
 
 	m_sampleChannelView.emplace(m_view->makeSampleChannelView(channel, scene));
 	m_previewChannelView.emplace(m_view->makeSampleChannelView(
@@ -265,6 +271,13 @@ void reload(ID channelId)
 	if (!v::gdConfirmWin(g_ui->getI18Text(v::LangMap::COMMON_WARNING), "Reload sample: are you sure?"))
 		return;
 	g_engine->getSampleEditorApi().reload(channelId);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void setStretcherQuality(ID channelId, StretcherQuality q)
+{
+	g_engine->getSampleEditorApi().setStretcherQuality(channelId, q);
 }
 
 /* -------------------------------------------------------------------------- */

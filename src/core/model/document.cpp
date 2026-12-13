@@ -47,7 +47,7 @@ void Document::load(const Patch& patch, float sampleRateRatio)
 			{
 				const std::string wavePath = ps.waveId.isValid() ? patch.getWave(ps.waveId).path : "";
 				return Sample{
-				    ps.waveId, wavePath, ps.range, ps.shift, ps.pitch, ps.time, ps.playbackMode};
+				    ps.waveId, wavePath, ps.range, ps.shift, ps.pitch, ps.time};
 			});
 
 			Channel channel = channelFactory::deserializeChannel(pchannel, sampleRateRatio, samples);

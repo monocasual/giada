@@ -45,9 +45,9 @@ class geTextButton;
 class gePitchTool : public geFlex
 {
 public:
-	gePitchTool(const c::sampleEditor::Data& d);
+	gePitchTool(const c::sampleEditor::Data&);
 
-	void update(const Sample&);
+	void update(const c::sampleEditor::Data&);
 
 private:
 	void updateInputStates();
@@ -55,9 +55,9 @@ private:
 
 	const c::sampleEditor::Data& m_data;
 
-	geBox*    m_playbackModeLabel;
-	geChoice* m_playbackMode;
-
+	geBox*        m_playbackModeLabel;
+	geChoice*     m_playbackMode;
+	geChoice*     m_quality;
 	geBox*        m_pitchLabel;
 	geInput*      m_pitch;
 	geTextButton* m_adjust;

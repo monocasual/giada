@@ -40,7 +40,8 @@ struct Fixture
 		                                             ChannelType::SAMPLE,
 		                                             SAMPLE_RATE,
 		                                             BUFFER_SIZE,
-		                                             m::Resampler::Quality::LINEAR));
+		                                             ResamplerQuality::LINEAR,
+		                                             StretcherQuality::FAST));
 	}
 
 	m::model::SampleChannelView view() const

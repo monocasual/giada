@@ -80,7 +80,7 @@ KernelAudio::Device ConfigApi::audio_getCurrentInDevice() const
 
 bool               ConfigApi::audio_isLimitOutput() const { return m_kernelAudio.isLimitOutput(); }
 float              ConfigApi::audio_getRecTriggerLevel() const { return m_kernelAudio.getRecTriggerLevel(); }
-Resampler::Quality ConfigApi::audio_getResamplerQuality() const { return m_kernelAudio.getResamplerQuality(); }
+ResamplerQuality   ConfigApi::audio_getResamplerQuality() const { return m_kernelAudio.getResamplerQuality(); }
 int                ConfigApi::audio_getSampleRate() const { return m_kernelAudio.getSampleRate(); }
 int                ConfigApi::audio_getBufferSize() const { return m_kernelAudio.getBufferSize(); }
 
@@ -108,7 +108,7 @@ bool ConfigApi::audio_openStream(
 
 /* -------------------------------------------------------------------------- */
 
-void ConfigApi::audio_storeData(bool limitOutput, Resampler::Quality rsmpQuality, float recTriggerLevel)
+void ConfigApi::audio_storeData(bool limitOutput, ResamplerQuality rsmpQuality, float recTriggerLevel)
 {
 	m_model.write(model::SwapType::NONE,
 	    [limitOutput, rsmpQuality, recTriggerLevel](model::DocumentEdit& edit)

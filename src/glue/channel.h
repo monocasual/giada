@@ -265,6 +265,8 @@ void  increasePitchBySemitone(ID channelId);
 void  decreasePitchBySemitone(ID channelId);
 void  setChannelTime(ID channelId, float v);
 void  setChannelPlaybackMode(ID channelId, PlaybackMode);
+void  setStretcherQuality(ID channelId, StretcherQuality);
+void  setResamplerQuality(ID channelId, ResamplerQuality);
 float setChannelPan(ID channelId, float v);
 void  toggleMuteChannel(ID channelId, Thread t);
 void  toggleSoloChannel(ID channelId, Thread t);

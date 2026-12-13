@@ -67,6 +67,23 @@ enum class PlaybackMode
 	ELASTIC
 };
 
+enum class ResamplerQuality
+{
+	SINC_BEST       = 0,
+	SINC_MEDIUM     = 1,
+	SINC_FASTEST    = 2,
+	ZERO_ORDER_HOLD = 3,
+	LINEAR          = 4
+};
+
+enum class StretcherQuality
+{
+	FAST = 0, // Cheapest pitch mode, lowest CPU, for scrubbing/preview only
+	NORMAL,   // Safe for live pitch changes, good realtime default
+	HIGH,     // Safe for live pitch changes, higher quality, more CPU
+	BEST      // Max quality, assumes pitch is held steady during a given stretch
+};
+
 struct PluginSortMode
 {
 	PluginSortMethod method;
@@ -100,13 +117,12 @@ range by default. */
 
 struct Sample
 {
-	ID           waveId;
-	std::string  wavePath;
-	FrameRange   range;
-	Frame        shift        = 0;
-	float        pitch        = 1.0;
-	float        time         = 1.0;
-	PlaybackMode playbackMode = PlaybackMode::TAPE;
+	ID          waveId;
+	std::string wavePath;
+	FrameRange  range;
+	Frame       shift = 0;
+	float       pitch = 1.0;
+	float       time  = 1.0;
 };
 
 struct TimeSignature

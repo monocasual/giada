@@ -559,6 +559,20 @@ void setChannelPlaybackMode(ID channelId, PlaybackMode mode)
 
 /* -------------------------------------------------------------------------- */
 
+void setStretcherQuality(ID channelId, StretcherQuality q)
+{
+	g_engine->getSampleEditorApi().setStretcherQuality(channelId, q);
+}
+
+/* -------------------------------------------------------------------------- */
+
+void setResamplerQuality(ID channelId, ResamplerQuality q)
+{
+	g_engine->getSampleEditorApi().setResamplerQuality(channelId, q);
+}
+
+/* -------------------------------------------------------------------------- */
+
 float setChannelPan(ID channelId, float v)
 {
 	g_engine->getChannelsApi().setPan(channelId, v);

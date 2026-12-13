@@ -306,7 +306,7 @@ void apply(const AudioData& data)
 	}
 
 	g_engine->getConfigApi().audio_storeData(data.selectedLimitOutput,
-	    static_cast<m::Resampler::Quality>(data.selectedResampleQuality), data.selectedRecTriggerLevel);
+	    static_cast<ResamplerQuality>(data.selectedResampleQuality), data.selectedRecTriggerLevel);
 }
 
 /* -------------------------------------------------------------------------- */
