@@ -309,10 +309,10 @@ void SampleEditorApi::reload(ID channelId)
 {
 	const auto view = m_model.read();
 
-	const int                sampleRate  = view.getDocument().kernelAudio.samplerate;
-	const ResamplerQuality   rsmpQuality = view.getDocument().kernelAudio.rsmpQuality;
-	const Scene              scene       = view.getParameters().sequencer.getCurrentScene();
-	const std::string        wavePath    = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
+	const int              sampleRate  = view.getDocument().kernelAudio.samplerate;
+	const ResamplerQuality rsmpQuality = view.getDocument().kernelAudio.rsmpQuality;
+	const Scene            scene       = view.getParameters().sequencer.getCurrentScene();
+	const std::string      wavePath    = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
 	// TODO - error checking
 	m_channelManager.loadSampleChannel(channelId, wavePath, sampleRate, rsmpQuality, scene);
 	loadPreviewChannel(channelId); // Refresh preview channel properties
