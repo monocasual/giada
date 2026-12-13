@@ -64,7 +64,7 @@ SampleChannelView makeSampleChannelView(const ChannelView& channelView, const As
 		assert(wave != nullptr);
 	}
 
-	return SampleChannelView(std::move(channelView), scene, std::move(wave));
+	return SampleChannelView(channelView, scene, std::move(wave));
 }
 
 /* -------------------------------------------------------------------------- */
