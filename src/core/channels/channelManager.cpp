@@ -126,7 +126,7 @@ void setRenderingQuality_(model::ModelEdit& e, model::Channel& channel,
 	    channel.type, doc.kernelAudio.samplerate, curRendering->getAudioBuffer().countFrames(),
 	    resamplerQuality, stretcherQuality);
 
-	assets.channelsRendering.set(channel.id, std::move(newRendering));
+	assets.channelsRendering.replace(channel.id, std::move(newRendering));
 	channel.sampleChannel->resamplerQuality = resamplerQuality;
 	channel.sampleChannel->stretcherQuality = stretcherQuality;
 }
@@ -943,7 +943,7 @@ void ChannelManager::overdubChannel(
 		overdubbedWave->getBuffer().sumAll(mixerRecBuffer);
 		overdubbedWave->setLogical(true);
 
-		assets.waves.set(waveId, std::move(overdubbedWave));
+		assets.waves.replace(waveId, std::move(overdubbedWave));
 		setupChannelPostRecording(channel, *params, currentFrame);
 	});
 }

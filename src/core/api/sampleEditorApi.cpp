@@ -55,7 +55,7 @@ void editWave_(model::Model& model, ID channelId, Edit edit)
 
 		edit(*editedWave);
 
-		assets.waves.set(waveId, std::move(editedWave));
+		assets.waves.replace(waveId, std::move(editedWave));
 	});
 }
 } // namespace
