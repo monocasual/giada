@@ -78,10 +78,10 @@ enum class ResamplerQuality
 
 enum class StretcherQuality
 {
-	FAST = 0, // Cheapest pitch mode, lowest CPU, for scrubbing/preview only
-	NORMAL,   // Safe for live pitch changes, good realtime default
+	BEST = 0, // Max quality, assumes pitch is held steady during a given stretch
 	HIGH,     // Safe for live pitch changes, higher quality, more CPU
-	BEST      // Max quality, assumes pitch is held steady during a given stretch
+	NORMAL,   // Safe for live pitch changes, good realtime default
+	FAST,     // Cheapest pitch mode, lowest CPU, for scrubbing/preview only
 };
 
 struct PluginSortMode
