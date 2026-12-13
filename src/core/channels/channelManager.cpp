@@ -126,8 +126,8 @@ ChannelManager::ChannelManager(model::Model& model)
 
 void ChannelManager::reset(int sampleRate, Frame framesInBuffer)
 {
-	const bool               overdubProtection = false;
-	const ResamplerQuality   rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	const bool             overdubProtection = false;
+	const ResamplerQuality rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
 
 	channelFactory::Data masterOutData = channelFactory::create(MASTER_OUT_CHANNEL_ID,
 	    ChannelType::MASTER, sampleRate, framesInBuffer, rsmpQuality, overdubProtection);
@@ -179,9 +179,9 @@ void ChannelManager::setBufferSize(int bufferSize)
 
 void ChannelManager::addTrack(int sampleRate, Frame bufferSize)
 {
-	const bool               overdubProtection = false;
-	const ResamplerQuality   rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
-	channelFactory::Data     groupData         = channelFactory::create(/*id=*/{}, ChannelType::GROUP, sampleRate,
+	const bool             overdubProtection = false;
+	const ResamplerQuality rsmpQuality       = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	channelFactory::Data   groupData         = channelFactory::create(/*id=*/{}, ChannelType::GROUP, sampleRate,
         bufferSize, rsmpQuality, overdubProtection);
 
 	m_model.write(mcl::SwapType::HARD, [groupData](model::ModelEdit& edit) mutable
@@ -227,8 +227,8 @@ void ChannelManager::setTrackWidth(std::size_t trackIndex, int width)
 ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
     int sampleRate, int bufferSize)
 {
-	const bool               overdubProtectionDefaultOn = m_model.read().getDocument().behaviors.overdubProtectionDefaultOn;
-	const ResamplerQuality   rsmpQuality                = m_model.read().getDocument().kernelAudio.rsmpQuality;
+	const bool             overdubProtectionDefaultOn = m_model.read().getDocument().behaviors.overdubProtectionDefaultOn;
+	const ResamplerQuality rsmpQuality                = m_model.read().getDocument().kernelAudio.rsmpQuality;
 
 	channelFactory::Data data      = channelFactory::create(/*id=*/{}, type, sampleRate,
         bufferSize, rsmpQuality, overdubProtectionDefaultOn);
@@ -301,13 +301,13 @@ void ChannelManager::cloneChannel(
 	m_model.write(model::SwapType::HARD,
 	    [channelId, scene, sampleRate, bufferSize, clonedPlugins](model::ModelEdit& edit)
 	{
-		model::Document&         doc            = edit.getDocument();
-		model::Assets&           assets         = edit.getAssets();
-		const model::Channel&    oldChannel     = doc.tracks.getChannel(channelId);
-		const std::size_t        trackIndex     = doc.tracks.getByChannel(channelId).getIndex();
-		const ResamplerQuality   rsmpQuality    = doc.kernelAudio.rsmpQuality;
-		channelFactory::Data     newChannelData = channelFactory::create(oldChannel, sampleRate, bufferSize, rsmpQuality);
-		const ID                 newChannelId   = newChannelData.channel.id;
+		model::Document&       doc            = edit.getDocument();
+		model::Assets&         assets         = edit.getAssets();
+		const model::Channel&  oldChannel     = doc.tracks.getChannel(channelId);
+		const std::size_t      trackIndex     = doc.tracks.getByChannel(channelId).getIndex();
+		const ResamplerQuality rsmpQuality    = doc.kernelAudio.rsmpQuality;
+		channelFactory::Data   newChannelData = channelFactory::create(oldChannel, sampleRate, bufferSize, rsmpQuality);
+		const ID               newChannelId   = newChannelData.channel.id;
 
 		/* Adjust plug-in IDs to point to newly cloned plug-ins, and copy
 		MIDI mapping. Note: we don't copy the MIDI learning, in order to avoid to

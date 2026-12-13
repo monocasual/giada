@@ -25,8 +25,8 @@
  * -------------------------------------------------------------------------- */
 
 #include "src/core/rendering/sampleRendering.h"
-#include "src/core/pan.h"
 #include "src/core/model/wave.h"
+#include "src/core/pan.h"
 #include "src/core/plugins/pluginHost.h"
 #include "src/core/rendering/sampleAdvance.h"
 #include "src/core/resampler.h"
