@@ -726,18 +726,28 @@ void ChannelManager::removeExtraOutput(ID channelId, std::size_t i)
 
 void ChannelManager::loadWaveInPreviewChannel(ID channelId, Scene scene)
 {
-	m_model.write(model::SwapType::SOFT, [channelId, scene](model::DocumentEdit& edit)
+	m_model.write(model::SwapType::SOFT, [channelId, scene](model::ModelEdit& edit)
 	{
-		model::Document&      doc            = edit.get();
+		model::Document&      doc            = edit.getDocument();
 		model::Channel&       previewCh      = doc.tracks.getChannel(PREVIEW_CHANNEL_ID);
 		const model::Channel& sourceCh       = doc.tracks.getChannel(channelId);
-		const auto            sourceChParams = edit.view().getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID);
+		const auto            sourceChParams = edit.getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID);
 
 		assert(previewCh.sampleChannel);
 		assert(sourceCh.sampleChannel);
 
 		loadSampleChannel_(previewCh, *sourceChParams, sourceCh.sampleChannel->getSample(scene), Scene{0});
-		previewCh.sampleChannel->mode = SamplePlayerMode::SINGLE_BASIC_PAUSE;
+
+		if (previewCh.sampleChannel->resamplerQuality != sourceCh.sampleChannel->resamplerQuality ||
+		    previewCh.sampleChannel->stretcherQuality != sourceCh.sampleChannel->stretcherQuality)
+		{
+			setRenderingQuality_(edit, previewCh,
+			    sourceCh.sampleChannel->resamplerQuality,
+			    sourceCh.sampleChannel->stretcherQuality);
+		}
+
+		previewCh.sampleChannel->mode         = SamplePlayerMode::SINGLE_BASIC_PAUSE;
+		previewCh.sampleChannel->playbackMode = sourceCh.sampleChannel->playbackMode;
 		previewCh.sampleChannel->setRange(sourceCh.sampleChannel->getRange(scene), Scene{0});
 		previewCh.sampleChannel->setPitch(sourceCh.sampleChannel->getPitch(scene), Scene{0});
 
@@ -772,10 +782,12 @@ void ChannelManager::setStretcherQuality(ID channelId, StretcherQuality quality)
 	m_model.write(model::SwapType::SOFT, [channelId, quality](model::ModelEdit& e)
 	{
 		model::Channel& channel = e.getDocument().tracks.getChannel(channelId);
+		model::Channel& preview = e.getDocument().tracks.getChannel(PREVIEW_CHANNEL_ID);
 		assert(channel.sampleChannel);
 		if (channel.sampleChannel->stretcherQuality == quality)
 			return;
 		setRenderingQuality_(e, channel, channel.sampleChannel->resamplerQuality, quality);
+		setRenderingQuality_(e, preview, channel.sampleChannel->resamplerQuality, quality);
 	});
 }
 
@@ -786,10 +798,12 @@ void ChannelManager::setResamplerQuality(ID channelId, ResamplerQuality quality)
 	m_model.write(model::SwapType::SOFT, [channelId, quality](model::ModelEdit& e)
 	{
 		model::Channel& channel = e.getDocument().tracks.getChannel(channelId);
+		model::Channel& preview = e.getDocument().tracks.getChannel(PREVIEW_CHANNEL_ID);
 		assert(channel.sampleChannel);
 		if (channel.sampleChannel->resamplerQuality == quality)
 			return;
 		setRenderingQuality_(e, channel, quality, channel.sampleChannel->stretcherQuality);
+		setRenderingQuality_(e, preview, quality, channel.sampleChannel->stretcherQuality);
 	});
 }
 
