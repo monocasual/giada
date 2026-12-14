@@ -121,6 +121,14 @@ std::size_t Track::getNumChannels() const
 
 /* -------------------------------------------------------------------------- */
 
+bool Track::hasSoloedChildren() const
+{
+	return m_channels.anyOf([](const Channel& child)
+	{ return child.type != ChannelType::GROUP && child.isSoloed(); });
+}
+
+/* -------------------------------------------------------------------------- */
+
 void Track::addChannel(Channel&& ch)
 {
 	m_channels.add(std::move(ch));

@@ -298,19 +298,12 @@ void Reactor::toggleSolo(ID channelId)
 		}
 		else
 		{
-			const auto noChildrenSoloed = [](const model::Track& track)
-			{
-				for (const model::Channel& child : track.getChannels().getAll())
-					if (child.type != ChannelType::GROUP && child.isSoloed())
-						return false;
-				return true;
-			};
 			/* Turn group solo on if one of the children has been soloed. Turn group solo off
 			if no children are soloed instead. */
 			model::Channel& group = track.getGroupChannel();
 			if (newSolo)
 				group.setSolo(true);
-			else if (noChildrenSoloed(track))
+			else if (!track.hasSoloedChildren())
 				group.setSolo(false);
 		}
 

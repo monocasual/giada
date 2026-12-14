@@ -46,6 +46,7 @@ public:
 	const Channel*  findChannel(ID) const;
 	const Channel&  getGroupChannel() const;
 	std::size_t     getNumChannels() const;
+	bool            hasSoloedChildren() const;
 
 	/* getIndex
 	Returns this Track index. */
