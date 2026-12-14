@@ -432,10 +432,24 @@ void ChannelManager::moveChannel(ID channelId, std::size_t newTrackIndex, std::s
 {
 	m_model.write(model::SwapType::HARD, [channelId, newTrackIndex, newPosition](model::DocumentEdit& edit)
 	{
-		model::Document& doc = edit.get();
-		model::Channel   ch  = doc.tracks.getChannel(channelId); // Make copy
+		model::Document& doc           = edit.get();
+		model::Channel   ch            = doc.tracks.getChannel(channelId);
+		model::Track&    sourceTrack   = doc.tracks.getByChannel(channelId);
+		const bool       changingTrack = sourceTrack.getIndex() != newTrackIndex;
+
 		doc.tracks.removeChannel(channelId);
 		doc.tracks.addChannel(std::move(ch), newTrackIndex, newPosition);
+
+		/* Moving a channel to another track resets its 'solo' state (to make
+		things simpler) and also update the 'solo' state of the source group. */
+
+		if (changingTrack)
+		{
+			doc.tracks.getChannel(channelId).setSolo(false);
+			sourceTrack.getGroupChannel().setSolo(sourceTrack.hasSoloedChildren());
+		}
+
+		doc.mixer.hasSolos = doc.tracks.hasSoloedChannels();
 	});
 }
 
