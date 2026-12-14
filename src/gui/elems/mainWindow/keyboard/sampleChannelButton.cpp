@@ -47,10 +47,10 @@ geSampleChannelButton::geSampleChannelButton(const c::channel::Channel& c)
 	{
 	case ChannelStatus::MISSING:
 	case ChannelStatus::WRONG:
-		label(g_ui->getI18Text(LangMap::MAIN_CHANNEL_SAMPLENOTFOUND));
+		copy_label(g_ui->getI18Text(LangMap::MAIN_CHANNEL_SAMPLENOTFOUND));
 		break;
 	default:
-		label(!m_channel.sampleChannel->waveId.isValid() ? g_ui->getI18Text(LangMap::MAIN_CHANNEL_NOSAMPLE) : m_channel.name.c_str());
+		copy_label(!m_channel.sampleChannel->waveId.isValid() ? g_ui->getI18Text(LangMap::MAIN_CHANNEL_NOSAMPLE) : m_channel.name.c_str());
 		break;
 	}
 }
