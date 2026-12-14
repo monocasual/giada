@@ -114,9 +114,9 @@ void ChannelsApi::move(ID channelId, std::size_t newTrackIndex, std::size_t newP
 
 int ChannelsApi::loadSampleChannel(ID channelId, const std::string& filePath)
 {
-	const Scene              scene       = m_sequencer.getCurrentScene();
-	const int                sampleRate  = m_kernelAudio.getSampleRate();
-	const ResamplerQuality   rsmpQuality = m_kernelAudio.getResamplerQuality();
+	const Scene            scene       = m_sequencer.getCurrentScene();
+	const int              sampleRate  = m_kernelAudio.getSampleRate();
+	const ResamplerQuality rsmpQuality = m_kernelAudio.getResamplerQuality();
 	return m_channelManager.loadSampleChannel(channelId, filePath, sampleRate, rsmpQuality, scene);
 }
 
