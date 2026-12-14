@@ -89,6 +89,7 @@ void geChannel::refresh()
 void geChannel::update()
 {
 	arm->setValue(m_channel.armed);
+	mute->setValue(m_channel.mute);
 	solo->setValue(m_channel.solo);
 }
 
