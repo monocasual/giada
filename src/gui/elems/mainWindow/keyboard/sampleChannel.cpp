@@ -37,6 +37,7 @@
 #include "src/gui/elems/midiActivity.h"
 #include "src/gui/graphics.h"
 #include "src/gui/ui.h"
+#include "src/utils/gui.h"
 #include <fmt/core.h>
 #include <fmt/format.h>
 
@@ -324,13 +325,7 @@ void geSampleChannel::update()
 	else
 		readActionsBtn->deactivate();
 
-	if (!m_channel.sampleChannel->waveId.isValid())
-	{
-		if (m_channel.sampleChannel->overdubProtection)
-			arm->deactivate();
-		else
-			arm->activate();
-	}
+	u::gui::setActive(arm, m_channel.sampleChannel->canBeArmed);
 }
 
 /* -------------------------------------------------------------------------- */

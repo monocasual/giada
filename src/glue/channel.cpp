@@ -122,6 +122,7 @@ void SampleChannel::update(const m::model::Channel& c, Scene scene)
 	range             = c.sampleChannel->getRange(scene);
 	inputMonitor      = c.sampleChannel->inputMonitor;
 	overdubProtection = c.sampleChannel->overdubProtection;
+	canBeArmed        = !overdubProtection || !waveId.isValid();
 }
 
 /* -------------------------------------------------------------------------- */

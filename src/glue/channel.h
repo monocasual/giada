@@ -75,6 +75,7 @@ public:
 	FrameRange       range;
 	bool             inputMonitor;
 	bool             overdubProtection;
+	bool             canBeArmed;
 
 private:
 	std::shared_ptr<const m::model::Channel::Parameters> m_params;
