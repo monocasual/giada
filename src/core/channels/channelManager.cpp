@@ -457,11 +457,11 @@ void ChannelManager::moveChannel(ID channelId, std::size_t newTrackIndex, std::s
 
 void ChannelManager::deleteChannel(ID channelId)
 {
-	m_model.write(model::SwapType::HARD,
-	    [channelId](model::ModelEdit& edit) mutable
+	m_model.write(model::SwapType::HARD, [channelId](model::ModelEdit& edit) mutable
 	{
 		model::Document&      doc    = edit.getDocument();
 		model::Assets&        assets = edit.getAssets();
+		model::Track&         track  = doc.tracks.getByChannel(channelId);
 		const model::Channel& ch     = doc.tracks.getChannel(channelId);
 
 		if (ch.type == ChannelType::SAMPLE)
@@ -469,7 +469,9 @@ void ChannelManager::deleteChannel(ID channelId)
 				if (sample.waveId.isValid())
 					assets.waves.remove(sample.waveId);
 
-		doc.tracks.getByChannel(channelId).removeChannel(channelId);
+		track.removeChannel(channelId);
+		track.getGroupChannel().setSolo(track.hasSoloedChildren());
+		doc.mixer.hasSolos = doc.tracks.hasSoloedChannels();
 	});
 
 	m_model.flush();

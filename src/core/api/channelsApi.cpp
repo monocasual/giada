@@ -125,11 +125,9 @@ int ChannelsApi::loadSampleChannel(ID channelId, const std::string& filePath)
 
 void ChannelsApi::remove(ID channelId)
 {
-	const bool hasSolos = m_channelManager.hasSolos();
 	m_actionManager.clearChannel(channelId, {});
 	m_pluginHost.freePlugins(channelId);
 	m_channelManager.deleteChannel(channelId);
-	m_mixer.updateSoloCount(hasSolos);
 }
 
 /* -------------------------------------------------------------------------- */
