@@ -31,6 +31,7 @@ TEST_CASE("Solo changes update mixer state", "[solo]")
 	ActionManager actionManager(model);
 	KernelMidi kernelMidi(model);
 	rendering::Reactor reactor(model, actionManager, kernelMidi);
+	ChannelManager manager(model);
 	const ID groupId{1};
 	const ID firstId{2};
 	const ID secondId{3};
@@ -93,6 +94,48 @@ TEST_CASE("Solo changes update mixer state", "[solo]")
 		REQUIRE_FALSE(view.getDocument().mixer.hasSolos);
 		REQUIRE_FALSE(view.getDocument().tracks.getChannel(firstId).isSoloed());
 		REQUIRE_FALSE(view.getDocument().tracks.getChannel(secondId).isSoloed());
+	}
+
+	SECTION("moving the last soloed child clears the source group")
+	{
+		toggle(firstId);
+		manager.moveChannel(firstId, 1, 1);
+		model.flush();
+		const auto view = model.read();
+		const auto& doc = view.getDocument();
+		REQUIRE(doc.tracks.getByChannel(firstId).getIndex() == 1);
+		REQUIRE_FALSE(doc.tracks.getChannel(firstId).isSoloed());
+		REQUIRE_FALSE(doc.tracks.getChannel(groupId).isSoloed());
+		REQUIRE_FALSE(doc.mixer.hasSolos);
+	}
+
+	SECTION("moving a soloed child preserves other solos")
+	{
+		toggle(firstId);
+		toggle(secondId);
+		toggle(otherId);
+		manager.moveChannel(firstId, 1, 1);
+		model.flush();
+		const auto view = model.read();
+		const auto& doc = view.getDocument();
+		REQUIRE_FALSE(doc.tracks.getChannel(firstId).isSoloed());
+		REQUIRE(doc.tracks.getChannel(groupId).isSoloed());
+		REQUIRE(doc.tracks.getChannel(otherGroupId).isSoloed());
+		REQUIRE(doc.mixer.hasSolos);
+		REQUIRE_FALSE(doc.tracks.getChannel(firstId).isAudible(doc.mixer.hasSolos));
+	}
+
+	SECTION("reordering a soloed child preserves solo state")
+	{
+		toggle(firstId);
+		manager.moveChannel(firstId, 0, 2);
+		model.flush();
+		const auto view = model.read();
+		const auto& doc = view.getDocument();
+		REQUIRE(doc.tracks.get(0).getChannelIndex(firstId) == 2);
+		REQUIRE(doc.tracks.getChannel(firstId).isSoloed());
+		REQUIRE(doc.tracks.getChannel(groupId).isSoloed());
+		REQUIRE(doc.mixer.hasSolos);
 	}
 }
 
