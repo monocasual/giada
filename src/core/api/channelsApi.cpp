@@ -35,12 +35,11 @@
 
 namespace giada::m
 {
-ChannelsApi::ChannelsApi(model::Model& m, KernelAudio& k, Mixer& mx, Sequencer& s,
+ChannelsApi::ChannelsApi(model::Model& m, KernelAudio& k, Sequencer& s,
     ChannelManager& cm, Recorder& r, ActionManager& ar, PluginHost& ph, PluginManager& pm,
     rendering::Reactor& re)
 : m_model(m)
 , m_kernelAudio(k)
-, m_mixer(mx)
 , m_sequencer(s)
 , m_channelManager(cm)
 , m_recorder(r)

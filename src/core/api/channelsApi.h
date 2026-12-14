@@ -61,7 +61,7 @@ class Wave;
 class ChannelsApi
 {
 public:
-	ChannelsApi(model::Model&, KernelAudio&, Mixer&, Sequencer&, ChannelManager&,
+	ChannelsApi(model::Model&, KernelAudio&, Sequencer&, ChannelManager&,
 	    Recorder&, ActionManager&, PluginHost&, PluginManager&, rendering::Reactor&);
 
 	/* hasChannelsWithAudioData
@@ -115,7 +115,6 @@ private:
 
 	model::Model&       m_model;
 	KernelAudio&        m_kernelAudio;
-	Mixer&              m_mixer;
 	Sequencer&          m_sequencer;
 	ChannelManager&     m_channelManager;
 	Recorder&           m_recorder;
