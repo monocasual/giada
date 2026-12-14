@@ -40,12 +40,6 @@ class ModelView;
 class SampleChannel;
 } // namespace giada::m::model
 
-namespace giada::m
-{
-class SampleChannel;
-class Channel;
-} // namespace giada::m
-
 namespace giada::c::actionEditor
 {
 class Action
