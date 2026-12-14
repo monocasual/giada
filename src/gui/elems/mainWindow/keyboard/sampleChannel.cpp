@@ -317,14 +317,9 @@ void geSampleChannel::update()
 {
 	geChannel::update();
 
-	if (m_channel.hasActions)
-	{
-		readActionsBtn->activate();
-		readActionsBtn->setValue(m_channel.getReadActions());
-	}
-	else
-		readActionsBtn->deactivate();
+	readActionsBtn->setValue(m_channel.getReadActions());
 
+	u::gui::setActive(readActionsBtn, m_channel.hasActions);
 	u::gui::setActive(arm, m_channel.sampleChannel->canBeArmed);
 }
 
