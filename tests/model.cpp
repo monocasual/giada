@@ -1,6 +1,9 @@
 #include "src/const.h"
+#include "src/core/actions/ActionManager.h"
 #include "src/core/channels/channelManager.h"
+#include "src/core/kernelMidi.h"
 #include "src/core/model/model.h"
+#include "src/core/rendering/reactor.h"
 #include "src/core/rendering/sampleAdvance.h"
 #include "src/core/rendering/sampleReactions.h"
 #include <catch2/catch_test_macros.hpp>
@@ -18,6 +21,80 @@ std::shared_ptr<giada::m::model::Wave> makeWave(giada::ID id)
 	return wave;
 }
 } // namespace
+
+TEST_CASE("Solo changes update mixer state", "[solo]")
+{
+	using namespace giada;
+	using namespace giada::m;
+
+	model::Model model;
+	ActionManager actionManager(model);
+	KernelMidi kernelMidi(model);
+	rendering::Reactor reactor(model, actionManager, kernelMidi);
+	const ID groupId{1};
+	const ID firstId{2};
+	const ID secondId{3};
+	const ID otherGroupId{4};
+	const ID otherId{5};
+
+	model.write(model::SwapType::HARD, [=](model::DocumentEdit& edit)
+	{
+		auto& firstTrack = edit.get().tracks.add(100, false);
+		firstTrack.addChannel(model::Channel(ChannelType::GROUP, groupId));
+		firstTrack.addChannel(model::Channel(ChannelType::SAMPLE, firstId));
+		firstTrack.addChannel(model::Channel(ChannelType::SAMPLE, secondId));
+		auto& secondTrack = edit.get().tracks.add(100, false);
+		secondTrack.addChannel(model::Channel(ChannelType::GROUP, otherGroupId));
+		secondTrack.addChannel(model::Channel(ChannelType::SAMPLE, otherId));
+	});
+	model.flush();
+
+	const auto toggle = [&](ID id)
+	{
+		reactor.toggleSolo(id);
+		model.flush();
+	};
+
+	SECTION("children keep their group soloed until the last solo ends")
+	{
+		toggle(firstId);
+		{
+			const auto view = model.read();
+			const auto& doc = view.getDocument();
+			REQUIRE(doc.mixer.hasSolos);
+			REQUIRE(doc.tracks.getChannel(groupId).isSoloed());
+			REQUIRE(doc.tracks.getChannel(firstId).isAudible(doc.mixer.hasSolos));
+			REQUIRE_FALSE(doc.tracks.getChannel(otherId).isAudible(doc.mixer.hasSolos));
+		}
+
+		toggle(secondId);
+		toggle(firstId);
+		REQUIRE(model.read().getDocument().mixer.hasSolos);
+		REQUIRE(model.read().getDocument().tracks.getChannel(groupId).isSoloed());
+
+		toggle(secondId);
+		const auto view = model.read();
+		REQUIRE_FALSE(view.getDocument().mixer.hasSolos);
+		REQUIRE_FALSE(view.getDocument().tracks.getChannel(groupId).isSoloed());
+		REQUIRE(view.getDocument().tracks.getChannel(otherId).isAudible(false));
+	}
+
+	SECTION("group solo updates all children and mixer state")
+	{
+		toggle(groupId);
+		{
+			const auto view = model.read();
+			REQUIRE(view.getDocument().mixer.hasSolos);
+			REQUIRE(view.getDocument().tracks.getChannel(firstId).isSoloed());
+			REQUIRE(view.getDocument().tracks.getChannel(secondId).isSoloed());
+		}
+		toggle(groupId);
+		const auto view = model.read();
+		REQUIRE_FALSE(view.getDocument().mixer.hasSolos);
+		REQUIRE_FALSE(view.getDocument().tracks.getChannel(firstId).isSoloed());
+		REQUIRE_FALSE(view.getDocument().tracks.getChannel(secondId).isSoloed());
+	}
+}
 
 TEST_CASE("Sample loading resets channel playback", "[channel-manager]")
 {
