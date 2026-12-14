@@ -260,8 +260,6 @@ void ChannelsApi::toggleMute(ID channelId)
 void ChannelsApi::toggleSolo(ID channelId)
 {
 	m_reactor.toggleSolo(channelId);
-	m_model.flush();
-	m_mixer.updateSoloCount(m_channelManager.hasSolos());
 }
 
 /* -------------------------------------------------------------------------- */

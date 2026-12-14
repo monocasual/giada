@@ -313,6 +313,8 @@ void Reactor::toggleSolo(ID channelId)
 			else if (noChildrenSoloed(track))
 				group.setSolo(false);
 		}
+
+		doc.mixer.hasSolos = doc.tracks.hasSoloedChannels();
 	});
 }
 
