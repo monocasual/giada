@@ -163,6 +163,7 @@ const Patch::Channel serializeChannel(const model::Channel& c)
 			           .time   = sample.time};
 		}
 		pc.mode              = c.sampleChannel->mode;
+		pc.playbackMode      = c.sampleChannel->playbackMode;
 		pc.stretcherQuality  = c.sampleChannel->stretcherQuality;
 		pc.resamplerQuality  = c.sampleChannel->resamplerQuality;
 		pc.midiInVeloAsVol   = c.sampleChannel->velocityAsVol;
