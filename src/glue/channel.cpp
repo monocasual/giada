@@ -318,8 +318,6 @@ void loadChannel(ID channelId, const std::string& fname)
 	int res = g_engine->getChannelsApi().loadSampleChannel(channelId, fname);
 	if (res != G_RES_OK)
 		printLoadError_(res);
-
-	g_ui->rebuildSampleEditorWindow();
 }
 
 /* -------------------------------------------------------------------------- */
