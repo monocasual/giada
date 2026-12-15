@@ -29,9 +29,7 @@
 
 #include "src/gui/elems/mainWindow/keyboard/channelButton.h"
 
-namespace giada
-{
-namespace v
+namespace giada::v
 {
 class geSampleChannelButton : public geChannelButton
 {
@@ -42,7 +40,6 @@ public:
 
 	void refresh() override;
 };
-} // namespace v
-} // namespace giada
+} // namespace giada::v
 
 #endif
