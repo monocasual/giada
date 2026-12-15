@@ -301,7 +301,7 @@ void ActionManager::copyActions(ID channelId, Scene src, Scene dst, ID newChanne
 		for (const model::Action& a : doc.actions.getAll())
 		{
 			if (channelId.isValid() && (a.channelId != channelId || a.scene != src))
-				return;
+				continue;
 
 			ID newActionId = actionFactory::getNewActionId();
 
