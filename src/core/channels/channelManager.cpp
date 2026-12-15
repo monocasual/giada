@@ -62,6 +62,15 @@ void loadSampleChannel_(model::Channel& ch, const model::Channel::Parameters& pa
 
 /* -------------------------------------------------------------------------- */
 
+void freePreviewChannel_(model::Document& doc, const model::Assets& assets)
+{
+	const auto params = assets.channelsParameters.get(PREVIEW_CHANNEL_ID);
+	loadSampleChannel_(doc.tracks.getChannel(PREVIEW_CHANNEL_ID), *params, Sample{}, Scene{0});
+	doc.mixer.renderPreview = false;
+}
+
+/* -------------------------------------------------------------------------- */
+
 void freeSampleChannel_(model::Channel& ch, model::Assets& assets, Scene sceneToFree)
 {
 	assert(ch.sampleChannel);
@@ -397,6 +406,7 @@ void ChannelManager::freeSampleChannel(ID channelId, Scene sceneToFree)
 		model::Document& doc    = edit.getDocument();
 		model::Assets&   assets = edit.getAssets();
 		freeSampleChannel_(doc.tracks.getChannel(channelId), assets, sceneToFree);
+		freePreviewChannel_(doc, assets);
 	});
 
 	m_model.flush();
@@ -419,6 +429,7 @@ void ChannelManager::freeAllSampleChannels(Scene scene)
 				freeSampleChannel_(ch, assets, scene);
 			return true;
 		});
+		freePreviewChannel_(doc, assets);
 	});
 
 	m_model.flush();
@@ -777,10 +788,7 @@ void ChannelManager::freeWaveInPreviewChannel()
 {
 	m_model.write(model::SwapType::SOFT, [](model::DocumentEdit& edit)
 	{
-		model::Document& doc    = edit.get();
-		const auto       params = edit.view().getAssets().channelsParameters.get(PREVIEW_CHANNEL_ID);
-		loadSampleChannel_(doc.tracks.getChannel(PREVIEW_CHANNEL_ID), *params, Sample{}, Scene{0});
-		doc.mixer.renderPreview = false;
+		freePreviewChannel_(edit.get(), edit.view().getAssets());
 	});
 }
 
