@@ -92,7 +92,7 @@ public:
 		return m_atomic.exchange(t, std::memory_order_relaxed);
 	}
 
-	bool compareExchange(T oldV, T newV)
+	bool compareExchange(T& oldV, T newV)
 	{
 		return m_atomic.compare_exchange_weak(oldV, newV, std::memory_order_relaxed);
 	}
