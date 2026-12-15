@@ -303,6 +303,10 @@ void ChannelManager::loadSampleChannel(ID channelId, std::shared_ptr<model::Wave
 		model::Channel&  channel   = doc.tracks.getChannel(channelId);
 		const auto       params    = assets.channelsParameters.get(channelId);
 		const ID         oldWaveId = channel.sampleChannel->getWaveId(scene);
+
+		if (oldWaveId.isValid())
+			freePreviewChannel_(doc, assets);
+
 		loadSampleChannel_(channel, *params, makeSample_(*newWave, wavePath), scene);
 		channel.setName(utils::fs::stripExt(utils::fs::basename(wavePath)), scene);
 		assets.waves.set(newWave->id, newWave);
