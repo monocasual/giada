@@ -39,6 +39,7 @@ public:
 	int handle(int e) override;
 
 	void refresh() override;
+	void update() override;
 };
 } // namespace giada::v
 

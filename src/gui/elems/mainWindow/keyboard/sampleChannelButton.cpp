@@ -43,16 +43,7 @@ namespace giada::v
 geSampleChannelButton::geSampleChannelButton(const c::channel::Channel& c)
 : geChannelButton(c)
 {
-	switch (m_channel.getPlayStatus())
-	{
-	case ChannelStatus::MISSING:
-	case ChannelStatus::WRONG:
-		copy_label(g_ui->getI18Text(LangMap::MAIN_CHANNEL_SAMPLENOTFOUND));
-		break;
-	default:
-		copy_label(!m_channel.sampleChannel->waveId.isValid() ? g_ui->getI18Text(LangMap::MAIN_CHANNEL_NOSAMPLE) : m_channel.name.c_str());
-		break;
-	}
+	update();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -67,6 +58,22 @@ void geSampleChannelButton::refresh()
 		setActionRecordState();
 
 	redraw();
+}
+
+/* -------------------------------------------------------------------------- */
+
+void geSampleChannelButton::update()
+{
+	switch (m_channel.getPlayStatus())
+	{
+	case ChannelStatus::MISSING:
+	case ChannelStatus::WRONG:
+		copy_label(g_ui->getI18Text(LangMap::MAIN_CHANNEL_SAMPLENOTFOUND));
+		break;
+	default:
+		copy_label(!m_channel.sampleChannel->waveId.isValid() ? g_ui->getI18Text(LangMap::MAIN_CHANNEL_NOSAMPLE) : m_channel.name.c_str());
+		break;
+	}
 }
 
 /* -------------------------------------------------------------------------- */

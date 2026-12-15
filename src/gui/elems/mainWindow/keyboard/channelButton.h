@@ -44,6 +44,7 @@ public:
 	geChannelButton(const c::channel::Channel&);
 
 	virtual void refresh();
+	virtual void update() {};
 
 	void draw() override;
 

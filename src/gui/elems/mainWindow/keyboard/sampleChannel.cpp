@@ -317,6 +317,7 @@ void geSampleChannel::update()
 {
 	geChannel::update();
 
+	mainButton->update();
 	readActionsBtn->setValue(m_channel.getReadActions());
 
 	u::gui::setActive(readActionsBtn, m_channel.hasActions);
