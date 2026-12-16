@@ -217,12 +217,6 @@ const Sequencer::EventBuffer& Sequencer::advance(
 	};
 	updateActionFrame();
 
-	/* If the audio block crosses the end of the loop, it also has a tail: the
-	part at the beginning of the next loop. This flag makes sure we switch
-	remainingActions from the head to the tail only once. */
-
-	bool readingTail = false;
-
 	/* Go through the audio block one frame at a time. At each frame, add any
 	loop or bar event first, then add the actions that happen at that frame.
 	This keeps events in the order they happen: actions before the loop boundary
@@ -230,9 +224,11 @@ const Sequencer::EventBuffer& Sequencer::advance(
 
 	audioBlock.onEachFrame([&, this](Frame global, Frame local, bool inTail)
 	{
-		if (inTail && !readingTail)
+		/* The tail starts at frame 0 of the next loop. Switch to its actions
+		only at that frame. */
+
+		if (inTail && global == 0)
 		{
-			readingTail      = true;
 			remainingActions = actionsBlock.tail;
 			updateActionFrame();
 		}
