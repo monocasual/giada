@@ -300,6 +300,12 @@ void geSampleChannel::readActions()
 		c::channel::killReadActionsChannel(m_channel.id, Thread::MAIN);
 	else
 		c::channel::toggleReadActionsChannel(m_channel.id, Thread::MAIN);
+
+	/* The 'R' button toggles itself before any call to c:: functions above, even
+	when they don't change the read state. Sync it immediately instead of waiting
+	for update(). */
+
+	readActionsBtn->setValue(m_channel.getReadActions());
 }
 
 /* -------------------------------------------------------------------------- */
