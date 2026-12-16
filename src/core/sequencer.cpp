@@ -64,42 +64,24 @@ struct AudioBlock
 		assert(end - start == head.getLength() + tail.getLength());
 	}
 
-	bool contains(Frame f) const
-	{
-		return head.contains(f) || tail.contains(f);
-	}
-
 	template <typename F>
 	void onEachFrame(F&& fn) const
 	{
 		Frame local = 0;
 		for (Frame global = head.getA(); global < head.getB(); global++)
-			fn(global, local++);
+			fn(global, local++, false);
 		if (tail.isValid())
 			for (Frame global = tail.getA(); global < tail.getB(); global++)
-				fn(global, local++);
+				fn(global, local++, true);
 	}
 };
 
 /* -------------------------------------------------------------------------- */
 
-/* ActionsBlock
-Same concept of Block above, but here it's just a small helper to loop over the
-entire block, contiguously. */
-
 struct ActionsBlock
 {
 	std::span<const model::Action> head;
 	std::span<const model::Action> tail;
-
-	template <typename F>
-	void onEachAction(F&& fn) const
-	{
-		for (const model::Action& a : head)
-			fn(a);
-		for (const model::Action& a : tail)
-			fn(a);
-	}
 };
 } // namespace
 
@@ -217,8 +199,44 @@ const Sequencer::EventBuffer& Sequencer::advance(
 	    actions.getActionsInTickRange(u::time::frameRangeToTickRange(audioBlock.head, m_currentSampleRate, bpm)),
 	    actions.getActionsInTickRange(u::time::frameRangeToTickRange(audioBlock.tail, m_currentSampleRate, bpm))};
 
-	audioBlock.onEachFrame([&, this](Frame global, Frame local)
+	/* remainingActions is the list of actions we still need to process. We start
+	with the head: the part of the audio block before the loop wraps around. */
+
+	auto remainingActions = actionsBlock.head;
+
+	/* actionFrame is the position of the next action, converted from ticks to
+	audio frames. We calculate it now and again each time we move to another
+	action. This avoids repeating the conversion for every audio frame.
+	If there are no remaining actions, actionFrame is not used. */
+
+	Frame actionFrame       = 0;
+	auto  updateActionFrame = [&]()
 	{
+		if (!remainingActions.empty())
+			actionFrame = u::time::tickToFrame(remainingActions.front().tick, m_currentSampleRate, bpm);
+	};
+	updateActionFrame();
+
+	/* If the audio block crosses the end of the loop, it also has a tail: the
+	part at the beginning of the next loop. This flag makes sure we switch
+	remainingActions from the head to the tail only once. */
+
+	bool readingTail = false;
+
+	/* Go through the audio block one frame at a time. At each frame, add any
+	loop or bar event first, then add the actions that happen at that frame.
+	This keeps events in the order they happen: actions before the loop boundary
+	are processed before it, while actions at the boundary are processed after it. */
+
+	audioBlock.onEachFrame([&, this](Frame global, Frame local, bool inTail)
+	{
+		if (inTail && !readingTail)
+		{
+			readingTail      = true;
+			remainingActions = actionsBlock.tail;
+			updateActionFrame();
+		}
+
 		if (global == 0)
 		{
 			m_eventBuffer.push_back({EventType::FIRST_BEAT, global, local});
@@ -241,31 +259,21 @@ const Sequencer::EventBuffer& Sequencer::advance(
 		{
 			m_metronome.trigger(Metronome::Click::BEAT, local);
 		}
-	});
 
-	/* Push actions from the current block into the event buffer. Extra care is
-	needed if the scene has changed in this block: we need to process actions
-	that belong to the next scene, not the current one (which is the old one). */
+		/* Process all actions up to this frame, including multiple actions at the
+		same position. The tick-range search can also include actions just before
+		the audio block, so skip those and only add actions at the current frame.
+		Use the scene active at this point, then move to the next action and
+		update its cached frame. */
 
-	actionsBlock.onEachAction([&](const model::Action& action)
-	{
-		/* An action may fall just outside the current block because the frame-to-tick
-		conversion above (AudioBlock -> ActionsBlock) is conservative. Double-check
-		here that we do not include actions that are not actually in the block. */
-
-		const Frame frame = u::time::tickToFrame(action.tick, m_currentSampleRate, bpm);
-		if (!audioBlock.contains(frame))
-			return;
-
-		/* Adjusting local offset requires more tweaking if the action belongs to
-		the tail block: it means the sequencer has wrapped around the loop and
-		we are fetching actions from the beginning. */
-
-		bool        inTail = audioBlock.tail.isValid() && audioBlock.tail.contains(frame);
-		const Frame offset = inTail ? audioBlock.head.getLength() : -audioBlock.head.getA();
-		const Frame local  = frame + offset;
-
-		m_eventBuffer.push_back({EventType::ACTIONS, 0, local, action, sceneChanged ? nextScene : currentScene});
+		while (!remainingActions.empty() && actionFrame <= global)
+		{
+			if (actionFrame == global)
+				m_eventBuffer.push_back({EventType::ACTIONS, 0, local, remainingActions.front(),
+				    sceneChanged ? nextScene : currentScene});
+			remainingActions = remainingActions.subspan(1);
+			updateActionFrame();
+		}
 	});
 
 	/* Advance after the event parsing. */
