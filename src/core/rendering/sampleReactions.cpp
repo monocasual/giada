@@ -167,13 +167,13 @@ void killSampleReadActions(const model::Channel::Parameters& params)
 
 void toggleSampleReadActions(const model::Channel::Parameters& params, bool treatRecsAsLoops, bool seqIsRunning)
 {
-	/* When you start reading actions while conf::treatRecsAsLoops is true, the
-	value ch.shared->readActions actually is not set to true immediately, because
-	the channel is in wait mode (REC_WAITING). readActions will become true on
-	the next first beat. So a 'stop rec' command should occur also when
-	readActions is false but the channel is in wait mode; this check will
-	handle the case of when you press 'R', the channel goes into REC_WAITING and
-	then you press 'R' again to undo the status. */
+	/* When you start reading actions while conf::treatRecsAsLoops is true,
+	'readActions' is not set to true immediately because the channel is in wait
+	mode (REC_WAITING): 'readActions' will be set true on the next first beat.
+	So a 'stop rec' command should occur also when 'readActions' is false but
+	the channel is in wait mode; the check below will handle the case of when
+	you press 'R', the channel goes into REC_WAITING and then you press 'R'
+	again to undo the status. */
 
 	const bool          readActions = params.getReadActions();
 	const ChannelStatus recStatus   = params.getRecStatus();
