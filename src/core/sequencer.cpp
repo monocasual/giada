@@ -256,11 +256,11 @@ const Sequencer::EventBuffer& Sequencer::advance(
 			m_metronome.trigger(Metronome::Click::BEAT, local);
 		}
 
-		/* Process all actions up to this frame, including multiple actions at the
-		same position. The tick-range search can also include actions just before
-		the audio block, so skip those and only add actions at the current frame.
-		Use the scene active at this point, then move to the next action and
-		update its cached frame. */
+		/* Add every action that happens at this frame, along with the scene active
+		at this point (next or current). Channels will use that scene to decide
+		which actions to play. Skip actions from before this audio block: the search
+		above may include them because it covers a slightly wider range. After each
+		action, move on to the next one. */
 
 		while (!remainingActions.empty() && actionFrame <= global)
 		{
