@@ -58,7 +58,11 @@ TickRange sanitizeTickRange_(TickRange r, Tick ticksInLoop)
 
 	const Tick overflow = r.getB() - ticksInLoop + Tick{1};
 	if (overflow > Tick{0})
+	{
 		r -= overflow;
+		if (r.getA() < Tick{0}) // Prevent negative start values
+			r.setA(Tick{0});
+	}
 
 	return r;
 }

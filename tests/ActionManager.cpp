@@ -124,3 +124,57 @@ TEST_CASE("ActionManager uses Model", "[action-manager]")
 	REQUIRE(model.pollDocumentChanges() == model::SwapType::SOFT);
 	REQUIRE(model.pollAssetsChanges() == model::SwapType::NONE);
 }
+
+TEST_CASE("MIDI action ranges stay within the loop", "[action-manager]")
+{
+	using namespace giada;
+	using namespace giada::m;
+
+	model::Model  model;
+	ActionManager manager(model);
+	const ID      channelId{1};
+	const Scene   scene{0};
+	const Tick    ticksInLoop{100};
+
+	SECTION("A full-loop note starts at zero")
+	{
+		manager.recordMidiAction(channelId, scene, 60, 1.0f,
+		    {Tick{0}, ticksInLoop}, ticksInLoop);
+		model.flush();
+
+		const auto actions = manager.getActionsOnChannel(channelId, scene);
+		REQUIRE(actions.size() == 2);
+		REQUIRE(actions[0].tick == Tick{0});
+		REQUIRE(actions[1].tick == Tick{99});
+	}
+
+	SECTION("Updating a note beyond the loop keeps its start non-negative")
+	{
+		manager.recordMidiAction(channelId, scene, 60, 1.0f,
+		    {Tick{0}, Tick{10}}, ticksInLoop);
+		model.flush();
+		const auto original = manager.getActionsOnChannel(channelId, scene);
+		REQUIRE(original.size() == 2);
+
+		manager.updateMidiAction(channelId, scene, original[0].id, 60, 1.0f,
+		    {Tick{0}, Tick{110}}, ticksInLoop);
+		model.flush();
+
+		const auto actions = manager.getActionsOnChannel(channelId, scene);
+		REQUIRE(actions.size() == 2);
+		REQUIRE(actions[0].tick == Tick{0});
+		REQUIRE(actions[1].tick == Tick{99});
+	}
+
+	SECTION("An overflowing note is shifted when it fits")
+	{
+		manager.recordMidiAction(channelId, scene, 60, 1.0f,
+		    {Tick{70}, Tick{110}}, ticksInLoop);
+		model.flush();
+
+		const auto actions = manager.getActionsOnChannel(channelId, scene);
+		REQUIRE(actions.size() == 2);
+		REQUIRE(actions[0].tick == Tick{59});
+		REQUIRE(actions[1].tick == Tick{99});
+	}
+}
