@@ -19,6 +19,23 @@
 		</screenshot>
 	</screenshots>
 	<releases>
+		<release version="1.6.1" date="2026-12-21">
+			<description>
+				<p>Giada 1.6.1 is all about making the app smoother and more reliable. Audio rendering is now faster and more stable, while the UI refreshes more efficiently. You also get more control over sound quality: you can choose the Stretcher quality and set the Resampler quality for each channel individually. Several bugs affecting project loading, the Action Editor and the sequencer have been fixed, along with some behind-the-scenes improvements.</p>
+				<ul>
+					<li>Faster and more stable audio: the real-time audio engine has been reworked to run more efficiently and reliably;</li>
+					<li>Smoother interface: the UI now refreshes more efficiently;</li>
+					<li>More reliable plug-ins: plug-ins are now created and removed more safely, including when you close the app;</li>
+					<li>Stretcher quality for sample channels: you can now choose the quality of the Stretcher algorithm;</li>
+					<li>Resampler quality per sample channel: set the Resampler quality for each channel, not just globally;</li>
+					<li>Fixed some issues when loading a project;</li>
+					<li>Fixed an issue where actions in the Action Editor could end up with a negative position;</li>
+					<li>Fixed an issue where some sequencer events could be skipped during playback;</li>
+					<li>More automated tests;</li>
+					<li>Small improvements to the Continuous Integration.</li>
+				</ul>
+			</description>
+		</release>
 		<release version="1.6.0" date="2026-09-22">
 			<description>
 				<p>This release introduces elastic time-stretching for sample channels, letting users independently adjust playback speed and pitch, powered by the Rubber Band audio library. The Sample Editor has been reworked accordingly with a redesigned Pitch/Time panel, a new Playback Mode selector (Tape vs. Elastic), a quick "Adjust..." menu for common pitch/time operations, and a dedicated sample info window.</p>

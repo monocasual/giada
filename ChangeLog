@@ -1,3 +1,16 @@
+1.6.1 --- 2026 . 12 . 21
+- Faster and more stable audio: the real-time audio engine has been reworked to run more efficiently and reliably
+- Smoother interface: the UI now refreshes more efficiently
+- More reliable plug-ins: plug-ins are now created and removed more safely, including when you close the app
+- Stretcher quality for sample channels: you can now choose the quality of the Stretcher algorithm
+- Resampler quality per sample channel: set the Resampler quality for each channel, not just globally
+- Fixed some issues when loading a project
+- Fixed an issue where actions in the Action Editor could end up with a negative position
+- Fixed an issue where some sequencer events could be skipped during playback
+- More automated tests
+- Small improvements to the Continuous Integration
+
+
 1.6.0 --- 2026 . 09 . 22
 - Add elastic (time-stretching) playback mode for sample channels, allowing tempo and pitch to be changed independently
 - Sample Editor: major UI rework, focusing on the pitch tools and audio file info sections
