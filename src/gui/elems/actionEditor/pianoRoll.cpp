@@ -83,7 +83,7 @@ void gePianoRoll::draw()
 {
 // TODO - is this APPLE thing still useful?
 #if defined(__APPLE__)
-	for (Pixel i = 0; i < m_base->fullWidth; i += 36) /// TODO: i < m_base->loopWidth is faster
+	for (Pixel i = 0; i < m_base->loopWidth; i += 36) /// TODO: i < m_base->loopWidth is faster
 		fl_copy_offscreen(x() + i, y(), CELL_W, h(), m_offscreenGrid, 1, 0);
 #else
 	for (Pixel i = 0; i < m_base->loopWidth; i += CELL_W)
@@ -230,7 +230,7 @@ void gePianoRoll::rebuild(const c::actionEditor::Data& data)
 	zoom level. */
 
 	clear();
-	size(m_base->fullWidth, (MAX_KEYS + 1) * CELL_H);
+	size(m_base->loopWidth, (MAX_KEYS + 1) * CELL_H);
 
 	for (const c::actionEditor::Action& a1 : data.actions)
 	{

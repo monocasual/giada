@@ -89,7 +89,7 @@ void geVelocityEditor::rebuild(const c::actionEditor::Data& data)
 	zoom level. */
 
 	clear();
-	size(m_base->fullWidth, h());
+	size(m_base->loopWidth, h());
 
 	for (const c::actionEditor::Action& action : data.actions)
 	{

@@ -82,12 +82,6 @@ void geBaseActionEditor::baseDraw(bool clear) const
 
 	fl_color(G_COLOR_GREY_5);
 	drawVerticals(m_base->getData().ticksInBar);
-
-	/* Cover unused area. Avoid drawing cover if width == 0 (i.e. beats are 32). */
-
-	Pixel coverWidth = m_base->fullWidth - m_base->loopWidth;
-	if (coverWidth != 0)
-		fl_rectf(m_base->loopWidth + x(), y() + 1, coverWidth, h() - 2, G_COLOR_GREY_4);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -68,7 +68,6 @@ public:
 
 	geGridTool* gridTool;
 
-	Pixel fullWidth; // Full widgets width, i.e. scaled-down full sequencer
 	Pixel loopWidth; // Loop width, i.e. scaled-down sequencer range
 
 protected:
