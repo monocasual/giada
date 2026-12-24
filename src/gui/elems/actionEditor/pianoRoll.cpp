@@ -81,14 +81,8 @@ void gePianoRoll::drawOffscreenGrid()
 
 void gePianoRoll::draw()
 {
-// TODO - is this APPLE thing still useful?
-#if defined(__APPLE__)
-	for (Pixel i = 0; i < m_base->loopWidth; i += 36) /// TODO: i < m_base->loopWidth is faster
-		fl_copy_offscreen(x() + i, y(), CELL_W, h(), m_offscreenGrid, 1, 0);
-#else
 	for (Pixel i = 0; i < m_base->loopWidth; i += CELL_W)
 		fl_copy_offscreen(x() + i, y(), CELL_W, h(), m_offscreenGrid, 0, 0);
-#endif
 
 	baseDraw(false);
 	draw_children();
