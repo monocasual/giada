@@ -214,7 +214,7 @@ Pixel gePianoRoll::snapToY(Pixel p) const
 Pixel gePianoRoll::getPianoItemW(Pixel px, const c::actionEditor::Action& a1, const c::actionEditor::Action* a2) const
 {
 	if (a2 && a2->isValid)
-	{                          // Regular
+	{                           // Regular
 		if (a1.tick > a2->tick) // Ring-loop
 			return m_base->loopWidth - (px - x());
 		return m_base->tickToPixel(a2->tick - a1.tick);
@@ -239,8 +239,8 @@ void gePianoRoll::rebuild(const c::actionEditor::Data& data)
 
 		assert(a1.isValid);
 
-		const std::optional<c::actionEditor::Action> a2 = c::actionEditor::findAction(a1.nextId);
-		const c::actionEditor::Action* a2Ptr = a2 ? &*a2 : nullptr;
+		const std::optional<c::actionEditor::Action> a2    = c::actionEditor::findAction(a1.nextId);
+		const c::actionEditor::Action*               a2Ptr = a2 ? &*a2 : nullptr;
 
 		Pixel px = x() + m_base->tickToPixel(a1.tick);
 		Pixel py = y() + noteToY(a1.event.getNote());
