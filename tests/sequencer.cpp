@@ -25,7 +25,7 @@ struct Fixture
 	: kernelMidi(project)
 	, midiSynchronizer(kernelMidi)
 	, sequencer(project, midiSynchronizer, jackTransport)
-	, channel(ChannelType::MIDI, channelId)
+	, channel(ChannelType::MIDI, channelId, /*length=*/4)
 	{
 		sequencer.setSampleRate(SAMPLE_RATE);
 		assets.channelsParameters.set(channelId, std::make_shared<model::Channel::Parameters>());

@@ -100,7 +100,8 @@ ID ChannelsApi::add(ChannelType type, std::size_t trackIndex)
 {
 	const int sampleRate = m_kernelAudio.getSampleRate();
 	const int bufferSize = m_kernelAudio.getBufferSize();
-	return m_channelManager.addChannel(type, trackIndex, sampleRate, bufferSize);
+	const int beatLength = m_sequencer.getTimeSignature().beats;
+	return m_channelManager.addChannel(type, beatLength, trackIndex, sampleRate, bufferSize);
 }
 
 /* -------------------------------------------------------------------------- */

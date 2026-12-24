@@ -253,7 +253,7 @@ void Channel::Rendering::notifyLastChunk() const
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 
-Channel::Channel(ChannelType type, ID id)
+Channel::Channel(ChannelType type, ID id, int length)
 : id(id)
 , type(type)
 , volume(G_DEFAULT_VOL)
@@ -264,7 +264,10 @@ Channel::Channel(ChannelType type, ID id)
 , sendToMaster(true)
 , m_mute(false)
 , m_solo(false)
+, m_lengths()
 {
+	m_lengths.fill(length);
+
 	switch (type)
 	{
 	case ChannelType::SAMPLE:
@@ -299,6 +302,7 @@ Channel::Channel(const Patch::Channel& p, float samplerateRatio, const SceneArra
 , m_mute(p.mute)
 , m_solo(p.solo)
 , m_names(p.names)
+, m_lengths({}) // TODO
 {
 	switch (type)
 	{
@@ -386,6 +390,10 @@ const SceneArray<std::string>& Channel::getNames() const { return m_names; };
 
 /* -------------------------------------------------------------------------- */
 
+int Channel::getLength(Scene scene) const { return m_lengths[scene.getIndex()]; }
+
+/* -------------------------------------------------------------------------- */
+
 #if G_DEBUG_MODE
 std::string Channel::debug() const
 {
@@ -426,6 +434,7 @@ void Channel::setSolo(bool v) { m_solo = v; }
 /* -------------------------------------------------------------------------- */
 
 void Channel::setName(const std::string& name, Scene scene) { m_names[scene.getIndex()] = name; }
+void Channel::setLength(int length, Scene scene) { m_lengths[scene.getIndex()] = length; }
 
 /* -------------------------------------------------------------------------- */
 

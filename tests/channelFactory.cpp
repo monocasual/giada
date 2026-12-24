@@ -14,6 +14,7 @@ TEST_CASE("channelFactory")
 		channelFactory::Data data = channelFactory::create(
 		    /*id=*/{},
 		    ChannelType::SAMPLE,
+		    /*length=*/4,
 		    /*sampleRate=*/44100,
 		    /*bufferSize=*/1024,
 		    /*overdubProtection=*/false);

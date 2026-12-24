@@ -55,7 +55,7 @@ void reset();
 Creates a new channel. If channelId == 0 generates a new ID, reuse the one
 passed in otherwise. */
 
-Data create(ID channelId, ChannelType type, int sampleRate, int bufferSize,
+Data create(ID channelId, ChannelType type, int length, int sampleRate, int bufferSize,
     bool overdubProtection);
 
 /* create (2)

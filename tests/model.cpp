@@ -41,12 +41,12 @@ TEST_CASE("Solo changes update mixer state", "[solo]")
 	model.write(model::SwapType::HARD, [=](model::DocumentEdit& edit)
 	{
 		auto& firstTrack = edit.get().tracks.add(100, false);
-		firstTrack.addChannel(model::Channel(ChannelType::GROUP, groupId));
-		firstTrack.addChannel(model::Channel(ChannelType::SAMPLE, firstId));
-		firstTrack.addChannel(model::Channel(ChannelType::SAMPLE, secondId));
+		firstTrack.addChannel(model::Channel(ChannelType::GROUP, groupId, /*length=*/4));
+		firstTrack.addChannel(model::Channel(ChannelType::SAMPLE, firstId, /*length=*/4));
+		firstTrack.addChannel(model::Channel(ChannelType::SAMPLE, secondId, /*length=*/4));
 		auto& secondTrack = edit.get().tracks.add(100, false);
-		secondTrack.addChannel(model::Channel(ChannelType::GROUP, otherGroupId));
-		secondTrack.addChannel(model::Channel(ChannelType::SAMPLE, otherId));
+		secondTrack.addChannel(model::Channel(ChannelType::GROUP, otherGroupId, /*length=*/4));
+		secondTrack.addChannel(model::Channel(ChannelType::SAMPLE, otherId, /*length=*/4));
 	});
 	model.flush();
 
@@ -154,8 +154,8 @@ TEST_CASE("Sample loading resets channel playback", "[channel-manager]")
 	model.write(model::SwapType::HARD, [&](model::ModelEdit& edit)
 	{
 		auto& track = edit.getDocument().tracks.add(100, false);
-		track.addChannel(model::Channel(ChannelType::SAMPLE, channelId));
-		track.addChannel(model::Channel(ChannelType::PREVIEW, PREVIEW_CHANNEL_ID));
+		track.addChannel(model::Channel(ChannelType::SAMPLE, channelId, /*length=*/4));
+		track.addChannel(model::Channel(ChannelType::PREVIEW, PREVIEW_CHANNEL_ID, /*length=*/4));
 		edit.getAssets().channelsParameters.set(channelId, params);
 		edit.getAssets().channelsParameters.set(PREVIEW_CHANNEL_ID, previewParams);
 	});
@@ -332,7 +332,7 @@ TEST_CASE("Model", "[model]")
 
 		model.write(SwapType::HARD, [&](ModelEdit& edit)
 		{
-			model::Channel channel(ChannelType::SAMPLE, channelId);
+			model::Channel channel(ChannelType::SAMPLE, channelId, /*length=*/4);
 			channel.loadSample({waveId, wavePath, FrameRange{0, 64}}, Scene{0});
 			channel.loadSample({cloneId, wavePath, FrameRange{0, 64}}, Scene{1});
 			edit.getDocument().tracks.add(100, false).addChannel(std::move(channel));
@@ -371,7 +371,7 @@ TEST_CASE("Sample press handles playback and quantization", "[sampleReactions]")
 	using namespace giada::m;
 
 	const ID       channelId{1};
-	model::Channel channel(ChannelType::SAMPLE, channelId);
+	model::Channel channel(ChannelType::SAMPLE, channelId, /*length=*/4);
 	model::Assets  assets;
 	assets.channelsParameters.set(channelId, std::make_shared<model::Channel::Parameters>());
 	assets.channelsRendering.set(channelId, std::make_shared<model::Channel::Rendering>(

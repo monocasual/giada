@@ -26,7 +26,7 @@ const Scene   SCENE{0};
 struct Fixture
 {
 	Fixture()
-	: channel(ChannelType::SAMPLE, CHANNEL_ID)
+	: channel(ChannelType::SAMPLE, CHANNEL_ID, /*length=*/4)
 	, wave(std::make_shared<m::model::Wave>(WAVE_ID))
 	{
 		wave->getBuffer().alloc(WAVE_FRAMES, NUM_CHANNELS);
@@ -75,7 +75,7 @@ TEST_CASE("rendering::sampleRendering")
 
 	SECTION("initialization")
 	{
-		m::model::Channel channel(ChannelType::SAMPLE, ID{1});
+		m::model::Channel channel(ChannelType::SAMPLE, ID{1}, /*length=*/4);
 		REQUIRE_FALSE(channel.sampleChannel->hasWave(Scene{0}));
 	}
 

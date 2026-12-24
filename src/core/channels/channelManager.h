@@ -108,7 +108,7 @@ public:
 	/* addChannel
 	Adds a new channel to the stack. */
 
-	ID addChannel(ChannelType, std::size_t trackIndex, int sampleRate, int bufferSize);
+	ID addChannel(ChannelType, int length, std::size_t trackIndex, int sampleRate, int bufferSize);
 
 	/* loadSampleChannel (1)
 	Creates a new Wave from a file path and loads it inside a Sample Channel. */

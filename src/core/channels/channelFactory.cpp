@@ -73,12 +73,12 @@ void reset()
 
 /* -------------------------------------------------------------------------- */
 
-Data create(ID channelId, ChannelType type, int sampleRate, int bufferSize,
+Data create(ID channelId, ChannelType type, int length, int sampleRate, int bufferSize,
     bool overdubProtection)
 {
 	channelId = channelId_.generate(channelId);
 
-	model::Channel         ch               = model::Channel(type, channelId);
+	model::Channel         ch               = model::Channel(type, channelId, length);
 	const StretcherQuality stretcherQuality = ch.sampleChannel ? ch.sampleChannel->stretcherQuality : StretcherQuality::FAST;
 	const ResamplerQuality resamplerQuality = ch.sampleChannel ? ch.sampleChannel->resamplerQuality : ResamplerQuality::LINEAR;
 	auto [parameters, rendering]            = makeShared_(type, sampleRate, bufferSize, resamplerQuality, stretcherQuality);

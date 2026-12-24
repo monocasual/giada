@@ -157,11 +157,11 @@ void ChannelManager::reset(int sampleRate, Frame framesInBuffer)
 	const bool overdubProtection = false;
 
 	channelFactory::Data masterOutData = channelFactory::create(MASTER_OUT_CHANNEL_ID,
-	    ChannelType::MASTER, sampleRate, framesInBuffer, overdubProtection);
+	    ChannelType::MASTER, /*length=*/0, sampleRate, framesInBuffer, overdubProtection);
 	channelFactory::Data masterInData  = channelFactory::create(MASTER_IN_CHANNEL_ID,
-	     ChannelType::MASTER, sampleRate, framesInBuffer, overdubProtection);
+	     ChannelType::MASTER, /*length=*/0, sampleRate, framesInBuffer, overdubProtection);
 	channelFactory::Data previewData   = channelFactory::create(PREVIEW_CHANNEL_ID,
-	      ChannelType::PREVIEW, sampleRate, framesInBuffer, overdubProtection);
+	      ChannelType::PREVIEW, /*length=*/0, sampleRate, framesInBuffer, overdubProtection);
 
 	m_model.write(model::SwapType::HARD,
 	    [masterOutData, masterInData, previewData](model::ModelEdit& edit) mutable
@@ -207,8 +207,8 @@ void ChannelManager::setBufferSize(int bufferSize)
 void ChannelManager::addTrack(int sampleRate, Frame bufferSize)
 {
 	const bool           overdubProtection = false;
-	channelFactory::Data groupData         = channelFactory::create(/*id=*/{}, ChannelType::GROUP,
-        sampleRate, bufferSize, overdubProtection);
+	channelFactory::Data groupData         = channelFactory::create(/*id=*/{},
+        ChannelType::GROUP, /*length=*/0, sampleRate, bufferSize, overdubProtection);
 
 	m_model.write(mcl::SwapType::HARD, [groupData](model::ModelEdit& edit) mutable
 	{
@@ -250,12 +250,12 @@ void ChannelManager::setTrackWidth(std::size_t trackIndex, int width)
 
 /* -------------------------------------------------------------------------- */
 
-ID ChannelManager::addChannel(ChannelType type, std::size_t trackIndex,
+ID ChannelManager::addChannel(ChannelType type, int length, std::size_t trackIndex,
     int sampleRate, int bufferSize)
 {
 	const bool overdubProtectionDefaultOn = m_model.read().getDocument().behaviors.overdubProtectionDefaultOn;
 
-	channelFactory::Data data      = channelFactory::create(/*id=*/{}, type, sampleRate,
+	channelFactory::Data data      = channelFactory::create(/*id=*/{}, type, length, sampleRate,
         bufferSize, overdubProtectionDefaultOn);
 	const ID             channelId = data.channel.id;
 

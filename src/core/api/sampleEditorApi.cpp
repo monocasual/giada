@@ -275,15 +275,17 @@ ID SampleEditorApi::toNewChannel(ID channelId, Frame a, Frame b)
 {
 	const auto view = m_model.read();
 
+	const auto  channel          = view.getDocument().tracks.getChannel(channelId);
 	const int   sampleRate       = view.getDocument().kernelAudio.samplerate;
 	const int   bufferSize       = view.getDocument().kernelAudio.buffersize;
 	const auto  trackIndex       = view.getDocument().tracks.getByChannel(channelId).getIndex();
 	const Scene scene            = view.getParameters().sequencer.getCurrentScene();
 	const auto  originalWave     = view.findWave(channelId, scene);
-	const auto  originalWavePath = view.getDocument().tracks.getChannel(channelId).sampleChannel->getWavePath(scene);
+	const auto  originalWavePath = channel.sampleChannel->getWavePath(scene);
 	const auto  clonedWave       = waveFactory::createFromWave(*originalWave, a, b);
+	const int   beatLength       = channel.getLength(scene);
 
-	const ID newChannelId = m_channelManager.addChannel(ChannelType::SAMPLE, trackIndex, sampleRate, bufferSize);
+	const ID newChannelId = m_channelManager.addChannel(ChannelType::SAMPLE, beatLength, trackIndex, sampleRate, bufferSize);
 	m_channelManager.loadSampleChannel(newChannelId, std::move(clonedWave), originalWavePath, scene);
 
 	return newChannelId;

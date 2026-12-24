@@ -189,7 +189,7 @@ public:
 		mutable std::optional<Stretcher> m_stretcher;
 	};
 
-	Channel(ChannelType t, ID id);
+	Channel(ChannelType t, ID id, int length);
 	Channel(const Patch::Channel&, float samplerateRatio, const SceneArray<Sample>&);
 
 	bool operator==(const Channel&) const;
@@ -205,6 +205,7 @@ public:
 
 	std::string                    getName(Scene) const;
 	const SceneArray<std::string>& getNames() const;
+	int                            getLength(Scene) const;
 
 	/* canReceiveAudio
 	Tells if the sample channel can receive audio as input monitor. */
@@ -229,6 +230,7 @@ public:
 	void setMute(bool);
 	void setSolo(bool);
 	void setName(const std::string&, Scene);
+	void setLength(int, Scene);
 
 	/* loadWave
 	Loads Wave and sets it up (name, markers, ...). Also updates Channel's shared
@@ -268,6 +270,7 @@ private:
 	bool                    m_mute;
 	bool                    m_solo;
 	SceneArray<std::string> m_names;
+	SceneArray<int>         m_lengths;
 };
 } // namespace giada::m::model
 

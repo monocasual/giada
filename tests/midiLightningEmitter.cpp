@@ -38,7 +38,7 @@ TEST_CASE("MidiLightningEmitter")
 	{
 		model.write(mcl::SwapType::HARD, [&](model::ModelEdit& edit)
 		{
-			model::Channel channel(ChannelType::SAMPLE, channelId);
+			model::Channel channel(ChannelType::SAMPLE, channelId, /*length=*/4);
 			channel.midiLightning.enabled = lightningEnabled;
 			channel.midiLightning.playing = {0x000010, 0};
 			channel.midiLightning.mute    = {0x000011, 0};
