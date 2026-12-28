@@ -235,6 +235,7 @@ const Sequencer::EventBuffer& Sequencer::advance(
 
 		if (global == 0)
 		{
+			m_eventBuffer.push_back({EventType::BEAT, global, local, {}, {}, 0});
 			m_eventBuffer.push_back({EventType::FIRST_BEAT, global, local});
 			m_metronome.trigger(Metronome::Click::BEAT, local);
 			if (currentScene != nextScene)
@@ -248,11 +249,15 @@ const Sequencer::EventBuffer& Sequencer::advance(
 		}
 		else if (global % framesInBar == 0)
 		{
+			const int beat = global / framesInBeat;
+			m_eventBuffer.push_back({EventType::BEAT, global, local, {}, {}, beat});
 			m_eventBuffer.push_back({EventType::BAR, global, local});
 			m_metronome.trigger(Metronome::Click::BAR, local);
 		}
 		else if (global % framesInBeat == 0)
 		{
+			const int beat = global / framesInBeat;
+			m_eventBuffer.push_back({EventType::BEAT, global, local, {}, {}, beat});
 			m_metronome.trigger(Metronome::Click::BEAT, local);
 		}
 

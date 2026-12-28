@@ -59,6 +59,7 @@ public:
 		NONE,
 		FIRST_BEAT,
 		BAR,
+		BEAT,
 		REWIND,
 		ACTIONS
 	};
@@ -70,6 +71,7 @@ public:
 		Frame               delta  = 0; // Where the event occurs in the current block [0, blockSize)
 		const model::Action action = {};
 		Scene               scene  = {};
+		int                 beat   = 0; // used for EventType::BEAT for the beat number
 	};
 
 	using EventBuffer = std::vector<Event>;
