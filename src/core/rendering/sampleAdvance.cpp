@@ -118,6 +118,20 @@ RenderInfo onBar_(const model::ChannelView& channelView, Frame localFrame, Sampl
 
 /* -------------------------------------------------------------------------- */
 
+RenderInfo onBeat_(const model::ChannelView& channelView, Frame localFrame, int beat)
+{
+	const model::Channel& ch     = channelView.getChannel();
+	const bool            isLoop = ch.sampleChannel->isAnyLoopMode();
+	const int             length = ch.getLength(channelView.getScene());
+
+	if (beat % length == 0 && isLoop)
+		return rewind_(localFrame);
+
+	return {RenderInfo::Mode::NONE};
+}
+
+/* -------------------------------------------------------------------------- */
+
 RenderInfo onNoteOn_(const model::ChannelView& channelView, Frame localFrame, SamplePlayerMode mode, float velocity)
 {
 	const model::Channel::Parameters& params = channelView.getParameters();
@@ -185,6 +199,9 @@ RenderInfo advanceSampleEvent_(
 
 	case Sequencer::EventType::BAR:
 		return onBar_(channelView, e.delta, mode);
+
+	case Sequencer::EventType::BEAT:
+		return onBeat_(channelView, e.delta, e.beat);
 
 	case Sequencer::EventType::REWIND:
 		return isLoop ? rewind_(e.delta) : RenderInfo{RenderInfo::Mode::NONE};
