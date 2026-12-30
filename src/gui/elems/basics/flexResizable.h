@@ -96,6 +96,8 @@ private:
 	std::vector<geResizerBar*> m_bars;
 
 protected:
+	void setLastWidgetMinSize(int size);
+
 	std::vector<Fl_Widget*> m_widgets;
 };
 } // namespace giada::v

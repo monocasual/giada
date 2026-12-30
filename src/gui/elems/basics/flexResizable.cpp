@@ -124,6 +124,14 @@ Fl_Widget& geFlexResizable::getWidget(int index) { return *m_widgets[index]; }
 
 /* -------------------------------------------------------------------------- */
 
+void geFlexResizable::setLastWidgetMinSize(int size)
+{
+	assert(!m_bars.empty());
+	m_bars.back()->setMinWidgetSize(size);
+}
+
+/* -------------------------------------------------------------------------- */
+
 int geFlexResizable::computeMainSize() const
 {
 	const auto last     = child(children() - 1);
