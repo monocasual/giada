@@ -381,6 +381,8 @@ list(APPEND SOURCES
 	src/gui/elems/mainWindow/keyboard/sampleChannelMode.h
 	src/gui/elems/mainWindow/keyboard/channelButton.cpp
 	src/gui/elems/mainWindow/keyboard/channelButton.h
+	src/gui/elems/mainWindow/keyboard/channelLength.cpp
+	src/gui/elems/mainWindow/keyboard/channelLength.h
 	src/gui/elems/mainWindow/keyboard/channelProgress.cpp
 	src/gui/elems/mainWindow/keyboard/channelProgress.h
 	src/gui/elems/mainWindow/keyboard/keyboard.cpp
