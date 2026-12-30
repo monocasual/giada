@@ -31,6 +31,7 @@
 #include "src/gui/elems/basics/dial.h"
 #include "src/gui/elems/basics/imageButton.h"
 #include "src/gui/elems/basics/menu.h"
+#include "src/gui/elems/mainWindow/keyboard/channelLength.h"
 #include "src/gui/elems/mainWindow/keyboard/channelProgress.h"
 #include "src/gui/elems/mainWindow/keyboard/sampleChannelButton.h"
 #include "src/gui/elems/mainWindow/keyboard/sampleChannelMode.h"
@@ -84,29 +85,38 @@ enum class Menu
 geSampleChannel::geSampleChannel(int X, int Y, int W, int H, const c::channel::Channel& c)
 : geChannel(X, Y, W, H, c)
 {
-	playButton     = new geImageButton(graphics::channelPlayOff, graphics::channelPlayOn);
-	arm            = new geImageButton(graphics::armOff, graphics::armOn, graphics::armDisabled);
-	progress       = new geChannelProgress(0, 0, 0, 0, m_channel);
-	mainButton     = new geSampleChannelButton(m_channel);
-	midiActivity   = new geMidiActivity();
-	readActionsBtn = new geImageButton(graphics::readActionOff, graphics::readActionOn, graphics::readActionDisabled);
-	modeBox        = new geSampleChannelMode(0, 0, 0, 0, m_channel);
-	mute           = new geImageButton(graphics::muteOff, graphics::muteOn);
-	solo           = new geImageButton(graphics::soloOff, graphics::soloOn);
-	fx             = new geImageButton(graphics::fxOff, graphics::fxOn);
-	vol            = new geDial(0, 0, 0, 0);
+	m_controls = new geFlex(Direction::HORIZONTAL, G_GUI_INNER_MARGIN);
+	{
+		playButton     = new geImageButton(graphics::channelPlayOff, graphics::channelPlayOn);
+		arm            = new geImageButton(graphics::armOff, graphics::armOn, graphics::armDisabled);
+		progress       = new geChannelProgress(0, 0, 0, 0, m_channel);
+		mainButton     = new geSampleChannelButton(m_channel);
+		midiActivity   = new geMidiActivity();
+		readActionsBtn = new geImageButton(graphics::readActionOff, graphics::readActionOn, graphics::readActionDisabled);
+		modeBox        = new geSampleChannelMode(0, 0, 0, 0, m_channel);
+		mute           = new geImageButton(graphics::muteOff, graphics::muteOn);
+		solo           = new geImageButton(graphics::soloOff, graphics::soloOn);
+		fx             = new geImageButton(graphics::fxOff, graphics::fxOn);
+		vol            = new geDial(0, 0, 0, 0);
 
-	addWidget(playButton, G_GUI_UNIT);
-	addWidget(arm, G_GUI_UNIT);
-	addWidget(progress, G_GUI_UNIT);
-	addWidget(mainButton);
-	addWidget(midiActivity, 10);
-	addWidget(readActionsBtn, G_GUI_UNIT);
-	addWidget(modeBox, G_GUI_UNIT);
-	addWidget(mute, G_GUI_UNIT);
-	addWidget(solo, G_GUI_UNIT);
-	addWidget(fx, G_GUI_UNIT);
-	addWidget(vol, G_GUI_UNIT);
+		m_controls->addWidget(playButton, G_GUI_UNIT);
+		m_controls->addWidget(arm, G_GUI_UNIT);
+		m_controls->addWidget(progress, G_GUI_UNIT);
+		m_controls->addWidget(mainButton);
+		m_controls->addWidget(midiActivity, 10);
+		m_controls->addWidget(readActionsBtn, G_GUI_UNIT);
+		m_controls->addWidget(modeBox, G_GUI_UNIT);
+		m_controls->addWidget(mute, G_GUI_UNIT);
+		m_controls->addWidget(solo, G_GUI_UNIT);
+		m_controls->addWidget(fx, G_GUI_UNIT);
+		m_controls->addWidget(vol, G_GUI_UNIT);
+		m_controls->end();
+	}
+
+	m_lengthBar = new geChannelLength(m_channel);
+
+	addWidget(m_controls);
+	addWidget(m_lengthBar, geChannelLength::HEIGHT);
 	end();
 
 	playButton->copy_tooltip(g_ui->getI18Text(LangMap::MAIN_CHANNEL_LABEL_PLAY));
@@ -162,6 +172,10 @@ geSampleChannel::geSampleChannel(int X, int Y, int W, int H, const c::channel::C
 
 	size(w(), h()); // Force responsiveness
 }
+
+/* -------------------------------------------------------------------------- */
+
+int geSampleChannel::getMinimumHeight() const { return G_GUI_UNIT + G_GUI_INNER_MARGIN + geChannelLength::HEIGHT; }
 
 /* -------------------------------------------------------------------------- */
 
@@ -327,18 +341,6 @@ void geSampleChannel::update()
 
 /* -------------------------------------------------------------------------- */
 
-void geSampleChannel::draw()
-{
-	const int ny = y() + (h() / 2) - (G_GUI_UNIT / 2);
-
-	modeBox->resize(modeBox->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
-	readActionsBtn->resize(readActionsBtn->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
-
-	geChannel::draw();
-}
-
-/* -------------------------------------------------------------------------- */
-
 void geSampleChannel::resize(int X, int Y, int W, int H)
 {
 	geChannel::resize(X, Y, W, H);
@@ -360,5 +362,12 @@ void geSampleChannel::resize(int X, int Y, int W, int H)
 		modeBox->show();
 	if (w() > BREAK_LARGE)
 		readActionsBtn->show();
+
+	layoutControls();
+
+	const Fl_Widget* controls = m_controls;
+	const int        ny       = controls->y() + (controls->h() / 2) - (G_GUI_UNIT / 2);
+	modeBox->resize(modeBox->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
+	readActionsBtn->resize(readActionsBtn->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
 }
 } // namespace giada::v

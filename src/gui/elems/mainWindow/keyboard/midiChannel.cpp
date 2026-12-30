@@ -31,6 +31,7 @@
 #include "src/gui/elems/basics/dial.h"
 #include "src/gui/elems/basics/imageButton.h"
 #include "src/gui/elems/basics/menu.h"
+#include "src/gui/elems/mainWindow/keyboard/channelLength.h"
 #include "src/gui/elems/mainWindow/keyboard/midiChannelButton.h"
 #include "src/gui/elems/midiActivity.h"
 #include "src/gui/graphics.h"
@@ -73,23 +74,32 @@ enum class Menu
 geMidiChannel::geMidiChannel(int X, int Y, int W, int H, const c::channel::Channel& c)
 : geChannel(X, Y, W, H, c)
 {
-	playButton   = new geImageButton(graphics::channelPlayOff, graphics::channelPlayOn);
-	arm          = new geImageButton(graphics::armOff, graphics::armOn);
-	mainButton   = new geMidiChannelButton(m_channel);
-	midiActivity = new geMidiActivity();
-	mute         = new geImageButton(graphics::muteOff, graphics::muteOn);
-	solo         = new geImageButton(graphics::soloOff, graphics::soloOn);
-	fx           = new geImageButton(graphics::fxOff, graphics::fxOn);
-	vol          = new geDial(0, 0, 0, 0);
+	m_controls = new geFlex(Direction::HORIZONTAL, G_GUI_INNER_MARGIN);
+	{
+		playButton   = new geImageButton(graphics::channelPlayOff, graphics::channelPlayOn);
+		arm          = new geImageButton(graphics::armOff, graphics::armOn);
+		mainButton   = new geMidiChannelButton(m_channel);
+		midiActivity = new geMidiActivity();
+		mute         = new geImageButton(graphics::muteOff, graphics::muteOn);
+		solo         = new geImageButton(graphics::soloOff, graphics::soloOn);
+		fx           = new geImageButton(graphics::fxOff, graphics::fxOn);
+		vol          = new geDial(0, 0, 0, 0);
 
-	addWidget(playButton, G_GUI_UNIT);
-	addWidget(arm, G_GUI_UNIT);
-	addWidget(mainButton);
-	addWidget(midiActivity, 10);
-	addWidget(mute, G_GUI_UNIT);
-	addWidget(solo, G_GUI_UNIT);
-	addWidget(fx, G_GUI_UNIT);
-	addWidget(vol, G_GUI_UNIT);
+		m_controls->addWidget(playButton, G_GUI_UNIT);
+		m_controls->addWidget(arm, G_GUI_UNIT);
+		m_controls->addWidget(mainButton);
+		m_controls->addWidget(midiActivity, 10);
+		m_controls->addWidget(mute, G_GUI_UNIT);
+		m_controls->addWidget(solo, G_GUI_UNIT);
+		m_controls->addWidget(fx, G_GUI_UNIT);
+		m_controls->addWidget(vol, G_GUI_UNIT);
+		m_controls->end();
+	}
+
+	m_lengthBar = new geChannelLength(m_channel);
+
+	addWidget(m_controls);
+	addWidget(m_lengthBar, geChannelLength::HEIGHT);
 	end();
 
 	playButton->copy_tooltip(g_ui->getI18Text(LangMap::MAIN_CHANNEL_LABEL_PLAY));
@@ -138,6 +148,10 @@ geMidiChannel::geMidiChannel(int X, int Y, int W, int H, const c::channel::Chann
 
 	size(w(), h()); // Force responsiveness
 }
+
+/* -------------------------------------------------------------------------- */
+
+int geMidiChannel::getMinimumHeight() const { return G_GUI_UNIT + G_GUI_INNER_MARGIN + geChannelLength::HEIGHT; }
 
 /* -------------------------------------------------------------------------- */
 
@@ -244,5 +258,7 @@ void geMidiChannel::resize(int X, int Y, int W, int H)
 		arm->show();
 	if (w() > BREAK_SMALL)
 		fx->show();
+
+	layoutControls();
 }
 } // namespace giada::v

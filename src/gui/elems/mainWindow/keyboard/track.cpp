@@ -36,6 +36,7 @@
 #include "src/gui/ui.h"
 #include "src/utils/gui.h"
 #include "src/utils/log.h"
+#include <algorithm>
 #include <cassert>
 
 extern giada::v::Ui* g_ui;
@@ -114,8 +115,10 @@ void geTrack::refresh()
 
 geChannel* geTrack::addChannel(const c::channel::Channel& channel)
 {
-	geChannel* gch = makeChannel_(channel);
-	addWidget(gch, channel.height);
+	geChannel* gch           = makeChannel_(channel);
+	const int  minimumHeight = gch->getMinimumHeight();
+	addWidget(gch, std::max(channel.height, minimumHeight));
+	setLastWidgetMinSize(minimumHeight);
 	return gch;
 }
 

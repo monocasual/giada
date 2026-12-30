@@ -40,6 +40,7 @@ namespace giada::v
 class geDial;
 class geImageButton;
 class geChannelProgress;
+class geChannelLength;
 class geChannelButton;
 class geMidiActivity;
 class geChannel : public geFlex
@@ -48,6 +49,13 @@ public:
 	geChannel(int x, int y, int w, int h, const c::channel::Channel&);
 
 	void draw() override;
+
+	/* getMinimumHeight
+	Returns the minimum height for this channel. Sample and MIDI channels have
+	the length bar, so their minimum height will be different than group
+	channels. */
+
+	virtual int getMinimumHeight() const;
 
 	/* refresh
 	Updates graphics. */
@@ -99,8 +107,20 @@ protected:
 	static const int BREAK_SMALL  = 202;
 	static const int BREAK_MINI   = 178;
 
+	/* layoutControls
+	Recalculates the controls (mute, volume, ...) row and centers the fixed-size
+	controls. */
+
+	void layoutControls();
+
 	static void cb_changeVol(Fl_Widget* /*w*/, void* p);
 	void        cb_changeVol();
+
+	/* m_controls
+	Flex widget for putting controls widgets. */
+
+	geFlex*         m_controls;
+	geChannelLength* m_lengthBar;
 
 	/* m_channel
 	Channel data is owned by the main window's view model. */

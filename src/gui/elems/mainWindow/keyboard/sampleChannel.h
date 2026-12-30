@@ -40,8 +40,8 @@ public:
 	geSampleChannel(int x, int y, int w, int h, const c::channel::Channel&);
 
 	void resize(int x, int y, int w, int h) override;
-	void draw() override;
 
+	int  getMinimumHeight() const override;
 	void refresh() override;
 	void update() override;
 

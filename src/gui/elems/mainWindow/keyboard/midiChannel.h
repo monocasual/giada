@@ -39,6 +39,8 @@ public:
 
 	void resize(int x, int y, int w, int h) override;
 
+	int getMinimumHeight() const override;
+
 private:
 	void openMenu();
 };

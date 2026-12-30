@@ -30,6 +30,7 @@
 #include "src/gui/elems/basics/imageButton.h"
 #include "src/gui/elems/mainWindow/keyboard/channel.h"
 #include "src/gui/elems/mainWindow/keyboard/channelButton.h"
+#include "src/gui/elems/mainWindow/keyboard/channelLength.h"
 #include "src/gui/elems/mainWindow/keyboard/track.h"
 #include "src/gui/elems/midiActivity.h"
 #include "src/gui/ui.h"
@@ -40,16 +41,24 @@ extern giada::v::Ui* g_ui;
 namespace giada::v
 {
 geChannel::geChannel(int x, int y, int w, int h, const c::channel::Channel& c)
-: geFlex(x, y, w, h, Direction::HORIZONTAL, G_GUI_INNER_MARGIN)
+: geFlex(x, y, w, h, Direction::VERTICAL, G_GUI_INNER_MARGIN)
+, m_controls(nullptr)
+, m_lengthBar(nullptr)
 , m_channel(c)
 {
 }
 
 /* -------------------------------------------------------------------------- */
 
-void geChannel::draw()
+int geChannel::getMinimumHeight() const { return G_GUI_UNIT; }
+
+/* -------------------------------------------------------------------------- */
+
+void geChannel::layoutControls()
 {
-	const int ny = y() + (h() / 2) - (G_GUI_UNIT / 2);
+	m_controls->layout();
+
+	const int ny = m_controls->y() + (m_controls->h() / 2) - (G_GUI_UNIT / 2);
 
 	playButton->resize(playButton->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
 	arm->resize(arm->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
@@ -57,7 +66,12 @@ void geChannel::draw()
 	solo->resize(solo->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
 	vol->resize(vol->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
 	fx->resize(fx->x(), ny, G_GUI_UNIT, G_GUI_UNIT);
+}
 
+/* -------------------------------------------------------------------------- */
+
+void geChannel::draw()
+{
 	fl_rectf(x(), y(), w(), h(), G_COLOR_GREY_1_5);
 
 	geFlex::draw();
@@ -82,6 +96,9 @@ void geChannel::refresh()
 
 	playButton->setValue(playStatus == ChannelStatus::PLAY || playStatus == ChannelStatus::ENDING);
 	midiActivity->redraw();
+
+	if (m_lengthBar != nullptr)
+		m_lengthBar->redraw();
 }
 
 /* -------------------------------------------------------------------------- */
