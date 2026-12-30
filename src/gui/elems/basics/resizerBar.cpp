@@ -233,4 +233,8 @@ void geResizerBar::moveTo(int p)
 	const int        curr = m_direction == Direction::VERTICAL ? wd.h() : wd.w();
 	handleDrag(p - curr);
 }
+
+/* -------------------------------------------------------------------------- */
+
+void geResizerBar::setMinWidgetSize(int size) { m_minSize = size; }
 } // namespace giada::v

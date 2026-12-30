@@ -66,6 +66,7 @@ public:
 	void resize(int x, int y, int w, int h) override;
 
 	void moveTo(int p);
+	void setMinWidgetSize(int size);
 
 	/* getFirstWidget
 	Returns a ref to the first widget before the drag bar. */
