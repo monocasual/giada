@@ -109,12 +109,15 @@ public:
 	ChannelStatus getRecStatus() const;
 	bool          getReadActions() const;
 	bool          isActive() const;
+	bool          isPlaying() const;
+	int           getCurrentBeat() const;
 
 	ID              id;
 	std::size_t     trackIndex;
 	std::size_t     channelIndex;
 	std::vector<ID> plugins;
 	ChannelType     type;
+	int             length;
 	int             height;
 	std::string     name;
 	float           volume;

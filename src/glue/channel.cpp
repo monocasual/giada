@@ -183,6 +183,7 @@ void Channel::update(const m::model::Channel& c, const m::model::Mixer& mixer, S
 	assert(id == c.id);
 	assert(type == c.type);
 
+	length             = c.getLength(scene);
 	plugins            = c.plugins;
 	height             = c.height;
 	name               = c.getName(scene);
@@ -224,6 +225,18 @@ bool Channel::getReadActions() const
 bool Channel::isActive() const
 {
 	return m_params ? m_params->isActive() : false;
+}
+
+bool Channel::isPlaying() const
+{
+	return m_params ? m_params->isPlaying() : false;
+}
+
+int Channel::getCurrentBeat() const
+{
+	if (!isActive())
+		return 0;
+	return g_engine->getMainApi().getCurrentBeat() % length;
 }
 
 /* -------------------------------------------------------------------------- */
