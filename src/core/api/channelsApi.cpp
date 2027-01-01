@@ -319,6 +319,17 @@ void ChannelsApi::setName(ID channelId, const std::string& name, bool allScenes)
 
 /* -------------------------------------------------------------------------- */
 
+void ChannelsApi::setLength(ID channelId, int length, bool allScenes)
+{
+	const Scene scene         = allScenes ? Scene{} : m_sequencer.getCurrentScene();
+	const int   maxBeats      = m_sequencer.getTimeSignature().beats;
+	const int   clampedLength = std::clamp(length, 1, maxBeats);
+
+	m_channelManager.setChannelLength(channelId, clampedLength, scene);
+}
+
+/* -------------------------------------------------------------------------- */
+
 void ChannelsApi::setSendToMaster(ID channelId, bool value)
 {
 	m_channelManager.setSendToMaster(channelId, value);

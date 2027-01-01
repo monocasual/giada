@@ -141,6 +141,12 @@ public:
 
 	void renameChannel(ID channelId, const std::string& name, Scene);
 
+	/* setChannelLength
+	Changes channel length. Pass an invalid Scene object to change length in all
+	scenes. */
+
+	void setChannelLength(ID channelId, int length, Scene);
+
 	/* cloneChannel
 	Creates a duplicate of Channel. Wants a vector of already cloned plug-ins. */
 

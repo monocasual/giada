@@ -509,6 +509,19 @@ void ChannelManager::renameChannel(ID channelId, const std::string& name, Scene 
 
 /* -------------------------------------------------------------------------- */
 
+void ChannelManager::setChannelLength(ID channelId, int length, Scene scene)
+{
+	m_model.write(model::SwapType::SOFT, [channelId, length, scene](model::DocumentEdit& edit)
+	{
+		model::Document& doc = edit.get();
+		for (const std::size_t sceneIndex : utils::container::range(G_MAX_NUM_SCENES))
+			if (!scene.isValid() || scene.getIndex() == sceneIndex)
+				doc.tracks.getChannel(channelId).setLength(length, Scene{sceneIndex});
+	});
+}
+
+/* -------------------------------------------------------------------------- */
+
 void ChannelManager::finalizeInputRec(const mcl::AudioBuffer& buffer,
     Frame recordedFrames, Frame currentFrame, Scene scene)
 {

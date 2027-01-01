@@ -490,6 +490,13 @@ void setName(ID channelId, const std::string& name, bool allScenes)
 
 /* -------------------------------------------------------------------------- */
 
+void setLength(ID channelId, int length, bool allScenes)
+{
+	g_engine->getChannelsApi().setLength(channelId, length, allScenes);
+}
+
+/* -------------------------------------------------------------------------- */
+
 void clearAllActions(ID channelId, bool allScenes)
 {
 	if (!v::gdConfirmWin(g_ui->getI18Text(v::LangMap::COMMON_WARNING),
