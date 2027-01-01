@@ -113,8 +113,8 @@ void openKeyGrabberWindow(int key, std::function<bool(int)> f)
 
 void openBpmWindow()
 {
-	const auto  view     = g_engine->readModel();
-	const float bpm      = view.getDocument().sequencer.getBpm();
+	const auto  view = g_engine->readModel();
+	const float bpm  = view.getDocument().sequencer.getBpm();
 	g_ui->openSubWindow(new v::gdBpmInput(bpm));
 }
 
@@ -122,8 +122,8 @@ void openBpmWindow()
 
 void openBeatsWindow()
 {
-	const auto          view     = g_engine->readModel();
-	const TimeSignature sig      = view.getDocument().sequencer.getTimeSignature();
+	const auto          view = g_engine->readModel();
+	const TimeSignature sig  = view.getDocument().sequencer.getTimeSignature();
 	g_ui->openSubWindow(new v::gdBeatsInput(sig));
 }
 
