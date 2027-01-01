@@ -59,6 +59,7 @@ void openConfigWindow();
 void openMasterMidiInputWindow();
 void openChannelMidiInputWindow(ID channelId);
 void openChannelRoutingWindow(ID channelId);
+void openChannelLengthWindow(const c::channel::Channel&, bool allScenes);
 void openSampleChannelMidiOutputWindow(ID channelId);
 void openMidiChannelMidiOutputWindow(ID channelId);
 void openSampleActionEditor(ID channelId);

@@ -76,12 +76,13 @@ constexpr ID WID_ACTION_EDITOR     = ID{7};
 constexpr ID WID_SAMPLE_EDITOR     = ID{8};
 constexpr ID WID_KEY_GRABBER       = ID{9};
 constexpr ID WID_SAMPLE_NAME       = ID{10};
-constexpr ID WID_FX_CHOOSER        = ID{11};
-constexpr ID WID_MIDI_INPUT        = ID{12};
-constexpr ID WID_MIDI_OUTPUT       = ID{13};
-constexpr ID WID_MISSING_ASSETS    = ID{14};
-constexpr ID WID_CHANNEL_ROUTING   = ID{15};
-constexpr ID WID_MIDI_INPUT_MASTER = ID{16};
+constexpr ID WID_CHANNEL_LENGTH    = ID{11};
+constexpr ID WID_FX_CHOOSER        = ID{12};
+constexpr ID WID_MIDI_INPUT        = ID{13};
+constexpr ID WID_MIDI_OUTPUT       = ID{14};
+constexpr ID WID_MISSING_ASSETS    = ID{15};
+constexpr ID WID_CHANNEL_ROUTING   = ID{16};
+constexpr ID WID_MIDI_INPUT_MASTER = ID{17};
 constexpr ID WID_FX                = ID{1000}; // Plug-in windows have ID == WID_FX + [pluginId]
 } // namespace giada
 

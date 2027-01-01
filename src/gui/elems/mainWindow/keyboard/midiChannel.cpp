@@ -48,6 +48,8 @@ namespace
 enum class Menu
 {
 	EDIT_ACTIONS = 1,
+	SET_LENGTH_THIS_SCENE,
+	SET_LENGTH_ALL_SCENES,
 	CLEAR_ACTIONS_THIS_SCENE,
 	CLEAR_ACTIONS_ALL_SCENES,
 	SETUP_KEYBOARD_INPUT,
@@ -161,6 +163,11 @@ void geMidiChannel::openMenu()
 
 	menu.addItem(ID{Menu::EDIT_ACTIONS}, g_ui->getI18Text(LangMap::MAIN_CHANNEL_MENU_EDITACTIONS));
 
+	geMenu setLengthSubMenu;
+	setLengthSubMenu.addItem(ID{Menu::SET_LENGTH_THIS_SCENE}, "This scene");
+	setLengthSubMenu.addItem(ID{Menu::SET_LENGTH_ALL_SCENES}, "All scenes");
+	menu.addSubMenu("Set length", setLengthSubMenu);
+
 	geMenu clearActionsSubMenu;
 	clearActionsSubMenu.addItem(ID{Menu::CLEAR_ACTIONS_THIS_SCENE}, g_ui->getI18Text(LangMap::MAIN_CHANNEL_MENU_CLEARACTIONS_THISSCENE));
 	clearActionsSubMenu.addItem(ID{Menu::CLEAR_ACTIONS_ALL_SCENES}, g_ui->getI18Text(LangMap::MAIN_CHANNEL_MENU_CLEARACTIONS_ALLSCENES));
@@ -201,6 +208,10 @@ void geMidiChannel::openMenu()
 	{
 		if (id == Menu::EDIT_ACTIONS)
 			c::layout::openMidiActionEditor(channel.id);
+		else if (id == Menu::SET_LENGTH_THIS_SCENE)
+			c::layout::openChannelLengthWindow(channel, /*allScenes=*/false);
+		else if (id == Menu::SET_LENGTH_ALL_SCENES)
+			c::layout::openChannelLengthWindow(channel, /*allScenes=*/true);
 		else if (id == Menu::CLEAR_ACTIONS_THIS_SCENE)
 			c::channel::clearAllActions(channel.id, /*allScenes=*/false);
 		else if (id == Menu::CLEAR_ACTIONS_ALL_SCENES)

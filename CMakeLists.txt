@@ -261,6 +261,8 @@ list(APPEND SOURCES
 	src/gui/dialogs/bpmInput.h
 	src/gui/dialogs/channelNameInput.cpp
 	src/gui/dialogs/channelNameInput.h
+	src/gui/dialogs/channelLengthInput.cpp
+	src/gui/dialogs/channelLengthInput.h
 	src/gui/dialogs/channelRouting.cpp
 	src/gui/dialogs/channelRouting.h
 	src/gui/dialogs/config.cpp

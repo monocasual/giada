@@ -44,6 +44,7 @@
 #include "src/gui/dialogs/browser/browserDir.h"
 #include "src/gui/dialogs/browser/browserLoad.h"
 #include "src/gui/dialogs/browser/browserSave.h"
+#include "src/gui/dialogs/channelLengthInput.h"
 #include "src/gui/dialogs/channelNameInput.h"
 #include "src/gui/dialogs/channelRouting.h"
 #include "src/gui/dialogs/config.h"
@@ -152,6 +153,13 @@ void openChannelMidiInputWindow(ID channelId)
 void openChannelRoutingWindow(ID channelId)
 {
 	g_ui->openSubWindow(new v::gdChannelRouting(c::channel::getRoutingData(channelId), g_ui->model));
+}
+
+/* -------------------------------------------------------------------------- */
+
+void openChannelLengthWindow(const c::channel::Channel& c, bool allScenes)
+{
+	g_ui->openSubWindow(new v::gdChannelLengthInput(c, allScenes));
 }
 
 /* -------------------------------------------------------------------------- */

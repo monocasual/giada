@@ -239,6 +239,11 @@ int Channel::getCurrentBeat() const
 	return g_engine->getMainApi().getCurrentBeat() % length;
 }
 
+int Channel::getTotalBeatsInSeq() const
+{
+	return g_engine->getMainApi().getTimeSignature().beats;
+}
+
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */
 /* -------------------------------------------------------------------------- */

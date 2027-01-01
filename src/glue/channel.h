@@ -111,6 +111,7 @@ public:
 	bool          isActive() const;
 	bool          isPlaying() const;
 	int           getCurrentBeat() const;
+	int           getTotalBeatsInSeq() const;
 
 	ID              id;
 	std::size_t     trackIndex;
