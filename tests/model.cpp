@@ -376,7 +376,7 @@ TEST_CASE("Sample press handles playback and quantization", "[sampleReactions]")
 	assets.channelsParameters.set(channelId, std::make_shared<model::Channel::Parameters>());
 	assets.channelsRendering.set(channelId, std::make_shared<model::Channel::Rendering>(
 	    ChannelType::SAMPLE, 48000, 256, ResamplerQuality::LINEAR, StretcherQuality::FAST));
-	const auto  channelView = model::makeChannelView(channel, assets);
+	const auto  channelView = model::makeChannelView(channel, assets, Scene{0});
 	const auto& params      = channelView.getParameters();
 	params.setVolumeInternal(0.25f);
 

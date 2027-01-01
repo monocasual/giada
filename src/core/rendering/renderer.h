@@ -80,6 +80,7 @@ private:
 	    const Sequencer::EventBuffer&,
 	    const model::ModelView&,
 	    FrameRange range,
+	    Scene,
 	    RenderCommands&) const;
 
 	RenderInfo advanceChannel(

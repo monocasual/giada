@@ -37,7 +37,7 @@ struct Fixture
 		    MidiEvent::makeFrom3Bytes(MidiEvent::CHANNEL_NOTE_ON, 60, 100));
 	}
 
-	model::ChannelView channelView() const { return model::makeChannelView(channel, assets); }
+	model::ChannelView channelView() const { return model::makeChannelView(channel, assets, Scene{0}); }
 
 	Frame loopEnd() const
 	{

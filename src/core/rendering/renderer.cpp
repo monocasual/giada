@@ -73,12 +73,12 @@ RenderInfo findRenderInfo_(const RenderCommands& commands, ID channelId)
 
 /* -------------------------------------------------------------------------- */
 
-void clearQuantizers_(const model::ModelView& view)
+void clearQuantizers_(const model::ModelView& view, Scene scene)
 {
 	for (const model::Track& track : view.getDocument().tracks.getAll())
 		for (const model::Channel& channel : track.getChannels().getAll())
 			if (channel.type == ChannelType::SAMPLE)
-				view.makeChannelView(channel).getRendering().getQuantizer().clear();
+				view.makeChannelView(channel, scene).getRendering().getQuantizer().clear();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -163,6 +163,7 @@ void Renderer::render(mcl::AudioBuffer& out, const mcl::AudioBuffer& in, model::
 #endif
 
 	const Frame currentFrame   = params.sequencer.getCurrentFrame();
+	const Scene currentScene   = params.sequencer.getCurrentScene();
 	const auto  pluginPosition = makePluginPositionInfo_(doc.sequencer, currentFrame,
 	     sampleRate, doc.sequencer.isRunning());
 
@@ -174,7 +175,7 @@ void Renderer::render(mcl::AudioBuffer& out, const mcl::AudioBuffer& in, model::
 		const FrameRange renderRange = {currentFrame, currentFrame + bufferSize};
 
 		const Sequencer::EventBuffer& events = m_sequencer.advance(doc.sequencer, params.sequencer, doc.actions, bufferSize);
-		advanceTracks(events, view, renderRange, m_renderCommands);
+		advanceTracks(events, view, renderRange, currentScene, m_renderCommands);
 
 		if (doc.sequencer.metronome)
 			m_sequencer.render(out);
@@ -182,15 +183,15 @@ void Renderer::render(mcl::AudioBuffer& out, const mcl::AudioBuffer& in, model::
 	else
 	{
 		m_renderCommands.clear(); // Don't reuse stale commands from the previous block
-		clearQuantizers_(view);
+		clearQuantizers_(view, currentScene);
 	}
 
 	/* Then render Mixer, channels and finalize output. */
 
 	const model::Channel&           masterOutCh   = doc.tracks.getChannel(MASTER_OUT_CHANNEL_ID);
-	const model::ChannelView        masterOutView = view.makeChannelView(masterOutCh);
+	const model::ChannelView        masterOutView = view.makeChannelView(masterOutCh, currentScene);
 	const model::Channel&           masterInCh    = doc.tracks.getChannel(MASTER_IN_CHANNEL_ID);
-	const model::ChannelView        masterInView  = view.makeChannelView(masterInCh);
+	const model::ChannelView        masterInView  = view.makeChannelView(masterInCh, currentScene);
 	const model::Channel&           previewCh     = doc.tracks.getChannel(PREVIEW_CHANNEL_ID);
 	const model::SampleChannelView& previewChView = view.makeSampleChannelView(previewCh, Scene{0});
 
@@ -230,6 +231,7 @@ void Renderer::advanceTracks(
     const Sequencer::EventBuffer& events,
     const model::ModelView&       view,
     FrameRange                    block,
+    Scene                         scene,
     RenderCommands&               renderCommands) const
 {
 	renderCommands.clear(); // Keeps the capacity, no reallocation
@@ -240,7 +242,7 @@ void Renderer::advanceTracks(
 		{
 			if (c.isInternal())
 				continue;
-			const model::ChannelView channelView = view.makeChannelView(c);
+			const model::ChannelView channelView = view.makeChannelView(c, scene);
 			const auto&              sequencer   = view.getDocument().sequencer;
 			const int                sampleRate  = view.getDocument().kernelAudio.samplerate;
 			renderCommands.push_back({c.id, advanceChannel(channelView, events, block, sequencer, sampleRate)});
@@ -293,13 +295,13 @@ void Renderer::renderTracks(
 			continue;
 
 		const model::Channel&    group     = track.getGroupChannel();
-		const model::ChannelView groupView = view.makeChannelView(group);
+		const model::ChannelView groupView = view.makeChannelView(group, scene);
 
 		groupView.getRendering().clearAudioBuffer(0);
 
 		for (const model::Channel& c : track.getChannels().getAll())
 		{
-			const model::ChannelView channelView = view.makeChannelView(c);
+			const model::ChannelView channelView = view.makeChannelView(c, scene);
 			const RenderInfo         renderInfo  = findRenderInfo_(m_renderCommands, c.id);
 
 			renderNormalChannel(channelView, view, renderInfo, pluginPosition, in, scene, seqIsRunning);

@@ -24,7 +24,7 @@ public:
 	Pass a channel from this view's Document and keep it alive while using the
 	returned view. Asserts if the associated objects are missing. */
 
-	ChannelView makeChannelView(const Channel&) const;
+	ChannelView makeChannelView(const Channel&, Scene) const;
 
 	/* makeSampleChannelView
 	Builds a view of a sample (or preview) channel and its wave for one scene.

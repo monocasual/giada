@@ -22,9 +22,9 @@ ModelView::ModelView(const Document& document, const Assets& assets, const Param
 
 /* -------------------------------------------------------------------------- */
 
-ChannelView ModelView::makeChannelView(const Channel& channel) const
+ChannelView ModelView::makeChannelView(const Channel& channel, Scene scene) const
 {
-	return model::makeChannelView(channel, m_assets);
+	return model::makeChannelView(channel, m_assets, scene);
 }
 
 /* -------------------------------------------------------------------------- */

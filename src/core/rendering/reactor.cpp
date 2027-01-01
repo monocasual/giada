@@ -48,7 +48,7 @@ void keyPress_(
     ActionManager&   actionManager)
 {
 	model::Channel&    ch          = doc.tracks.getChannel(channelId);
-	model::ChannelView channelView = model::makeChannelView(ch, assets);
+	model::ChannelView channelView = model::makeChannelView(ch, assets, Scene{0});
 
 	if (ch.type == ChannelType::MIDI)
 	{
@@ -92,7 +92,7 @@ void keyRelease_(
     ActionManager&   actionManager)
 {
 	model::Channel&    ch          = doc.tracks.getChannel(channelId);
-	model::ChannelView channelView = model::makeChannelView(ch, assets);
+	model::ChannelView channelView = model::makeChannelView(ch, assets, Scene{0});
 
 	if (ch.type == ChannelType::MIDI)
 		return;
@@ -136,7 +136,7 @@ void keyKill_(
     KernelMidi&      kernelMidi)
 {
 	model::Channel&    ch          = doc.tracks.getChannel(channelId);
-	model::ChannelView channelView = model::makeChannelView(ch, assets);
+	model::ChannelView channelView = model::makeChannelView(ch, assets, Scene{0});
 
 	if (ch.type == ChannelType::MIDI)
 	{
@@ -321,7 +321,7 @@ void Reactor::stopAll()
 		model::Assets&   assets = edit.getAssets();
 		doc.tracks.forEachChannel([this, &doc, &assets](model::Channel& ch)
 		{
-			const model::ChannelView channelView = model::makeChannelView(ch, assets);
+			const model::ChannelView channelView = model::makeChannelView(ch, assets, Scene{0});
 
 			if (ch.type == ChannelType::MIDI)
 			{
@@ -352,7 +352,7 @@ void Reactor::rewindAll()
 		for (const model::Track& track : doc.tracks.getAll())
 			for (const model::Channel& ch : track.getChannels().getAll())
 				if (ch.type == ChannelType::MIDI)
-					rewindMidiChannel(model::makeChannelView(ch, assets));
+					rewindMidiChannel(model::makeChannelView(ch, assets, Scene{0}));
 	});
 }
 
@@ -366,7 +366,7 @@ void Reactor::killEmptySampleChannels(Scene scene)
 		model::Assets&   assets = edit.getAssets();
 		doc.tracks.forEachChannel([&assets, scene](model::Channel& ch)
 		{
-			const model::ChannelView channelView = model::makeChannelView(ch, assets);
+			const model::ChannelView channelView = model::makeChannelView(ch, assets, Scene{0});
 
 			if (!ch.isInternal() && ch.type == ChannelType::SAMPLE && !ch.hasWave(scene) && channelView.getParameters().isPlaying())
 				killSampleChannel(channelView, ch.sampleChannel->mode);

@@ -85,7 +85,7 @@ TEST_CASE("rendering::sampleRendering")
 		using Mode      = m::rendering::RenderInfo::Mode;
 
 		sampleRenderingTest::Fixture fixture;
-		const auto view = m::model::makeChannelView(fixture.channel, fixture.assets);
+		const auto view = m::model::makeChannelView(fixture.channel, fixture.assets, Scene{0});
 		m::model::Sequencer sequencer;
 		sequencer.quantize = 0;
 		const FrameRange block{0, sampleRenderingTest::BUFFER_SIZE};

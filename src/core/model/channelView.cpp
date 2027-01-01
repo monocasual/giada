@@ -7,16 +7,18 @@ namespace giada::m::model
 ChannelView::ChannelView(
     const Channel&                             channel,
     std::shared_ptr<const Channel::Parameters> parameters,
-    std::shared_ptr<const Channel::Rendering>  rendering)
+    std::shared_ptr<const Channel::Rendering>  rendering,
+    Scene                                      scene)
 : m_channel(channel)
 , m_parameters(std::move(parameters))
 , m_rendering(std::move(rendering))
+, m_scene(scene)
 {
 }
 
 /* -------------------------------------------------------------------------- */
 
-ChannelView makeChannelView(const Channel& channel, const Assets& assets)
+ChannelView makeChannelView(const Channel& channel, const Assets& assets, Scene scene)
 {
 	auto parameters = assets.channelsParameters.find(channel.id);
 	auto rendering  = assets.channelsRendering.find(channel.id);
@@ -24,17 +26,15 @@ ChannelView makeChannelView(const Channel& channel, const Assets& assets)
 	assert(parameters != nullptr);
 	assert(rendering != nullptr);
 
-	return ChannelView(channel, std::move(parameters), std::move(rendering));
+	return ChannelView(channel, std::move(parameters), std::move(rendering), scene);
 }
 
 /* -------------------------------------------------------------------------- */
 
 SampleChannelView::SampleChannelView(
     ChannelView                 channelView,
-    Scene                       scene,
     std::shared_ptr<const Wave> wave)
 : m_channelView(std::move(channelView))
-, m_scene(scene)
 , m_wave(std::move(wave))
 {
 }
@@ -44,7 +44,7 @@ SampleChannelView::SampleChannelView(
 const Sample& SampleChannelView::getSample() const
 {
 	assert(getChannel().sampleChannel.has_value());
-	return getChannel().sampleChannel->getSample(m_scene);
+	return getChannel().sampleChannel->getSample(getScene());
 }
 
 /* -------------------------------------------------------------------------- */
@@ -64,13 +64,13 @@ SampleChannelView makeSampleChannelView(const ChannelView& channelView, const As
 		assert(wave != nullptr);
 	}
 
-	return SampleChannelView(channelView, scene, std::move(wave));
+	return SampleChannelView(channelView, std::move(wave));
 }
 
 /* -------------------------------------------------------------------------- */
 
 SampleChannelView makeSampleChannelView(const Channel& channel, const Assets& assets, Scene scene)
 {
-	return makeSampleChannelView(makeChannelView(channel, assets), assets, scene);
+	return makeSampleChannelView(makeChannelView(channel, assets, scene), assets, scene);
 }
 } // namespace giada::m::model
